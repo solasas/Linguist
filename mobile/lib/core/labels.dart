@@ -13,3 +13,21 @@ const cefrDescriptions = {
 };
 
 String capitalize(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// Tutor mistake categories (API enum names) as shown to the learner.
+const mistakeCategoryLabels = {
+  'GRAMMAR': 'Grammar',
+  'VOCABULARY': 'Vocabulary',
+  'SPELLING': 'Spelling',
+  'WORD_ORDER': 'Word order',
+  'GENDER': 'Noun gender',
+  'CONJUGATION': 'Verb conjugation',
+  'PREPOSITION': 'Prepositions',
+  'PUNCTUATION': 'Punctuation',
+  'OTHER': 'Other',
+};
+
+String mistakeCategoryLabel(String category) => mistakeCategoryLabels[category] ?? capitalize(category.toLowerCase());
+
+/// The level the learner chose; nothing measures it yet.
+String selfReportedLevel(String level) => '$level (self-reported)';

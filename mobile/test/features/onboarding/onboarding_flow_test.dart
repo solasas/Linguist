@@ -107,10 +107,10 @@ void main() {
     expect(find.textContaining('No saved words yet.'), findsOneWidget);
     await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Progress')));
     await tester.pumpAndSettle();
-    expect(find.text('Progress is coming soon.'), findsOneWidget);
+    expect(find.text('4-day streak'), findsOneWidget);
     await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
     await tester.pumpAndSettle();
-    expect(find.text('Learning German at B1'), findsOneWidget);
+    expect(find.text('Learning German at B1 (self-reported)'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('sign-out')));
     await tester.pumpAndSettle();

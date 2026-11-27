@@ -44,8 +44,13 @@ repositories map them to the app's own classes (`Profile`, `FeedArticle`).
 - Profile incomplete (no profile or no target language) → onboarding: explanation language → target
   language + level ("Not sure" = A1) → 3+ interests → daily goal. The router only shows these screens while
   the profile is incomplete.
-- Otherwise → bottom navigation: Home (feed: pull to refresh, infinite scroll), Vocabulary, Progress
-  (placeholder), Profile (summary, sign out).
+- Otherwise → bottom navigation: Home (feed: pull to refresh, infinite scroll), Vocabulary, Progress, Profile
+  (summary, sign out). The CEFR level is shown as "self-reported": nothing measures it yet.
+- Progress: streak header (streak, today's minutes vs the daily goal, level), stat tiles, a bar chart of articles
+  read per day (fl_chart, last 14 days) and "Weak areas"; tapping one opens a tutor chat focused on it
+  (`/chat?focus=CONJUGATION`). Reloaded whenever the tab is opened; pull to refresh.
+- Learning sessions: the reader, lesson, review and chat screens are wrapped in `SessionScope`, which calls
+  `POST /api/sessions/start` when the screen opens and `/end` when it closes or the app goes to the background.
 - Tutor chat (`/chat`, `/chat?article=ID`): from Home ("Chat with tutor") or the reader ("Discuss this article").
   Learner messages show the tutor's corrections underneath with the corrected words highlighted; tutor messages
   have a play button (flutter_tts, the conversation's language). A failed message can be retried.

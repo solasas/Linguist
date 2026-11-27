@@ -9,11 +9,14 @@ import 'package:linguist/features/reader/speech.dart';
 import 'package:linguist/features/vocabulary/vocabulary_repository.dart';
 import 'package:linguist/features/lesson/lesson_repository.dart';
 import 'package:linguist/features/tutor/tutor_repository.dart';
+import 'package:linguist/core/session_tracker.dart';
+import 'package:linguist/features/progress/progress_repository.dart';
 import 'package:linguist/main.dart';
 
 import 'fakes.dart';
 import 'reader_fakes.dart';
 import 'lesson_fakes.dart';
+import 'progress_fakes.dart';
 import 'tutor_fakes.dart';
 import 'vocabulary_fakes.dart';
 
@@ -35,6 +38,8 @@ Widget app({
   FakeVocabularyRepository? vocabulary,
   FakeLessonRepository? lessons,
   FakeTutorRepository? tutor,
+  FakeProgressRepository? progress,
+  FakeSessionsRepository? sessions,
 }) =>
     ProviderScope(
       overrides: [
@@ -46,6 +51,8 @@ Widget app({
         vocabularyRepositoryProvider.overrideWithValue(vocabulary ?? FakeVocabularyRepository(words: [])),
         lessonRepositoryProvider.overrideWithValue(lessons ?? FakeLessonRepository()),
         tutorRepositoryProvider.overrideWithValue(tutor ?? FakeTutorRepository()),
+        progressRepositoryProvider.overrideWithValue(progress ?? FakeProgressRepository()),
+        sessionsRepositoryProvider.overrideWithValue(sessions ?? FakeSessionsRepository()),
       ],
       child: const LinguistApp(),
     );

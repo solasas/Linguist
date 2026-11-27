@@ -15,7 +15,7 @@ class ProfileSummary extends StatelessWidget {
       children: [
         ListTile(
           leading: const Icon(Icons.translate),
-          title: Text('Learning ${languageName(profile.targetLanguage)} at ${profile.cefrLevel}'),
+          title: Text('Learning ${languageName(profile.targetLanguage)} at ${selfReportedLevel(profile.cefrLevel)}'),
         ),
         ListTile(
           leading: const Icon(Icons.chat_bubble_outline),
