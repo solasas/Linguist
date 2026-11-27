@@ -32,7 +32,9 @@ void main() {
     feedback = FakeFeedbackRepository();
     await tester.pumpWidget(app(profiles: FakeProfileRepository(stored: learner), feedback: feedback));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
+    await tester.tap(find.byKey(const Key('nav-profile')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('send-feedback')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('send-feedback')));
     await tester.pumpAndSettle();

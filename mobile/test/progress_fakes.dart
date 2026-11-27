@@ -25,13 +25,13 @@ class FakeProgressRepository implements ProgressRepository {
 
   Progress progress;
   final loads = <(String, int)>[];
-  bool failNext = false;
+  int failures = 0; // the next this many loads fail
 
   @override
   Future<Progress> load({required String language, required int tzOffsetMinutes}) async {
     loads.add((language, tzOffsetMinutes));
-    if (failNext) {
-      failNext = false;
+    if (failures > 0) {
+      failures--;
       throw ApiException(status: 500, title: 'Error', detail: 'Progress is unavailable');
     }
     return progress;
