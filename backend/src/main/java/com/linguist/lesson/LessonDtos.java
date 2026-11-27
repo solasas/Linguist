@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.List;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -32,6 +34,12 @@ public final class LessonDtos {
      */
     public record Answers(@NotNull @Size(max = 20) List<Integer> questions,
                           @NotNull @Size(max = 20) List<@Size(max = 100) String> fillInBlank) {}
+
+    /** POST /api/lessons/{id}/questions/{index}/check */
+    public record CheckRequest(@NotNull @Min(0) @Max(3) Integer chosenIndex) {}
+
+    /** Instant feedback for one multiple-choice answer (graded in plain Java, nothing stored). */
+    public record QuestionCheck(int index, int chosenIndex, boolean correct, int correctIndex, String explanation) {}
 
     public record AttemptResult(long attemptId, long lessonId, double score, int correct, int total,
                                 List<QuestionResult> questions, List<FillBlankResult> fillInBlank,

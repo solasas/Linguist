@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.linguist.ai.ExplainService.Learner;
 import com.linguist.ai.LessonDtos.Lesson;
+import com.linguist.ai.LessonDtos.Question;
+import com.linguist.ai.LessonDtos.VocabItem;
 import com.linguist.ai.LessonGenerator;
 import com.linguist.ai.LessonGenerator.CandidateWord;
 import com.linguist.ai.LessonGenerator.GeneratedLesson;
@@ -22,11 +24,14 @@ import com.linguist.lesson.LessonDtos.AttemptResult;
 import com.linguist.lesson.LessonDtos.Answers;
 import com.linguist.lesson.LessonDtos.FillBlankView;
 import com.linguist.lesson.LessonDtos.LessonView;
+import com.linguist.lesson.LessonDtos.QuestionCheck;
 import com.linguist.lesson.LessonDtos.QuestionView;
 import com.linguist.lesson.LessonGrader.Grade;
 import com.linguist.profile.CefrLevel;
 import com.linguist.reader.ReaderService;
 import com.linguist.vocab.ContentVocabularyRepository;
+import com.linguist.vocab.VocabularyDtos.VocabularyWord;
+import com.linguist.vocab.VocabularyService;
 
 /** One lesson per learner and article, generated on first request; attempts are graded in plain Java. */
 @Service
@@ -38,10 +43,12 @@ public class LessonService {
     private final ContentSentenceRepository sentences;
     private final ContentVocabularyRepository vocabulary;
     private final LessonGenerator generator;
+    private final VocabularyService vocabularyService;
 
     public LessonService(LessonRepository lessons, LessonAttemptRepository attempts, ReaderService reader,
                          ContentSentenceRepository sentences, ContentVocabularyRepository vocabulary,
-                         LessonGenerator generator) {
+                         LessonGenerator generator, VocabularyService vocabularyService) {
+        this.vocabularyService = vocabularyService;
         this.lessons = lessons;
         this.attempts = attempts;
         this.reader = reader;
@@ -87,12 +94,39 @@ public class LessonService {
     /** Grades the answers, stores the attempt and returns per-item results. 404 for another learner's lesson. */
     @Transactional
     public AttemptResult attempt(UUID userId, long lessonId, Answers answers) {
-        LessonEntity lesson = lessons.findByIdAndUserId(lessonId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Lesson " + lessonId + " not found"));
+        LessonEntity lesson = owned(userId, lessonId);
         Grade grade = LessonGrader.grade(lesson.getPayload(), answers);
         LessonAttempt saved = attempts.saveAndFlush(new LessonAttempt(lessonId, userId, answers, (float) grade.score()));
         return new AttemptResult(saved.getId(), lessonId, grade.score(), grade.correct(), grade.total(),
                 grade.questions(), grade.fillInBlank(), saved.getCompletedAt());
+    }
+
+    /** Whether chosenIndex answers question index correctly, with the explanation. 404 if no such question. */
+    @Transactional(readOnly = true)
+    public QuestionCheck check(UUID userId, long lessonId, int index, int chosenIndex) {
+        Lesson lesson = owned(userId, lessonId).getPayload();
+        if (index < 0 || index >= lesson.questions().size()) {
+            throw new ResourceNotFoundException("Question " + index + " not found in lesson " + lessonId);
+        }
+        Question q = lesson.questions().get(index);
+        return new QuestionCheck(index, chosenIndex, q.correctIndex() == chosenIndex, q.correctIndex(), q.explanation());
+    }
+
+    /** Saves the vocabulary card at index to the learner's review deck (with the card's meaning). */
+    public VocabularyWord saveWord(UUID userId, long lessonId, int index) {
+        LessonEntity lesson = owned(userId, lessonId);
+        List<VocabItem> items = lesson.getPayload().vocabulary();
+        if (index < 0 || index >= items.size()) {
+            throw new ResourceNotFoundException("Vocabulary item " + index + " not found in lesson " + lessonId);
+        }
+        VocabItem item = items.get(index);
+        return vocabularyService.saveFromLesson(userId, lesson.getContentItemId(), item.lemma(),
+                item.sentenceFromArticle(), item.meaning(), lesson.getModel());
+    }
+
+    private LessonEntity owned(UUID userId, long lessonId) {
+        return lessons.findByIdAndUserId(lessonId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Lesson " + lessonId + " not found"));
     }
 
     static LessonView view(LessonEntity e) {

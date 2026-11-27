@@ -187,6 +187,46 @@ class LessonApiTest {
     }
 
     @Test
+    void checkGivesInstantFeedbackWithoutStoringAnAttempt() throws Exception {
+        long id = createLesson(); // correct indexes 0,1,2,3,0
+
+        as(userId, "/api/lessons/" + id + "/questions/1/check", "{\"chosenIndex\":1}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.correct").value(true))
+                .andExpect(jsonPath("$.correctIndex").value(1))
+                .andExpect(jsonPath("$.explanation").value("Im ersten Satz steht: Die Bahn erhöht die Preise."));
+        as(userId, "/api/lessons/" + id + "/questions/2/check", "{\"chosenIndex\":0}")
+                .andExpect(jsonPath("$.correct").value(false))
+                .andExpect(jsonPath("$.chosenIndex").value(0))
+                .andExpect(jsonPath("$.correctIndex").value(2));
+
+        isProblem(as(userId, "/api/lessons/" + id + "/questions/5/check", "{\"chosenIndex\":0}"), 404);
+        isProblem(as(userId, "/api/lessons/" + id + "/questions/0/check", "{\"chosenIndex\":4}"), 400);
+        isProblem(as(UUID.randomUUID(), "/api/lessons/" + id + "/questions/0/check", "{\"chosenIndex\":0}"), 404);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM lesson_attempts", Integer.class)).isZero();
+    }
+
+    @Test
+    void aVocabularyCardIsSavedWithItsSentenceAndMeaning() throws Exception {
+        long id = createLesson(); // card 1: Kunde, "Viele Kunden sind verärgert.", "customer"
+
+        as(userId, "/api/lessons/" + id + "/vocabulary/1", "")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.lemma").value("kunde"))
+                .andExpect(jsonPath("$.surfaceForm").value("Kunden"))
+                .andExpect(jsonPath("$.sentence").value("Viele Kunden sind verärgert."))
+                .andExpect(jsonPath("$.meaningText").value("customer"))
+                .andExpect(jsonPath("$.due").value(true));
+        assertThat(jdbc.queryForObject("SELECT meaning_model FROM vocabulary_progress", String.class))
+                .isEqualTo("meta/llama-3.3-70b-instruct");
+
+        isProblem(as(userId, "/api/lessons/" + id + "/vocabulary/1", ""), 409);
+        isProblem(as(userId, "/api/lessons/" + id + "/vocabulary/0", ""), 422); // "erhöhen": no vocabulary item
+        isProblem(as(userId, "/api/lessons/" + id + "/vocabulary/9", ""), 404);
+        isProblem(as(UUID.randomUUID(), "/api/lessons/" + id + "/vocabulary/1", ""), 404);
+    }
+
+    @Test
     void modelThatNeverProducesAUsableLessonGives502() throws Exception {
         when(chatClient.prompt().user(any(Consumer.class)).call().entity(Lesson.class))
                 .thenReturn(new Lesson(List.of(), null, List.of(), List.of()));
