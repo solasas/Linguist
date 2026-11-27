@@ -1,0 +1,13 @@
+# Typed API models from the backend's OpenAPI schema (springdoc /v3/api-docs).
+# Regenerate: tool/generate_api.sh (add --fetch to refresh the schema from a running backend)
+# Models only (freezed + json_serializable): requests go through dio in the repositories,
+# so no Retrofit clients are generated (the script deletes them).
+swagger_parser:
+  schema_path: openapi/linguist.json
+  output_directory: lib/api
+  name: linguist
+  json_serializer: freezed
+  use_freezed3: true
+  root_client: false
+  export_file: true
+  unknown_enum_value: true
