@@ -13,5 +13,8 @@ class AppConfig {
   static const authRedirectUrl =
       String.fromEnvironment('AUTH_REDIRECT_URL', defaultValue: 'io.linguist.app://login-callback');
 
+  /// Sent with feedback; set by the build (see README "Release"), defaults to pubspec's version.
+  static const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0+1');
+
   static bool get isConfigured => supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 }

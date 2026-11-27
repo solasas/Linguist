@@ -11,11 +11,13 @@ import 'package:linguist/features/lesson/lesson_repository.dart';
 import 'package:linguist/features/tutor/tutor_repository.dart';
 import 'package:linguist/core/session_tracker.dart';
 import 'package:linguist/features/progress/progress_repository.dart';
+import 'package:linguist/features/feedback/feedback_repository.dart';
 import 'package:linguist/main.dart';
 
 import 'fakes.dart';
 import 'reader_fakes.dart';
 import 'lesson_fakes.dart';
+import 'feedback_fakes.dart';
 import 'progress_fakes.dart';
 import 'tutor_fakes.dart';
 import 'vocabulary_fakes.dart';
@@ -40,6 +42,7 @@ Widget app({
   FakeTutorRepository? tutor,
   FakeProgressRepository? progress,
   FakeSessionsRepository? sessions,
+  FakeFeedbackRepository? feedback,
 }) =>
     ProviderScope(
       overrides: [
@@ -53,6 +56,7 @@ Widget app({
         tutorRepositoryProvider.overrideWithValue(tutor ?? FakeTutorRepository()),
         progressRepositoryProvider.overrideWithValue(progress ?? FakeProgressRepository()),
         sessionsRepositoryProvider.overrideWithValue(sessions ?? FakeSessionsRepository()),
+        feedbackRepositoryProvider.overrideWithValue(feedback ?? FakeFeedbackRepository()),
       ],
       child: const LinguistApp(),
     );

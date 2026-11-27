@@ -367,6 +367,36 @@
                 }
             }
         },
+        "/api/feedback": {
+            "post": {
+                "tags": [
+                    "feedback-controller"
+                ],
+                "operationId": "send",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FeedbackRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeedbackReceived"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/conversations": {
             "post": {
                 "tags": [
@@ -433,7 +463,7 @@
                 "tags": [
                     "tutor-controller"
                 ],
-                "operationId": "send",
+                "operationId": "send_1",
                 "parameters": [
                     {
                         "name": "id",
@@ -575,6 +605,44 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/SentenceExplanation"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/review-import": {
+            "post": {
+                "tags": [
+                    "review-controller"
+                ],
+                "operationId": "importCsv",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReviewReport"
                                 }
                             }
                         }
@@ -828,6 +896,57 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ArticleSummary"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/review-export": {
+            "get": {
+                "tags": [
+                    "review-controller"
+                ],
+                "operationId": "export",
+                "parameters": [
+                    {
+                        "name": "lang",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "de"
+                        }
+                    },
+                    {
+                        "name": "explanationLanguage",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "en"
+                        }
+                    },
+                    {
+                        "name": "count",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
                                 }
                             }
                         }
@@ -1349,6 +1468,54 @@
                     }
                 }
             },
+            "FeedbackRequest": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "BUG",
+                            "IDEA",
+                            "CONTENT",
+                            "OTHER"
+                        ]
+                    },
+                    "message": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "minLength": 0
+                    },
+                    "screen": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 0
+                    },
+                    "appVersion": {
+                        "type": "string",
+                        "maxLength": 32,
+                        "minLength": 0,
+                        "pattern": "^[0-9A-Za-z.+-]*$"
+                    },
+                    "platform": {
+                        "type": "string",
+                        "maxLength": 16,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "category",
+                    "message"
+                ]
+            },
+            "FeedbackReceived": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
             "StartRequest": {
                 "type": "object",
                 "properties": {
@@ -1703,6 +1870,77 @@
                     "keyWords",
                     "translation"
                 ]
+            },
+            "NoteCount": {
+                "type": "object",
+                "properties": {
+                    "note": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "OperationStats": {
+                "type": "object",
+                "properties": {
+                    "operation": {
+                        "type": "string"
+                    },
+                    "reviewed": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "incorrect": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "errorRate": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                }
+            },
+            "ReviewReport": {
+                "type": "object",
+                "properties": {
+                    "rows": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "reviewed": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "unreviewed": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "errorRate": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "operations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OperationStats"
+                        }
+                    },
+                    "commonNotes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NoteCount"
+                        }
+                    },
+                    "invalidRows": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
             },
             "UpdateLanguageRequest": {
                 "type": "object",

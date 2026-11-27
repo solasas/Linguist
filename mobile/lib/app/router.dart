@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/auth_repository.dart';
 import '../features/auth/sign_in_screen.dart';
+import '../features/feedback/feedback_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/lesson/lesson_screen.dart';
 import '../features/onboarding/profile.dart';
@@ -61,6 +62,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           articleId: int.tryParse(state.uri.queryParameters['article'] ?? ''),
           focus: state.uri.queryParameters['focus'],
         ),
+      ),
+      GoRoute(
+        path: '/feedback',
+        builder: (_, state) => FeedbackScreen(screen: state.uri.queryParameters['from']),
       ),
       GoRoute(path: '/review', builder: (_, _) => const ReviewScreen()),
       GoRoute(
