@@ -1,5 +1,7 @@
 package com.linguist.progress;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -64,15 +66,16 @@ public class ProgressRepository {
 
     public record WordCounts(int saved, int mastered, int due) {}
 
-    public WordCounts words(UUID userId, String lang) {
+    /** now: the app's clock, as used when due_at was set (the database clock may differ slightly). */
+    public WordCounts words(UUID userId, String lang, Instant now) {
         return jdbc.queryForObject("""
                 SELECT count(*) AS saved,
                        count(*) FILTER (WHERE p.interval_days >= ?) AS mastered,
-                       count(*) FILTER (WHERE p.due_at <= now()) AS due
+                       count(*) FILTER (WHERE p.due_at <= ?) AS due
                 FROM vocabulary_progress p JOIN vocabulary_items v ON v.id = p.vocabulary_item_id
                 WHERE p.user_id = ? AND v.lang = ?
                 """, (rs, i) -> new WordCounts(rs.getInt("saved"), rs.getInt("mastered"), rs.getInt("due")),
-                MASTERED_INTERVAL_DAYS, userId, lang);
+                MASTERED_INTERVAL_DAYS, Timestamp.from(now), userId, lang);
     }
 
     /** averageScore: null when there were no attempts. */

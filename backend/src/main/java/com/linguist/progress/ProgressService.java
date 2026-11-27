@@ -53,7 +53,7 @@ public class ProgressService {
         }
         LocalDate today = LocalDate.ofInstant(Instant.now(), ZoneOffset.ofTotalSeconds(tzOffsetMinutes * 60));
         Set<LocalDate> active = progress.activeDays(userId, tzOffsetMinutes);
-        var words = progress.words(userId, lang);
+        var words = progress.words(userId, lang, Instant.now());
         var lessons = progress.lessonsLast7Days(userId, lang);
         var level = profiles.readingPreferences(userId, lang).level();
 

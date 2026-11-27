@@ -132,8 +132,10 @@ class VocabularyApiTest {
                 .andExpect(jsonPath("$.sentence").value("Die Preise steigen weiter."))
                 .andExpect(jsonPath("$.due").value(true))
                 .andExpect(jsonPath("$.dueAt").isNotEmpty());
+        // due_at comes from the app's clock; compare with it (the database clock may drift a little)
         assertThat(jdbc.queryForObject("SELECT count(*) FROM vocabulary_progress WHERE user_id = ? "
-                + "AND due_at <= now() AND repetitions = 0", Integer.class, userId)).isEqualTo(1);
+                + "AND due_at <= ? AND repetitions = 0", Integer.class, userId,
+                java.sql.Timestamp.from(java.time.Instant.now()))).isEqualTo(1);
     }
 
     @Test
