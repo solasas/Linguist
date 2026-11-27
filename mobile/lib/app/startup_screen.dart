@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/widgets/error_view.dart';
+import '../design/design.dart';
 import '../features/auth/auth_repository.dart';
 import '../features/onboarding/profile_repository.dart';
 
@@ -30,7 +31,7 @@ class StartupScreen extends ConsumerWidget {
                 ),
               ],
             )
-          : const Center(child: CircularProgressIndicator()),
+          : const Center(child: CircularProgressIndicator(color: Palette.ink, strokeWidth: 2)),
     );
   }
 }

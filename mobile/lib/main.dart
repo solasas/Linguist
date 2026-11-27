@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/router.dart';
+import 'design/theme.dart';
 import 'core/config.dart';
 import 'features/auth/auth_repository.dart';
 
@@ -23,9 +25,6 @@ Future<void> main() async {
   ));
 }
 
-/// The one seed colour the Material 3 light and dark schemes are generated from.
-const seedColor = Colors.indigo;
-
 class LinguistApp extends ConsumerWidget {
   const LinguistApp({super.key});
 
@@ -33,9 +32,11 @@ class LinguistApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       title: 'Linguist',
-      theme: ThemeData(colorSchemeSeed: seedColor, useMaterial3: true),
-      darkTheme: ThemeData(colorSchemeSeed: seedColor, brightness: Brightness.dark, useMaterial3: true),
+      theme: dailyEditionTheme(), // "Daily Edition": one paper theme with ink surfaces
       routerConfig: ref.watch(routerProvider),
+      // dark status bar on paper by default; ink screens set a light one
+      builder: (context, child) =>
+          AnnotatedRegion<SystemUiOverlayStyle>(value: SystemUiOverlayStyle.dark, child: child ?? const SizedBox()),
     );
   }
 }
