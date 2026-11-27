@@ -7,11 +7,10 @@ class GoogleSignInButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
+    return OutlinedButton(
       key: const Key('google-sign-in'),
       onPressed: onPressed,
-      icon: const Icon(Icons.account_circle_outlined),
-      label: const Text('Continue with Google'),
+      child: const Text('Continue with Google'),
     );
   }
 }

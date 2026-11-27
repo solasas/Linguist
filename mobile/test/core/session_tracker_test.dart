@@ -16,7 +16,9 @@ void main() {
   }
 
   Future<void> back(WidgetTester tester) async {
-    await tester.pageBack();
+    // the screens use their own back / close buttons
+    await tester.tap(find.byWidgetPredicate(
+        (w) => w is Tooltip && const {'Back', 'Close lesson', 'Close review'}.contains(w.message)).last);
     await tester.pumpAndSettle();
   }
 
@@ -46,6 +48,8 @@ void main() {
 
   testWidgets('the app going to the background ends the session; coming back starts a new one', (tester) async {
     await start(tester);
+    await tester.ensureVisible(find.byKey(const Key('open-tutor')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-tutor')));
     await tester.pumpAndSettle();
     expect(sessions.events, ['start chat 1']);

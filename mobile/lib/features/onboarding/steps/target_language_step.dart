@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/labels.dart';
+import '../../../design/design.dart';
 import '../onboarding_controller.dart';
 import '../widgets/language_options.dart';
 import '../widgets/level_options.dart';
@@ -17,29 +18,43 @@ class TargetLanguageStep extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = ref.watch(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);
+    final language = draft.targetLanguage;
     return OnboardingOptionsGate(
       builder: (context, options) => OnboardingScaffold(
         step: 2,
-        title: 'I want to learn',
+        title: language == null ? 'Which language do you *want* to read?' : 'How much *${languageName(language)}* can you read today?',
         onContinue: draft.targetChosen ? () => context.push('/onboarding/interests') : null,
+        footer: language == null
+            ? null
+            : TextButton(
+                key: const Key('level-not-sure'),
+                onPressed: () {
+                  controller.setLevelNotSure();
+                  context.push('/onboarding/interests');
+                },
+                child: Text.rich(TextSpan(
+                  style: Typo.body.copyWith(color: Palette.inkBody, decoration: TextDecoration.underline),
+                  children: [
+                    const TextSpan(text: 'Not sure? '),
+                    TextSpan(text: 'Start at $notSureLevel', style: const TextStyle(color: Palette.ink, fontWeight: FontWeight.w700)),
+                    const TextSpan(text: ', change it any time'),
+                  ],
+                )),
+              ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             LanguageOptions(
               tags: options.targetLanguages,
-              selected: draft.targetLanguage,
+              selected: language,
               onSelected: controller.setTargetLanguage,
             ),
-            if (draft.targetLanguage != null) ...[
-              const SizedBox(height: 16),
-              Text('How well do you know ${languageName(draft.targetLanguage!)}?',
-                  style: Theme.of(context).textTheme.titleMedium),
+            if (language != null) ...[
+              const SizedBox(height: 18),
               LevelOptions(
                 levels: options.cefrLevels,
-                selected: draft.cefrLevel,
-                notSure: draft.levelNotSure,
+                selected: draft.levelNotSure ? null : draft.cefrLevel,
                 onLevel: controller.setLevel,
-                onNotSure: controller.setLevelNotSure,
               ),
             ],
           ],

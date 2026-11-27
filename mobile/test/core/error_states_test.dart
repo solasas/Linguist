@@ -14,6 +14,8 @@ void main() {
   final offline = ApiException(status: 0, title: 'Offline', detail: ApiException.offlineMessage, isOffline: true);
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
@@ -23,9 +25,10 @@ void main() {
       ..signInError = AuthRetryableFetchException(message: 'ClientException: Connection refused, errno = 61');
     await tester.pumpWidget(app(auth: auth));
     await tester.pumpAndSettle();
+    await tap(tester, find.byKey(const Key('open-sign-in')));
     await tester.enterText(find.byType(TextField).first, 'a@b.test');
     await tester.enterText(find.byType(TextField).last, 'secret123');
-    await tap(tester, find.text('Sign in'));
+    await tap(tester, find.byKey(const Key('email-submit')));
     expect(find.text(ApiException.offlineMessage), findsOneWidget);
     expect(find.textContaining('ClientException'), findsNothing);
   });
@@ -40,7 +43,7 @@ void main() {
 
     profiles.fetchError = null;
     await tap(tester, find.text('Retry'));
-    expect(find.text('Your German feed'), findsOneWidget);
+    expect(find.byKey(const Key('edition-title')), findsOneWidget);
   });
 
   testWidgets('start-up sign out leaves a stuck session', (tester) async {
@@ -49,7 +52,7 @@ void main() {
         fetchError: ApiException(status: 401, title: 'Unauthorized', detail: 'Your session has expired. Please sign in again.'))));
     await tester.pumpAndSettle();
     await tap(tester, find.byKey(const Key('startup-sign-out')));
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.byKey(const Key('open-sign-in')), findsOneWidget);
   });
 
   testWidgets('a failed feed refresh keeps the articles and explains in a snack bar', (tester) async {
@@ -75,7 +78,7 @@ void main() {
     await tester.pumpWidget(app(profiles: FakeProfileRepository(stored: learner),
         feed: FakeFeedRepository(total: 2)..alwaysFail = StateError('Bad state: type null is not a subtype')));
     await tester.pumpAndSettle();
-    expect(find.text('Could not load your feed.'), findsOneWidget);
+    expect(find.text('Could not load your edition.'), findsOneWidget);
     expect(find.textContaining('Bad state'), findsNothing);
   });
 
@@ -83,7 +86,7 @@ void main() {
     final vocabulary = FakeVocabularyRepository();
     await tester.pumpWidget(app(profiles: FakeProfileRepository(stored: learner), vocabulary: vocabulary));
     await tester.pumpAndSettle();
-    await tap(tester, find.descendant(of: find.byType(NavigationBar), matching: find.text('Vocabulary')));
+    await tap(tester, find.byKey(const Key('nav-vocabulary')));
     vocabulary.failList = true;
     await tester.fling(find.text('Preis'), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();

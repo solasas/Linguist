@@ -18,7 +18,7 @@ class InterestsStep extends ConsumerWidget {
     return OnboardingOptionsGate(
       builder: (context, options) => OnboardingScaffold(
         step: 3,
-        title: 'What do you like to read about?',
+        title: 'What do you *like* to read about?',
         subtitle: 'Pick at least $minInterests (${draft.interests.length} selected).',
         onContinue: draft.interestsChosen ? () => context.push('/onboarding/goal') : null,
         child: InterestChips(

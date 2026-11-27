@@ -39,8 +39,8 @@ class _DailyGoalStepState extends ConsumerState<DailyGoalStep> {
     final draft = ref.watch(onboardingControllerProvider);
     return OnboardingScaffold(
       step: 4,
-      title: 'How much time per day?',
-      subtitle: 'You can change your goal later.',
+      title: 'How much *time* per day?',
+      subtitle: 'Your edition is sized to fit. You can change it later.',
       continueLabel: _saving ? 'Saving…' : 'Start learning',
       error: _error,
       onContinue: draft.isComplete && !_saving ? _save : null,

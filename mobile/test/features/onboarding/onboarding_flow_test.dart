@@ -28,7 +28,8 @@ void main() {
     await tester.pumpWidget(app(auth: auth));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Create free account'), findsOneWidget);
+    expect(find.byKey(const Key('open-sign-in')), findsOneWidget);
     await tap(tester, 'google-sign-in');
     expect(auth.googleSignIns, 1);
   });
@@ -37,9 +38,9 @@ void main() {
     await tester.pumpWidget(app(profiles: FakeProfileRepository(stored: learner), feed: FakeFeedRepository(total: 2)));
     await tester.pumpAndSettle();
 
-    expect(find.text('Your German feed'), findsOneWidget);
+    expect(find.byKey(const Key('edition-title')), findsOneWidget);
     expect(find.text('Article 1'), findsOneWidget);
-    expect(find.text('Step 1 of 4'), findsNothing);
+    expect(find.text('STEP 1 / 4'), findsNothing);
   });
 
   testWidgets('new learner completes the four onboarding screens and lands on home', (tester) async {
@@ -49,27 +50,28 @@ void main() {
     await tester.pumpAndSettle();
 
     // 1. Explanation language
-    expect(find.text('Step 1 of 4'), findsOneWidget);
-    expect(find.text('Telugu'), findsOneWidget);
+    expect(find.text('STEP 1 / 4'), findsOneWidget);
+    expect(find.text('తెలుగు'), findsOneWidget);
     expect(enabled(tester), isFalse);
+    await tester.enterText(find.byKey(const Key('display-name')), '  Priya  ');
     await tap(tester, 'language-te');
     await tap(tester, 'onboarding-next');
 
     // 2. Target language and level; "Not sure" means A1
-    expect(find.text('Step 2 of 4'), findsOneWidget);
+    expect(find.text('STEP 2 / 4'), findsOneWidget);
     await tap(tester, 'language-de');
-    expect(find.text('How well do you know German?'), findsOneWidget);
-    expect(find.text('Elementary — I can handle simple everyday texts'), findsOneWidget);
+    expect(find.textContaining('How much German', findRichText: true), findsOneWidget);
+    expect(find.text('I can handle simple everyday texts'), findsOneWidget);
     expect(enabled(tester), isFalse);
     await tap(tester, 'level-B2');
     expect(draftLevel(tester), 'B2');
     expect(enabled(tester), isTrue);
-    await tap(tester, 'level-not-sure');
-    expect(draftLevel(tester), 'A1');
-    await tap(tester, 'onboarding-next');
+    final container = ProviderScope.containerOf(tester.element(next));
+    await tap(tester, 'level-not-sure'); // "Not sure? Start at A1" also moves on
+    expect(container.read(onboardingControllerProvider).cefrLevel, 'A1');
 
     // 3. Interests: at least three
-    expect(find.text('Step 3 of 4'), findsOneWidget);
+    expect(find.text('STEP 3 / 4'), findsOneWidget);
     await tap(tester, 'interest-technology');
     await tap(tester, 'interest-sports');
     expect(enabled(tester), isFalse);
@@ -78,7 +80,7 @@ void main() {
     await tap(tester, 'onboarding-next');
 
     // 4. Daily goal
-    expect(find.text('Step 4 of 4'), findsOneWidget);
+    expect(find.text('STEP 4 / 4'), findsOneWidget);
     for (final minutes in [5, 10, 15, 20]) {
       expect(find.byKey(Key('goal-$minutes')), findsOneWidget);
     }
@@ -86,14 +88,15 @@ void main() {
     await tap(tester, 'onboarding-next');
 
     final saved = profiles.lastSaved!;
+    expect(saved.displayName, 'Priya');
     expect(saved.explanationLanguage, 'te');
     expect(saved.targetLanguage, 'de');
     expect(saved.cefrLevel, 'A1');
     expect(saved.interests, ['technology', 'sports', 'travel']);
     expect(saved.dailyGoalMinutes, 20);
 
-    expect(find.text('Your German feed'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const Key('edition-title')), findsOneWidget);
+    expect(find.byKey(const Key('nav-home')), findsOneWidget);
     expect(feed.requests, ['de:0']);
   });
 
@@ -102,19 +105,21 @@ void main() {
     await tester.pumpWidget(app(auth: auth, profiles: FakeProfileRepository(stored: learner)));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Vocabulary')));
+    await tester.tap(find.byKey(const Key('nav-vocabulary')));
     await tester.pumpAndSettle();
     expect(find.textContaining('No saved words yet.'), findsOneWidget);
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Progress')));
+    await tester.tap(find.byKey(const Key('nav-progress')));
     await tester.pumpAndSettle();
-    expect(find.text('4-day streak'), findsOneWidget);
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
+    expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '4-day streak'), findsWidgets);
+    await tester.tap(find.byKey(const Key('nav-profile')));
     await tester.pumpAndSettle();
     expect(find.text('Learning German at B1 (self-reported)'), findsOneWidget);
 
+    await tester.ensureVisible(find.byKey(const Key('sign-out')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sign-out')));
     await tester.pumpAndSettle();
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.byKey(const Key('open-sign-in')), findsOneWidget);
   });
 
   test('interests are capped at the maximum', () {
