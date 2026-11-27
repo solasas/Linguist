@@ -146,6 +146,7 @@ public class ExplainService {
                             .sorted().collect(Collectors.joining(", "));
                 }
             } catch (RuntimeException ex) { // e.g. the answer was not valid JSON for the record
+                AiFailures.rethrowIfProviderFailure(ex, type.getSimpleName()); // the client already retried those
                 problem = ex.getClass().getSimpleName() + ": " + ex.getMessage();
             }
             log.warn("Invalid {} from the model (attempt {}): {}", type.getSimpleName(), attempt, problem);

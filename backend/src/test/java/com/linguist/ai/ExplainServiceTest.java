@@ -64,7 +64,8 @@ class ExplainServiceTest {
     final LlmCacheService cache = mock(LlmCacheService.class);
     final SearchService search = mock(SearchService.class);
     final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-    final LlmCacheService realKeys = new LlmCacheService(null, JsonMapper.builder().build());
+    final LlmCacheService realKeys = new LlmCacheService(null, JsonMapper.builder().build(),
+            new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
     final List<String> cacheKeys = new ArrayList<>();
 
     ExplainService service = newService("meta/test-model");
