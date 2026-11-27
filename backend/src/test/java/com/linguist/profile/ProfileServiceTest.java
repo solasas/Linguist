@@ -53,7 +53,7 @@ class ProfileServiceTest {
     final ProfileService service = new ProfileService(users, profiles, languages, embeddings, properties, inline);
 
     static ProfileRequest profile(String explanation, String ui, List<String> interests) {
-        return new ProfileRequest(explanation, ui, interests, 15);
+        return new ProfileRequest(explanation, ui, interests, 15, null);
     }
 
     void storedProfileAfterSave() {

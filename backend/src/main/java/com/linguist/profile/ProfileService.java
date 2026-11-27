@@ -81,6 +81,7 @@ public class ProfileService {
             LearnerProfile profile = profiles.findById(userId).orElseGet(() -> new LearnerProfile(userId));
             boolean changed = !interests.equals(profile.getInterests()) || profile.getEmbeddingModel() == null;
             profile.update(request.explanationLanguage(), interfaceLanguage, interests, request.dailyGoalMinutes());
+            profile.setDisplayName(request.displayName());
             profiles.save(profile);
             return changed;
         }));
@@ -200,7 +201,7 @@ public class ProfileService {
 
     private static ProfileView view(LearnerProfile p) {
         return new ProfileView(p.getExplanationLang(), p.getInterfaceLang(), List.copyOf(p.getInterests()),
-                p.getDailyGoalMinutes(), p.getEmbeddingModel() != null);
+                p.getDailyGoalMinutes(), p.getEmbeddingModel() != null, p.getDisplayName());
     }
 
     private static LanguageView view(LearnerLanguage l) {

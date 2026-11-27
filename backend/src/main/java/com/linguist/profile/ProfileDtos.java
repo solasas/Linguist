@@ -31,7 +31,8 @@ public final class ProfileDtos {
             String interfaceLanguage,
             List<String> interests,
             int dailyGoalMinutes,
-            boolean personalized) {}
+            boolean personalized,
+            String displayName) {}
 
     public record LanguageView(long id, String targetLanguage, CefrLevel cefrLevel, Instant addedAt) {}
 
@@ -40,7 +41,8 @@ public final class ProfileDtos {
             @NotBlank @Pattern(regexp = BCP47) String explanationLanguage,
             @Pattern(regexp = BCP47) String interfaceLanguage,
             @NotNull @Size(min = 1, max = 10) List<@NotBlank @Size(max = 40) String> interests,
-            @NotNull @Min(MIN_DAILY_GOAL) @Max(MAX_DAILY_GOAL) Integer dailyGoalMinutes) {}
+            @NotNull @Min(MIN_DAILY_GOAL) @Max(MAX_DAILY_GOAL) Integer dailyGoalMinutes,
+            @Size(max = 40) String displayName) {}
 
     /** POST /api/me/languages */
     public record AddLanguageRequest(
