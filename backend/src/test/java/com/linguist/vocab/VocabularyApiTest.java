@@ -130,6 +130,7 @@ class VocabularyApiTest {
                 .andExpect(jsonPath("$.sourceContentItemId").value(article))
                 .andExpect(jsonPath("$.sentenceId").value(second))
                 .andExpect(jsonPath("$.sentence").value("Die Preise steigen weiter."))
+                .andExpect(jsonPath("$.sourceTitle").value("Bahn"))
                 .andExpect(jsonPath("$.due").value(true))
                 .andExpect(jsonPath("$.dueAt").isNotEmpty());
         // due_at comes from the app's clock; compare with it (the database clock may drift a little)
@@ -186,7 +187,8 @@ class VocabularyApiTest {
                 .andExpect(jsonPath("$.words[0].due").value(false))
                 .andExpect(jsonPath("$.words[1].meaning.meaningInContext").value("price"))
                 .andExpect(jsonPath("$.words[1].meaning.example.sentence").value("Der Preis ist hoch."))
-                .andExpect(jsonPath("$.words[1].sentence").value("Die Bahn erhöht die Preise."));
+                .andExpect(jsonPath("$.words[1].sentence").value("Die Bahn erhöht die Preise."))
+                .andExpect(jsonPath("$.words[1].sourceTitle").value("Bahn"));
         list("DUE").andExpect(jsonPath("$.words[*].id").value(org.hamcrest.Matchers.contains((int) preise)));
         isProblem(list("SOON"), 400);
 

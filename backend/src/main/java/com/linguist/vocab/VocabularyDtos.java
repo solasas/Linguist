@@ -37,12 +37,13 @@ public final class VocabularyDtos {
     public record VocabularyList(List<VocabularyWord> words, long dueCount) {}
 
     /**
-     * A saved word. sentence: the source sentence (null if the article was re-processed since); meaning:
+     * A saved word. sourceTitle: the title of the article it was saved from; sentence: the source sentence (null if the article was re-processed since); meaning:
      * the WordMeaning shown when it was saved from the reader (null if not cached); meaningText: the short
      * meaning of a word saved from a lesson card.
      */
     public record VocabularyWord(long id, long vocabularyItemId, String language, String lemma, String partOfSpeech,
-                                 String surfaceForm, Long sourceContentItemId, Long sentenceId, String sentence,
+                                 String surfaceForm, Long sourceContentItemId, String sourceTitle, Long sentenceId,
+                                 String sentence,
                                  WordMeaning meaning, String meaningText, double ease, int intervalDays, int repetitions,
                                  Instant dueAt, Instant lastReviewedAt, boolean due) {}
 

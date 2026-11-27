@@ -34,6 +34,9 @@ public class LearnerProfile {
     @Column(name = "daily_goal_minutes", nullable = false)
     private int dailyGoalMinutes;
 
+    @Column(name = "display_name")
+    private String displayName;
+
     @Column(name = "embedding_model", insertable = false, updatable = false)
     private String embeddingModel;
 
@@ -49,6 +52,12 @@ public class LearnerProfile {
     public List<String> getInterests() { return interests; }
     public int getDailyGoalMinutes() { return dailyGoalMinutes; }
     public String getEmbeddingModel() { return embeddingModel; }
+    public String getDisplayName() { return displayName; }
+
+    /** null or blank clears it. */
+    public void setDisplayName(String name) {
+        this.displayName = name == null || name.isBlank() ? null : name.strip().replaceAll("\\s+", " ");
+    }
 
     public void update(String explanationLang, String interfaceLang, List<String> interests, int dailyGoalMinutes) {
         this.explanationLang = explanationLang;

@@ -159,6 +159,18 @@ class MeApiTest {
     }
 
     @Test
+    void theDisplayNameIsOptionalTrimmedAndClearable() throws Exception {
+        send(put("/api/me/profile"), PROFILE).andExpect(jsonPath("$.displayName").doesNotExist());
+        send(put("/api/me/profile"), PROFILE.replace("\"dailyGoalMinutes\":15", "\"dailyGoalMinutes\":15,\"displayName\":\"  Priya  \""))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.displayName").value("Priya"));
+        mvc.perform(asUser(get("/api/me"))).andExpect(jsonPath("$.profile.displayName").value("Priya"));
+        send(put("/api/me/profile"), PROFILE.replace("\"dailyGoalMinutes\":15", "\"dailyGoalMinutes\":15,\"displayName\":\" \""))
+                .andExpect(jsonPath("$.displayName").doesNotExist());
+        isProblem(send(put("/api/me/profile"),
+                PROFILE.replace("\"dailyGoalMinutes\":15", "\"dailyGoalMinutes\":15,\"displayName\":\"" + "x".repeat(41) + "\"")), 400);
+    }
+
+    @Test
     void invalidProfilesAre400Problems() throws Exception {
         isProblem(send(put("/api/me/profile"), PROFILE.replace("\"en\"", "\"fr\"")), 400);          // not an explanation language
         isProblem(send(put("/api/me/profile"), PROFILE.replace("\"en\"", "\"English\"")), 400);     // not BCP 47

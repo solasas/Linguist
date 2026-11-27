@@ -81,7 +81,8 @@ public class VocabularyService {
                     article.getId(), sentence.getId(), surfaceForm, meaningKey));
             WordMeaning meaning = explain.cachedWordMeanings(List.of(meaningKey)).get(meaningKey);
             return new VocabularyWord(saved.getId(), item.getId(), item.getLang(), item.getLemma(), item.getPos(),
-                    surfaceForm, article.getId(), sentence.getId(), sentence.getText(), meaning, null, saved.getEase(),
+                    surfaceForm, article.getId(), article.getTitle(), sentence.getId(), sentence.getText(), meaning, null,
+                    saved.getEase(),
                     saved.getIntervalDays(), saved.getRepetitions(), saved.getDueAt(), null, true);
         } catch (DataIntegrityViolationException ex) { // saved by a parallel request
             throw conflict(item);
@@ -117,7 +118,7 @@ public class VocabularyService {
             VocabularyProgress saved = progress.saveAndFlush(VocabularyProgress.fromLesson(userId, item.getId(),
                     Instant.now(), articleId, sentence == null ? null : sentence.getId(), surfaceForm, meaning, model));
             return new VocabularyWord(saved.getId(), item.getId(), item.getLang(), item.getLemma(), item.getPos(),
-                    surfaceForm, articleId, sentence == null ? null : sentence.getId(),
+                    surfaceForm, articleId, article.getTitle(), sentence == null ? null : sentence.getId(),
                     sentence == null ? null : sentence.getText(), null, meaning, saved.getEase(),
                     saved.getIntervalDays(), saved.getRepetitions(), saved.getDueAt(), null, true);
         } catch (DataIntegrityViolationException ex) {
@@ -159,7 +160,8 @@ public class VocabularyService {
         Map<String, WordMeaning> meanings = explain.cachedWordMeanings(
                 rows.stream().map(SavedWordRow::getMeaningCacheKey).filter(Objects::nonNull).distinct().toList());
         return rows.stream().map(r -> new VocabularyWord(r.getId(), r.getVocabularyItemId(), r.getLanguage(),
-                r.getLemma(), r.getPartOfSpeech(), r.getSurfaceForm(), r.getSourceContentItemId(), r.getSentenceId(),
+                r.getLemma(), r.getPartOfSpeech(), r.getSurfaceForm(), r.getSourceContentItemId(), r.getSourceTitle(),
+                r.getSentenceId(),
                 r.getSentence(), r.getMeaningCacheKey() == null ? null : meanings.get(r.getMeaningCacheKey()),
                 r.getMeaningText(), r.getEase(), r.getIntervalDays(), r.getRepetitions(), r.getDueAt(), r.getLastReviewedAt(),
                 !r.getDueAt().isAfter(now))).toList();
