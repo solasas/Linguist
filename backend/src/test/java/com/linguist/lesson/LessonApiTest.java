@@ -64,7 +64,7 @@ class LessonApiTest {
     @SuppressWarnings("unchecked")
     void setUp() {
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
-        jdbc.execute("TRUNCATE users, content_items, vocabulary_items RESTART IDENTITY CASCADE");
+        jdbc.execute("TRUNCATE users, content_items, vocabulary_items, llm_cache RESTART IDENTITY CASCADE");
         jdbc.update("DELETE FROM sources WHERE name = 'Test'");
         userId = UUID.randomUUID();
         long sourceId = jdbc.queryForObject("INSERT INTO sources (name, feed_url, lang) "
@@ -142,10 +142,12 @@ class LessonApiTest {
     }
 
     @Test
-    void eachLearnerGetsTheirOwnLesson() throws Exception {
+    void eachLearnerGetsTheirOwnLessonGeneratedOnceThroughTheCache() throws Exception {
         createLesson();
         as(UUID.randomUUID(), "/api/articles/" + articleId + "/lesson", "").andExpect(status().isCreated());
-        assertThat(modelCalls).hasValue(2);
+        // same article, level, explanation language and words: the second learner's lesson comes from llm_cache
+        assertThat(modelCalls).hasValue(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM lessons", Integer.class)).isEqualTo(2);
         isProblem(as(userId, "/api/articles/999999/lesson", ""), 404);
     }
 

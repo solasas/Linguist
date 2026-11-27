@@ -44,7 +44,7 @@ class LessonGeneratorTest {
     final ChatClientRequestSpec request = mock(ChatClientRequestSpec.class);
     final CallResponseSpec response = mock(CallResponseSpec.class);
     final LessonGenerator generator = new LessonGenerator(chatClient,
-            Validation.buildDefaultValidatorFactory().getValidator(), "meta/test-model",
+            Validation.buildDefaultValidatorFactory().getValidator(), CacheStubs.passThrough(), "meta/test-model",
             new ClassPathResource("prompts/lesson.st"));
 
     @BeforeEach

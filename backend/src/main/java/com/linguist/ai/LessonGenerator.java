@@ -35,11 +35,13 @@ public class LessonGenerator {
     private final Validator validator;
     private final String model;
     private final String template;
+    private final LlmCacheService cache;
 
-    public LessonGenerator(ChatClient chatClient, Validator validator,
+    public LessonGenerator(ChatClient chatClient, Validator validator, LlmCacheService cache,
                            @Value("${spring.ai.openai.chat.options.model}") String model,
                            @Value("classpath:prompts/lesson.st") Resource template) {
         this.chatClient = chatClient;
+        this.cache = cache;
         this.validator = validator;
         this.model = model;
         try {
@@ -58,7 +60,26 @@ public class LessonGenerator {
     /** cleaned: bad items were dropped, so the lesson may have fewer items than requested. */
     public record GeneratedLesson(Lesson lesson, String model, boolean cleaned) {}
 
+    /**
+     * The lesson for these inputs from llm_cache, else generated (and cached). Learners with the same article,
+     * level, explanation language and candidate words share it.
+     */
     public GeneratedLesson generate(LessonInput in) {
+        Map<String, Object> keyInputs = new HashMap<>();
+        keyInputs.put("targetLanguage", in.targetLanguage());
+        keyInputs.put("explanationLanguage", in.explanationLanguage());
+        keyInputs.put("level", in.level());
+        keyInputs.put("title", in.title());
+        keyInputs.put("articleHash", LlmCacheService.sha256(in.articleText()));
+        keyInputs.put("candidates", in.candidates().stream()
+                .map(c -> c.lemma() + "/" + c.partOfSpeech() + "/" + c.surfaceForm()).toList());
+        keyInputs.put("model", model);
+        keyInputs.put("template", LlmCacheService.sha256(template));
+        return cache.getOrCompute(cache.key("lesson", keyInputs), "lesson", model, GeneratedLesson.class,
+                () -> generateNow(in));
+    }
+
+    GeneratedLesson generateNow(LessonInput in) {
         Map<String, Object> params = params(in);
         Lesson last = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
@@ -94,6 +115,7 @@ public class LessonGenerator {
         try {
             return chatClient.prompt().user(u -> u.text(template).params(params)).call().entity(Lesson.class);
         } catch (RuntimeException ex) { // e.g. the answer was not valid JSON for the record
+            AiFailures.rethrowIfProviderFailure(ex, "Lesson"); // the client already retried those
             log.warn("Unreadable lesson from the model (attempt {}): {}", attempt, ex.getMessage());
             return null;
         }

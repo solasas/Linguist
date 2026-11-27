@@ -62,6 +62,7 @@ class TutorAiTest {
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build()).build();
         ChatClient plain = ChatClient.builder(chatModel).build();
         tutor = new TutorAi(tutorClient, plain, memory, Validation.buildDefaultValidatorFactory().getValidator(),
+                CacheStubs.passThrough(),
                 "test-model", new ClassPathResource("prompts/tutor.st"), new ClassPathResource("prompts/tutor_opening.st"),
                 new ClassPathResource("prompts/tutor_focus_opening.st"));
     }

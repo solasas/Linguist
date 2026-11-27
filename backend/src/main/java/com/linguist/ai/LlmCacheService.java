@@ -9,28 +9,61 @@ import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
+
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.stereotype.Service;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Stores generated answers in llm_cache so the same request is answered from the database. */
+/**
+ * Stores generated answers in llm_cache so the same request is answered from the database. Hits and misses are
+ * counted in Micrometer ({@link #CACHE_METRIC}, {@link #HIT_RATIO_METRIC}).
+ */
 @Service
 public class LlmCacheService {
 
     private static final Logger log = LoggerFactory.getLogger(LlmCacheService.class);
 
+    /** Counter: every AI operation, tagged operation=… and result=hit|miss|uncacheable. */
+    public static final String CACHE_METRIC = "linguist.ai.cache";
+    /** Gauge: hits / (hits + misses) since start, over all cacheable operations. */
+    public static final String HIT_RATIO_METRIC = "linguist.ai.cache.hit.ratio";
+
     private final JdbcTemplate jdbc;
     private final JsonMapper json;
+    private final MeterRegistry meters;
+    private final AtomicLong hits = new AtomicLong();
+    private final AtomicLong misses = new AtomicLong();
 
-    public LlmCacheService(JdbcTemplate jdbc, JsonMapper json) {
+    public LlmCacheService(JdbcTemplate jdbc, JsonMapper json, MeterRegistry meters) {
         this.jdbc = jdbc;
         this.json = json;
+        this.meters = meters;
+        Gauge.builder(HIT_RATIO_METRIC, this, LlmCacheService::hitRatio)
+                .description("Share of cacheable AI operations answered from llm_cache").register(meters);
+    }
+
+    double hitRatio() {
+        long h = hits.get();
+        long total = h + misses.get();
+        return total == 0 ? 0.0 : (double) h / total;
+    }
+
+    /** For operations that must not be cached (they depend on a conversation or a learner's own data). */
+    public void recordUncacheable(String operation) {
+        count(operation, "uncacheable");
+    }
+
+    private void count(String operation, String result) {
+        meters.counter(CACHE_METRIC, "operation", operation, "result", result).increment();
     }
 
     /** SHA-256 (hex) of the operation and its inputs; input order does not matter. */
@@ -43,8 +76,12 @@ public class LlmCacheService {
     public <T> T getOrCompute(String key, String operation, String model, Class<T> type, Supplier<T> compute) {
         T cached = read(key, type);
         if (cached != null) {
+            hits.incrementAndGet();
+            count(operation, "hit");
             return cached;
         }
+        misses.incrementAndGet();
+        count(operation, "miss");
         T value = compute.get();
         jdbc.update("""
                 INSERT INTO llm_cache (cache_key, operation, value, model) VALUES (?, ?, CAST(? AS jsonb), ?)

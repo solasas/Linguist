@@ -44,13 +44,14 @@ public class TutorAi {
     private final ChatClient chatClient; // stateless, for the opening
     private final ChatMemory memory;
     private final Validator validator;
+    private final LlmCacheService cache;
     private final String model;
     private final String tutorTemplate;
     private final String openingTemplate;
     private final String focusOpeningTemplate;
 
     public TutorAi(@Qualifier("tutorChatClient") ChatClient tutorChatClient, ChatClient chatClient,
-                   @Qualifier("tutorChatMemory") ChatMemory memory, Validator validator,
+                   @Qualifier("tutorChatMemory") ChatMemory memory, Validator validator, LlmCacheService cache,
                    @Value("${spring.ai.openai.chat.options.model}") String model,
                    @Value("classpath:prompts/tutor.st") Resource tutor,
                    @Value("classpath:prompts/tutor_opening.st") Resource opening,
@@ -59,6 +60,7 @@ public class TutorAi {
         this.chatClient = chatClient;
         this.memory = memory;
         this.validator = validator;
+        this.cache = cache;
         this.model = model;
         this.tutorTemplate = read(tutor);
         this.openingTemplate = read(opening);
@@ -96,6 +98,7 @@ public class TutorAi {
         params.put("recent_mistakes", mistakeLines(in.recentMistakes()));
         String system = fill(tutorTemplate, params);
 
+        cache.recordUncacheable("tutor_reply"); // depends on the whole conversation
         List<Message> before = memory.get(in.conversationId());
         String problem = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
@@ -114,6 +117,11 @@ public class TutorAi {
                     return new Result(keepRealCorrections(turn, in.learnerText()), model);
                 }
             } catch (RuntimeException ex) { // e.g. the answer was not valid JSON for TutorTurn
+                if (AiFailures.isProviderFailure(ex) || ex instanceof AiBudgetExceededException) {
+                    // the client already retried / no budget left: don't keep the learner's message
+                    restore(in.conversationId(), before);
+                    AiFailures.rethrowIfProviderFailure(ex, "Tutor reply");
+                }
                 problem = ex.getClass().getSimpleName() + ": " + ex.getMessage();
             }
             log.warn("Invalid TutorTurn (attempt {}): {}", attempt, problem);
@@ -130,7 +138,15 @@ public class TutorAi {
         Map<String, Object> params = params(in.targetLanguage(), in.explanationLanguage(), in.level());
         params.put("title", in.title());
         params.put("summary", in.summary());
-        return firstTurn(in.conversationId(), fill(openingTemplate, params));
+        String system = fill(openingTemplate, params);
+        // Same article, level and languages give the same opening: shared through llm_cache.
+        Map<String, Object> key = new HashMap<>(params);
+        key.put("model", model);
+        key.put("template", LlmCacheService.sha256(openingTemplate));
+        TutorTurn opening = cache.getOrCompute(cache.key("tutor_opening", key), "tutor_opening", model,
+                TutorTurn.class, () -> generateFirstTurn(system));
+        memory.add(in.conversationId(), new AssistantMessage(asText(opening)));
+        return new Result(opening, model);
     }
 
     /** The tutor's first message in a focus chat: a short practice question on that kind of mistake. */
@@ -138,11 +154,14 @@ public class TutorAi {
         Map<String, Object> params = params(in.targetLanguage(), in.explanationLanguage(), in.level());
         params.put("focus", focusText(in.focus()));
         params.put("recent_mistakes", mistakeLines(in.recentMistakes()));
-        return firstTurn(in.conversationId(), fill(focusOpeningTemplate, params));
+        cache.recordUncacheable("tutor_focus_opening"); // uses the learner's own mistakes
+        TutorTurn opening = generateFirstTurn(fill(focusOpeningTemplate, params));
+        memory.add(in.conversationId(), new AssistantMessage(asText(opening)));
+        return new Result(opening, model);
     }
 
-    /** Generates the tutor's first turn without memory and adds it to the conversation's memory. */
-    private Result firstTurn(String conversationId, String system) {
+    /** Generates the tutor's first turn without memory (validated, asked again once). */
+    private TutorTurn generateFirstTurn(String system) {
         String problem = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
             try {
@@ -153,11 +172,10 @@ public class TutorAi {
                         .entity(TutorTurn.class);
                 problem = problems(turn);
                 if (problem == null) {
-                    TutorTurn opening = new TutorTurn(turn.reply(), List.of(), turn.followUp());
-                    memory.add(conversationId, new AssistantMessage(asText(opening)));
-                    return new Result(opening, model);
+                    return new TutorTurn(turn.reply(), List.of(), turn.followUp());
                 }
             } catch (RuntimeException ex) {
+                AiFailures.rethrowIfProviderFailure(ex, "Tutor opening");
                 problem = ex.getClass().getSimpleName() + ": " + ex.getMessage();
             }
             log.warn("Invalid opening TutorTurn (attempt {}): {}", attempt, problem);
