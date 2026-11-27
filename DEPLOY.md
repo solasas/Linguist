@@ -4,11 +4,11 @@ Three pieces: **Supabase** (Postgres + pgvector + Auth), the **API** (Render web
 and the **pipeline** (Render cron job, Docker, `pipeline/Dockerfile`, every 2 hours). `render.yaml` describes the two
 Render services; secrets are typed into the Render dashboard, never committed.
 
-> **Before the first deploy: choose new NVIDIA models.** `meta/llama-3.3-70b-instruct` (chat) and
-> `nvidia/nv-embedqa-e5-v5` (embeddings), the code's defaults, reached end of life in August 2026 and now answer
-> 410 Gone. Set `NVIDIA_CHAT_MODEL` to a current chat model. A new embedding model needs a Flyway migration if its
-> dimensions differ from 1024 (`vector_store`), the same `EMBEDDING_MODEL` in both services, and re-embedding
-> (see CLAUDE.md).
+> **Models:** chat `nvidia/nemotron-3.5-lightning-30b-a3b` (thinking off), embeddings `nvidia/nemotron-3.5-embed-1b`
+> at 1024 dimensions (the earlier `meta/llama-3.3-70b-instruct` and `nvidia/nv-embedqa-e5-v5` reached end of life in
+> August 2026). NVIDIA retires models: if calls start failing with 410 Gone, pick a successor. A different embedding
+> model needs the same `EMBEDDING_MODEL` in both services, a Flyway migration if its dimensions differ from 1024
+> (`vector_store`), and re-embedding (see CLAUDE.md).
 
 ## 1. Supabase
 
@@ -33,7 +33,7 @@ Render > **New > Blueprint** > this repository. For `linguist-backend` fill in:
 | `DB_USER` / `DB_PASSWORD` | `postgres.<project-ref>` / database password |
 | `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
 | `NVIDIA_API_KEY` | your key |
-| `NVIDIA_CHAT_MODEL` | a current NVIDIA chat model (see the note above) |
+| `NVIDIA_CHAT_MODEL` | optional, default `nvidia/nemotron-3.5-lightning-30b-a3b` |
 | `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` | same values as the pipeline |
 | `AI_CALLS_PER_DAY`, `RATE_LIMIT_PER_MINUTE` | 200 / 60 (defaults) |
 | `CORS_ALLOWED_ORIGINS` | empty (only a browser front end would need it) |

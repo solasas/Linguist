@@ -68,7 +68,7 @@ class SearchServiceTest {
                 """, UUID.randomUUID(), content,
                 """
                 {"content_item_id": %d, "lang": "%s", "cefr": "%s", "position": %d, "first_sentence_id": %d,
-                 "embedding_model": "nvidia/nv-embedqa-e5-v5"}""".formatted(itemId, lang, cefr, position, firstSentenceId),
+                 "embedding_model": "nvidia/nemotron-3.5-embed-1b"}""".formatted(itemId, lang, cefr, position, firstSentenceId),
                 literal(embedding));
     }
 

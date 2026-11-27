@@ -155,7 +155,7 @@ class MeApiTest {
                 "SELECT vector_dims(interest_embedding) AS dims, embedding_model FROM learner_profiles WHERE user_id = ?",
                 userId);
         assertThat(row.get("dims")).isEqualTo(1024);
-        assertThat(row.get("embedding_model")).isEqualTo("nvidia/nv-embedqa-e5-v5");
+        assertThat(row.get("embedding_model")).isEqualTo("nvidia/nemotron-3.5-embed-1b");
     }
 
     @Test

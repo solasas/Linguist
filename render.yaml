@@ -22,7 +22,7 @@ services:
         sync: false
       - key: NVIDIA_API_KEY
         sync: false
-      - key: NVIDIA_CHAT_MODEL # required: the default model was retired (see DEPLOY.md)
+      - key: NVIDIA_CHAT_MODEL # optional; default nvidia/nemotron-3.5-lightning-30b-a3b
         sync: false
       - key: EMBEDDING_MODEL   # must equal the pipeline's
         sync: false

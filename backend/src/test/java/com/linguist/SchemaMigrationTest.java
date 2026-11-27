@@ -84,7 +84,7 @@ class SchemaMigrationTest {
                 INSERT INTO vector_store (content, metadata, embedding)
                 VALUES ('Le gouvernement présente un plan.',
                         '{"content_item_id": 7, "lang": "fr", "cefr": "B1", "position": 0,
-                          "first_sentence_id": 70, "embedding_model": "nvidia/nv-embedqa-e5-v5"}', CAST(? AS vector))
+                          "first_sentence_id": 70, "embedding_model": "nvidia/nemotron-3.5-embed-1b"}', CAST(? AS vector))
                 """, vector);
         float[] query = new float[1024];
         Arrays.fill(query, 0.01f);

@@ -120,7 +120,7 @@ class LessonApiTest {
                 .andExpect(jsonPath("$.articleId").value(articleId))
                 .andExpect(jsonPath("$.targetLanguage").value("de"))
                 .andExpect(jsonPath("$.cefrLevel").value("B1"))
-                .andExpect(jsonPath("$.model").value("meta/llama-3.3-70b-instruct"))
+                .andExpect(jsonPath("$.model").value("nvidia/nemotron-3.5-lightning-30b-a3b"))
                 .andExpect(jsonPath("$.vocabulary.length()").value(5))
                 .andExpect(jsonPath("$.vocabulary[1].sentenceFromArticle").value("Viele Kunden sind verärgert."))
                 .andExpect(jsonPath("$.grammar.pattern").value("Modal verb + infinitive"))
@@ -220,7 +220,7 @@ class LessonApiTest {
                 .andExpect(jsonPath("$.meaningText").value("customer"))
                 .andExpect(jsonPath("$.due").value(true));
         assertThat(jdbc.queryForObject("SELECT meaning_model FROM vocabulary_progress", String.class))
-                .isEqualTo("meta/llama-3.3-70b-instruct");
+                .isEqualTo("nvidia/nemotron-3.5-lightning-30b-a3b");
 
         isProblem(as(userId, "/api/lessons/" + id + "/vocabulary/1", ""), 409);
         isProblem(as(userId, "/api/lessons/" + id + "/vocabulary/0", ""), 422); // "erhöhen": no vocabulary item

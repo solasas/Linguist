@@ -51,7 +51,7 @@ class NvidiaEmbedder:
 
     def embed_passages(self, texts: Sequence[str]) -> list[list[float]]:
         response = self._client.embeddings.create(
-            model=self.model, input=list(texts), encoding_format="float",
+            model=self.model, input=list(texts), encoding_format="float", dimensions=self.dimensions,
             extra_body={"input_type": "passage", "truncate": "END"},
         )
         return [item.embedding for item in sorted(response.data, key=lambda d: d.index)]

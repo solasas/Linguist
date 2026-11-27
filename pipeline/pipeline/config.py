@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     # (application.properties); tests/test_config.py fails if the defaults differ.
     nvidia_api_key: str = ""  # only needed by the embed stage
     nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
-    embedding_model: str = "nvidia/nv-embedqa-e5-v5"
+    embedding_model: str = "nvidia/nemotron-3.5-embed-1b"
     embedding_dimensions: int = 1024  # fixed by vector_store VECTOR(1024)
     embedding_batch_size: int = Field(default=32, ge=1)  # chunks per embeddings request
 

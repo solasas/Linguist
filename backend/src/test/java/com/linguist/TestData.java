@@ -7,7 +7,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /** Inserts what /pipeline would write: articles, sentences and vector_store chunks. */
 public final class TestData {
 
-    public static final String EMBEDDING_MODEL = "nvidia/nv-embedqa-e5-v5";
+    public static final String EMBEDDING_MODEL = "nvidia/nemotron-3.5-embed-1b";
 
     private TestData() {}
 

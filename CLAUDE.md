@@ -10,7 +10,8 @@ Turns real news articles into personalized lessons.
   progress screen.
 - Levels follow CEFR (A1–C2).
 - Model provider: NVIDIA (OpenAI-compatible API, `https://integrate.api.nvidia.com/v1`).
-  Embeddings: `nvidia/nv-embedqa-e5-v5`, 1024 dims (fixed in `vector_store`). Chat provider may change later;
+  Embeddings: `nvidia/nemotron-3.5-embed-1b` at 1024 dims (requested via `dimensions`; fixed in `vector_store`).
+  Chat: `nvidia/nemotron-3.5-lightning-30b-a3b`, thinking off. Chat provider may change later;
   changing the embedding model requires a migration + re-embedding.
 
 ## Layout

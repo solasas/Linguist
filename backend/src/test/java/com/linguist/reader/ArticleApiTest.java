@@ -175,7 +175,7 @@ class ArticleApiTest {
 
         assertThat(calls).hasValue(1);
         assertThat(jdbc.queryForObject("SELECT model FROM llm_cache WHERE operation = 'explain_sentence'", String.class))
-                .isEqualTo("meta/llama-3.3-70b-instruct");
+                .isEqualTo("nvidia/nemotron-3.5-lightning-30b-a3b");
     }
 
     @Test

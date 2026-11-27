@@ -162,7 +162,7 @@ class TutorApiTest {
 
         assertThat(jdbc.queryForList("SELECT category || '|' || original || '|' || corrected || '|' || model "
                 + "FROM learner_mistakes WHERE user_id = ?", String.class, userId))
-                .containsExactly("CONJUGATION|habe gefahren|bin gefahren|meta/llama-3.3-70b-instruct");
+                .containsExactly("CONJUGATION|habe gefahren|bin gefahren|nvidia/nemotron-3.5-lightning-30b-a3b");
 
         // The conversation id reaches the memory advisor: opening + this exchange, learner text stored as written.
         List<String> remembered = memory(id);

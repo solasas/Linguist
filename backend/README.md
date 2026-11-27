@@ -27,13 +27,13 @@ Secrets are read from environment variables only.
 | `DB_USER` | no | `linguist` | Database user |
 | `NVIDIA_API_KEY` | yes | — | NVIDIA API key (chat + embeddings) |
 | `NVIDIA_BASE_URL` | no | `https://integrate.api.nvidia.com/v1` | OpenAI-compatible endpoint |
-| `NVIDIA_CHAT_MODEL` | no | `meta/llama-3.3-70b-instruct` | Chat model |
-| `EMBEDDING_MODEL` | no | `nvidia/nv-embedqa-e5-v5` | Embedding model for search queries — must be the pipeline's value (same variable in `pipeline/.env`) |
+| `NVIDIA_CHAT_MODEL` | no | `nvidia/nemotron-3.5-lightning-30b-a3b` | Chat model |
+| `EMBEDDING_MODEL` | no | `nvidia/nemotron-3.5-embed-1b` | Embedding model for search queries — must be the pipeline's value (same variable in `pipeline/.env`) |
 | `EMBEDDING_DIMENSIONS` | no | `1024` | Must equal `vector_store`'s `VECTOR(1024)`; changing it needs a migration + re-embedding |
 | `SUPABASE_URL` | no | `http://127.0.0.1:54321` | Supabase project URL; JWTs are verified via its JWKS |
 
 The model provider is chosen by the starter in `pom.xml` (`spring-ai-starter-model-openai`, pointed at
-NVIDIA) and `application.properties` only. Embeddings use `nvidia/nv-embedqa-e5-v5` (1024 dims) with
+NVIDIA) and `application.properties` only. Embeddings use `nvidia/nemotron-3.5-embed-1b` (1024 dims) with
 `input_type=query`; the pipeline uses the same model with `input_type=passage`.
 
 ## Run
