@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$StartRequest {
 
- int? get contentItemId;
+ int? get contentItemId; StartRequestFocusCategory? get focusCategory;
 /// Create a copy of StartRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $StartRequestCopyWith<StartRequest> get copyWith => _$StartRequestCopyWithImpl<S
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StartRequest&&(identical(other.contentItemId, contentItemId) || other.contentItemId == contentItemId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StartRequest&&(identical(other.contentItemId, contentItemId) || other.contentItemId == contentItemId)&&(identical(other.focusCategory, focusCategory) || other.focusCategory == focusCategory));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,contentItemId);
+int get hashCode => Object.hash(runtimeType,contentItemId,focusCategory);
 
 @override
 String toString() {
-  return 'StartRequest(contentItemId: $contentItemId)';
+  return 'StartRequest(contentItemId: $contentItemId, focusCategory: $focusCategory)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $StartRequestCopyWith<$Res>  {
   factory $StartRequestCopyWith(StartRequest value, $Res Function(StartRequest) _then) = _$StartRequestCopyWithImpl;
 @useResult
 $Res call({
- int? contentItemId
+ int? contentItemId, StartRequestFocusCategory? focusCategory
 });
 
 
@@ -65,10 +65,11 @@ class _$StartRequestCopyWithImpl<$Res>
 
 /// Create a copy of StartRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? contentItemId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? contentItemId = freezed,Object? focusCategory = freezed,}) {
   return _then(_self.copyWith(
 contentItemId: freezed == contentItemId ? _self.contentItemId : contentItemId // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,focusCategory: freezed == focusCategory ? _self.focusCategory : focusCategory // ignore: cast_nullable_to_non_nullable
+as StartRequestFocusCategory?,
   ));
 }
 
@@ -153,10 +154,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? contentItemId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? contentItemId,  StartRequestFocusCategory? focusCategory)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StartRequest() when $default != null:
-return $default(_that.contentItemId);case _:
+return $default(_that.contentItemId,_that.focusCategory);case _:
   return orElse();
 
 }
@@ -174,10 +175,10 @@ return $default(_that.contentItemId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? contentItemId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? contentItemId,  StartRequestFocusCategory? focusCategory)  $default,) {final _that = this;
 switch (_that) {
 case _StartRequest():
-return $default(_that.contentItemId);case _:
+return $default(_that.contentItemId,_that.focusCategory);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -194,10 +195,10 @@ return $default(_that.contentItemId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? contentItemId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? contentItemId,  StartRequestFocusCategory? focusCategory)?  $default,) {final _that = this;
 switch (_that) {
 case _StartRequest() when $default != null:
-return $default(_that.contentItemId);case _:
+return $default(_that.contentItemId,_that.focusCategory);case _:
   return null;
 
 }
@@ -209,10 +210,11 @@ return $default(_that.contentItemId);case _:
 @JsonSerializable()
 
 class _StartRequest implements StartRequest {
-  const _StartRequest({this.contentItemId});
+  const _StartRequest({this.contentItemId, this.focusCategory});
   factory _StartRequest.fromJson(Map<String, dynamic> json) => _$StartRequestFromJson(json);
 
 @override final  int? contentItemId;
+@override final  StartRequestFocusCategory? focusCategory;
 
 /// Create a copy of StartRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -227,16 +229,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StartRequest&&(identical(other.contentItemId, contentItemId) || other.contentItemId == contentItemId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StartRequest&&(identical(other.contentItemId, contentItemId) || other.contentItemId == contentItemId)&&(identical(other.focusCategory, focusCategory) || other.focusCategory == focusCategory));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,contentItemId);
+int get hashCode => Object.hash(runtimeType,contentItemId,focusCategory);
 
 @override
 String toString() {
-  return 'StartRequest(contentItemId: $contentItemId)';
+  return 'StartRequest(contentItemId: $contentItemId, focusCategory: $focusCategory)';
 }
 
 
@@ -247,7 +249,7 @@ abstract mixin class _$StartRequestCopyWith<$Res> implements $StartRequestCopyWi
   factory _$StartRequestCopyWith(_StartRequest value, $Res Function(_StartRequest) _then) = __$StartRequestCopyWithImpl;
 @override @useResult
 $Res call({
- int? contentItemId
+ int? contentItemId, StartRequestFocusCategory? focusCategory
 });
 
 
@@ -264,10 +266,11 @@ class __$StartRequestCopyWithImpl<$Res>
 
 /// Create a copy of StartRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? contentItemId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? contentItemId = freezed,Object? focusCategory = freezed,}) {
   return _then(_StartRequest(
 contentItemId: freezed == contentItemId ? _self.contentItemId : contentItemId // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,focusCategory: freezed == focusCategory ? _self.focusCategory : focusCategory // ignore: cast_nullable_to_non_nullable
+as StartRequestFocusCategory?,
   ));
 }
 

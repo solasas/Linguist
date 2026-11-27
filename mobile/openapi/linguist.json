@@ -145,6 +145,67 @@
                 }
             }
         },
+        "/api/sessions/{id}/end": {
+            "post": {
+                "tags": [
+                    "progress-controller"
+                ],
+                "operationId": "end",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SessionView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/sessions/start": {
+            "post": {
+                "tags": [
+                    "progress-controller"
+                ],
+                "operationId": "start",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartSessionRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SessionView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/languages": {
             "post": {
                 "tags": [
@@ -311,7 +372,7 @@
                 "tags": [
                     "tutor-controller"
                 ],
-                "operationId": "start",
+                "operationId": "start_1",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -555,6 +616,46 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/LanguageView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/progress": {
+            "get": {
+                "tags": [
+                    "progress-controller"
+                ],
+                "operationId": "progress",
+                "parameters": [
+                    {
+                        "name": "lang",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "tzOffsetMinutes",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProgressView"
                                 }
                             }
                         }
@@ -1001,6 +1102,43 @@
                     }
                 }
             },
+            "SessionView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "endedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "StartSessionRequest": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "READING",
+                            "LESSON",
+                            "REVIEW",
+                            "CHAT"
+                        ]
+                    }
+                },
+                "required": [
+                    "kind"
+                ]
+            },
             "AddLanguageRequest": {
                 "type": "object",
                 "properties": {
@@ -1217,6 +1355,20 @@
                     "contentItemId": {
                         "type": "integer",
                         "format": "int64"
+                    },
+                    "focusCategory": {
+                        "type": "string",
+                        "enum": [
+                            "GRAMMAR",
+                            "VOCABULARY",
+                            "SPELLING",
+                            "WORD_ORDER",
+                            "GENDER",
+                            "CONJUGATION",
+                            "PREPOSITION",
+                            "PUNCTUATION",
+                            "OTHER"
+                        ]
                     }
                 }
             },
@@ -1232,6 +1384,9 @@
                         "format": "int64"
                     },
                     "articleTitle": {
+                        "type": "string"
+                    },
+                    "focusCategory": {
                         "type": "string"
                     },
                     "targetLanguage": {
@@ -1580,6 +1735,92 @@
                     "dueCount": {
                         "type": "integer",
                         "format": "int64"
+                    }
+                }
+            },
+            "DayCount": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "ProgressView": {
+                "type": "object",
+                "properties": {
+                    "language": {
+                        "type": "string"
+                    },
+                    "cefrLevel": {
+                        "type": "string"
+                    },
+                    "cefrLevelSource": {
+                        "type": "string"
+                    },
+                    "streakDays": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "activeToday": {
+                        "type": "boolean"
+                    },
+                    "todayMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "dailyGoalMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "wordsSaved": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "wordsMastered": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "wordsDue": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "lessonsCompleted": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "averageLessonScore": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "weakAreas": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WeakArea"
+                        }
+                    },
+                    "articlesPerDay": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DayCount"
+                        }
+                    }
+                }
+            },
+            "WeakArea": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "format": "int32"
                     }
                 }
             },

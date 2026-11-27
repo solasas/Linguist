@@ -15,6 +15,7 @@ abstract class ConversationView with _$ConversationView {
     int? id,
     int? contentItemId,
     String? articleTitle,
+    String? focusCategory,
     String? targetLanguage,
     String? cefrLevel,
     DateTime? createdAt,

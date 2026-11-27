@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ConversationView {
 
- int? get id; int? get contentItemId; String? get articleTitle; String? get targetLanguage; String? get cefrLevel; DateTime? get createdAt; List<MessageView>? get messages;
+ int? get id; int? get contentItemId; String? get articleTitle; String? get focusCategory; String? get targetLanguage; String? get cefrLevel; DateTime? get createdAt; List<MessageView>? get messages;
 /// Create a copy of ConversationView
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $ConversationViewCopyWith<ConversationView> get copyWith => _$ConversationViewCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationView&&(identical(other.id, id) || other.id == id)&&(identical(other.contentItemId, contentItemId) || other.contentItemId == contentItemId)&&(identical(other.articleTitle, articleTitle) || other.articleTitle == articleTitle)&&(identical(other.targetLanguage, targetLanguage) || other.targetLanguage == targetLanguage)&&(identical(other.cefrLevel, cefrLevel) || other.cefrLevel == cefrLevel)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.messages, messages));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationView&&(identical(other.id, id) || other.id == id)&&(identical(other.contentItemId, contentItemId) || other.contentItemId == contentItemId)&&(identical(other.articleTitle, articleTitle) || other.articleTitle == articleTitle)&&(identical(other.focusCategory, focusCategory) || other.focusCategory == focusCategory)&&(identical(other.targetLanguage, targetLanguage) || other.targetLanguage == targetLanguage)&&(identical(other.cefrLevel, cefrLevel) || other.cefrLevel == cefrLevel)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.messages, messages));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,contentItemId,articleTitle,targetLanguage,cefrLevel,createdAt,const DeepCollectionEquality().hash(messages));
+int get hashCode => Object.hash(runtimeType,id,contentItemId,articleTitle,focusCategory,targetLanguage,cefrLevel,createdAt,const DeepCollectionEquality().hash(messages));
 
 @override
 String toString() {
-  return 'ConversationView(id: $id, contentItemId: $contentItemId, articleTitle: $articleTitle, targetLanguage: $targetLanguage, cefrLevel: $cefrLevel, createdAt: $createdAt, messages: $messages)';
+  return 'ConversationView(id: $id, contentItemId: $contentItemId, articleTitle: $articleTitle, focusCategory: $focusCategory, targetLanguage: $targetLanguage, cefrLevel: $cefrLevel, createdAt: $createdAt, messages: $messages)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $ConversationViewCopyWith<$Res>  {
   factory $ConversationViewCopyWith(ConversationView value, $Res Function(ConversationView) _then) = _$ConversationViewCopyWithImpl;
 @useResult
 $Res call({
- int? id, int? contentItemId, String? articleTitle, String? targetLanguage, String? cefrLevel, DateTime? createdAt, List<MessageView>? messages
+ int? id, int? contentItemId, String? articleTitle, String? focusCategory, String? targetLanguage, String? cefrLevel, DateTime? createdAt, List<MessageView>? messages
 });
 
 
@@ -65,11 +65,12 @@ class _$ConversationViewCopyWithImpl<$Res>
 
 /// Create a copy of ConversationView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? contentItemId = freezed,Object? articleTitle = freezed,Object? targetLanguage = freezed,Object? cefrLevel = freezed,Object? createdAt = freezed,Object? messages = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? contentItemId = freezed,Object? articleTitle = freezed,Object? focusCategory = freezed,Object? targetLanguage = freezed,Object? cefrLevel = freezed,Object? createdAt = freezed,Object? messages = freezed,}) {
   return _then(_self.copyWith(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,contentItemId: freezed == contentItemId ? _self.contentItemId : contentItemId // ignore: cast_nullable_to_non_nullable
 as int?,articleTitle: freezed == articleTitle ? _self.articleTitle : articleTitle // ignore: cast_nullable_to_non_nullable
+as String?,focusCategory: freezed == focusCategory ? _self.focusCategory : focusCategory // ignore: cast_nullable_to_non_nullable
 as String?,targetLanguage: freezed == targetLanguage ? _self.targetLanguage : targetLanguage // ignore: cast_nullable_to_non_nullable
 as String?,cefrLevel: freezed == cefrLevel ? _self.cefrLevel : cefrLevel // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -159,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  int? contentItemId,  String? articleTitle,  String? targetLanguage,  String? cefrLevel,  DateTime? createdAt,  List<MessageView>? messages)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  int? contentItemId,  String? articleTitle,  String? focusCategory,  String? targetLanguage,  String? cefrLevel,  DateTime? createdAt,  List<MessageView>? messages)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationView() when $default != null:
-return $default(_that.id,_that.contentItemId,_that.articleTitle,_that.targetLanguage,_that.cefrLevel,_that.createdAt,_that.messages);case _:
+return $default(_that.id,_that.contentItemId,_that.articleTitle,_that.focusCategory,_that.targetLanguage,_that.cefrLevel,_that.createdAt,_that.messages);case _:
   return orElse();
 
 }
@@ -180,10 +181,10 @@ return $default(_that.id,_that.contentItemId,_that.articleTitle,_that.targetLang
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  int? contentItemId,  String? articleTitle,  String? targetLanguage,  String? cefrLevel,  DateTime? createdAt,  List<MessageView>? messages)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  int? contentItemId,  String? articleTitle,  String? focusCategory,  String? targetLanguage,  String? cefrLevel,  DateTime? createdAt,  List<MessageView>? messages)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationView():
-return $default(_that.id,_that.contentItemId,_that.articleTitle,_that.targetLanguage,_that.cefrLevel,_that.createdAt,_that.messages);case _:
+return $default(_that.id,_that.contentItemId,_that.articleTitle,_that.focusCategory,_that.targetLanguage,_that.cefrLevel,_that.createdAt,_that.messages);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +201,10 @@ return $default(_that.id,_that.contentItemId,_that.articleTitle,_that.targetLang
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  int? contentItemId,  String? articleTitle,  String? targetLanguage,  String? cefrLevel,  DateTime? createdAt,  List<MessageView>? messages)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  int? contentItemId,  String? articleTitle,  String? focusCategory,  String? targetLanguage,  String? cefrLevel,  DateTime? createdAt,  List<MessageView>? messages)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationView() when $default != null:
-return $default(_that.id,_that.contentItemId,_that.articleTitle,_that.targetLanguage,_that.cefrLevel,_that.createdAt,_that.messages);case _:
+return $default(_that.id,_that.contentItemId,_that.articleTitle,_that.focusCategory,_that.targetLanguage,_that.cefrLevel,_that.createdAt,_that.messages);case _:
   return null;
 
 }
@@ -215,12 +216,13 @@ return $default(_that.id,_that.contentItemId,_that.articleTitle,_that.targetLang
 @JsonSerializable()
 
 class _ConversationView implements ConversationView {
-  const _ConversationView({this.id, this.contentItemId, this.articleTitle, this.targetLanguage, this.cefrLevel, this.createdAt, final  List<MessageView>? messages}): _messages = messages;
+  const _ConversationView({this.id, this.contentItemId, this.articleTitle, this.focusCategory, this.targetLanguage, this.cefrLevel, this.createdAt, final  List<MessageView>? messages}): _messages = messages;
   factory _ConversationView.fromJson(Map<String, dynamic> json) => _$ConversationViewFromJson(json);
 
 @override final  int? id;
 @override final  int? contentItemId;
 @override final  String? articleTitle;
+@override final  String? focusCategory;
 @override final  String? targetLanguage;
 @override final  String? cefrLevel;
 @override final  DateTime? createdAt;
@@ -247,16 +249,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationView&&(identical(other.id, id) || other.id == id)&&(identical(other.contentItemId, contentItemId) || other.contentItemId == contentItemId)&&(identical(other.articleTitle, articleTitle) || other.articleTitle == articleTitle)&&(identical(other.targetLanguage, targetLanguage) || other.targetLanguage == targetLanguage)&&(identical(other.cefrLevel, cefrLevel) || other.cefrLevel == cefrLevel)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other._messages, _messages));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationView&&(identical(other.id, id) || other.id == id)&&(identical(other.contentItemId, contentItemId) || other.contentItemId == contentItemId)&&(identical(other.articleTitle, articleTitle) || other.articleTitle == articleTitle)&&(identical(other.focusCategory, focusCategory) || other.focusCategory == focusCategory)&&(identical(other.targetLanguage, targetLanguage) || other.targetLanguage == targetLanguage)&&(identical(other.cefrLevel, cefrLevel) || other.cefrLevel == cefrLevel)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other._messages, _messages));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,contentItemId,articleTitle,targetLanguage,cefrLevel,createdAt,const DeepCollectionEquality().hash(_messages));
+int get hashCode => Object.hash(runtimeType,id,contentItemId,articleTitle,focusCategory,targetLanguage,cefrLevel,createdAt,const DeepCollectionEquality().hash(_messages));
 
 @override
 String toString() {
-  return 'ConversationView(id: $id, contentItemId: $contentItemId, articleTitle: $articleTitle, targetLanguage: $targetLanguage, cefrLevel: $cefrLevel, createdAt: $createdAt, messages: $messages)';
+  return 'ConversationView(id: $id, contentItemId: $contentItemId, articleTitle: $articleTitle, focusCategory: $focusCategory, targetLanguage: $targetLanguage, cefrLevel: $cefrLevel, createdAt: $createdAt, messages: $messages)';
 }
 
 
@@ -267,7 +269,7 @@ abstract mixin class _$ConversationViewCopyWith<$Res> implements $ConversationVi
   factory _$ConversationViewCopyWith(_ConversationView value, $Res Function(_ConversationView) _then) = __$ConversationViewCopyWithImpl;
 @override @useResult
 $Res call({
- int? id, int? contentItemId, String? articleTitle, String? targetLanguage, String? cefrLevel, DateTime? createdAt, List<MessageView>? messages
+ int? id, int? contentItemId, String? articleTitle, String? focusCategory, String? targetLanguage, String? cefrLevel, DateTime? createdAt, List<MessageView>? messages
 });
 
 
@@ -284,11 +286,12 @@ class __$ConversationViewCopyWithImpl<$Res>
 
 /// Create a copy of ConversationView
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? contentItemId = freezed,Object? articleTitle = freezed,Object? targetLanguage = freezed,Object? cefrLevel = freezed,Object? createdAt = freezed,Object? messages = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? contentItemId = freezed,Object? articleTitle = freezed,Object? focusCategory = freezed,Object? targetLanguage = freezed,Object? cefrLevel = freezed,Object? createdAt = freezed,Object? messages = freezed,}) {
   return _then(_ConversationView(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,contentItemId: freezed == contentItemId ? _self.contentItemId : contentItemId // ignore: cast_nullable_to_non_nullable
 as int?,articleTitle: freezed == articleTitle ? _self.articleTitle : articleTitle // ignore: cast_nullable_to_non_nullable
+as String?,focusCategory: freezed == focusCategory ? _self.focusCategory : focusCategory // ignore: cast_nullable_to_non_nullable
 as String?,targetLanguage: freezed == targetLanguage ? _self.targetLanguage : targetLanguage // ignore: cast_nullable_to_non_nullable
 as String?,cefrLevel: freezed == cefrLevel ? _self.cefrLevel : cefrLevel // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
