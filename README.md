@@ -29,7 +29,8 @@ mvn spring-boot:run
 
 Check it: `curl localhost:8080/api/health` → `{"status":"UP","database":"UP",...}`.
 
-**3. Run the pipeline** (fetches the French and German feeds seeded in `sources`, enriches and embeds the articles):
+**3. Run the pipeline** (fetches the French and German feeds seeded in `sources`, then
+ingest → enrich → embed; articles go `INGESTED` → `ENRICHED` → `READY`):
 
 ```bash
 cd pipeline
@@ -38,9 +39,25 @@ uv sync
 uv run linguist-pipeline run            # or: run ingest enrich   (skip embeddings)
 ```
 
-If the tables are missing it stops with a message telling you to run the backend first.
-Each run is logged in the `ingestion_jobs` table. Schedule it with cron, e.g. hourly:
-`0 * * * * cd /path/to/pipeline && uv run linguist-pipeline run`.
+Exit code 0 = all fine, 1 = an article failed or a stage crashed, 2 = tables missing (run the backend first).
+Each ingest is logged in the `ingestion_jobs` table. Count searchable articles:
+
+```bash
+docker compose exec db psql -U linguist -c "SELECT original_lang, count(*) FROM content_items WHERE status = 'READY' GROUP BY 1;"
+```
+
+The embedding model and dimensions come from `EMBEDDING_MODEL` / `EMBEDDING_DIMENSIONS`; the backend reads the same
+two variables (a pipeline test fails if their defaults differ).
+
+**Run it every 2 hours with cron (local).** `crontab -e`, then add one line (use absolute paths; cron has a minimal
+`PATH`, so point at `uv` directly — find it with `which uv`):
+
+```cron
+0 */2 * * * cd /path/to/Language_App/pipeline && /path/to/uv run linguist-pipeline run >> /tmp/linguist-pipeline.log 2>&1
+```
+
+Docker Desktop must be running, and on macOS the Mac must be awake (cron skips runs while it sleeps).
+Check runs with `tail /tmp/linguist-pipeline.log`; remove the line with `crontab -e` to stop.
 
 **4. Run the app** (needs a Supabase project for sign-in):
 

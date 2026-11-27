@@ -1,0 +1,23 @@
+# Java / Maven
+backend/target/
+*.class
+
+# Python
+pipeline/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Flutter
+mobile/build/
+mobile/.dart_tool/
+
+# Env / IDE / OS
+.env
+*.env.local
+.idea/
+.vscode/
+*.iml
+.DS_Store
+mobile/env.json
+pipeline/.env
