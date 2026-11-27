@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 
-/// The article's estimated CEFR level, e.g. "B1".
+import '../../../design/design.dart';
+
+/// A CEFR level, e.g. "B1", as a small outlined mono label.
 class CefrBadge extends StatelessWidget {
-  const CefrBadge({super.key, required this.level});
+  const CefrBadge({super.key, required this.level, this.color = Palette.ink});
 
   final String level;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: colors.secondaryContainer, borderRadius: BorderRadius.circular(8)),
-      child: Text(level,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colors.onSecondaryContainer)),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(border: Border.all(color: color, width: 1.2), borderRadius: BorderRadius.circular(Radii.chip)),
+      child: Text(level, style: Typo.micro.copyWith(color: color)),
     );
   }
 }

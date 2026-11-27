@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../api/export.dart';
+import '../../../design/design.dart';
 import '../reader_providers.dart';
 import 'async_section.dart';
 import 'labeled_text.dart';
@@ -18,7 +19,9 @@ class SentenceSheet extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(text, style: Theme.of(context).textTheme.titleMedium),
+        Kicker('The sentence', color: Palette.onInkMuted),
+        const SizedBox(height: 8),
+        Text(text, style: Typo.tutorBody.copyWith(color: Palette.onInk, fontSize: 22)),
         const SizedBox(height: 8),
         AsyncSection<SentenceExplanation>(
           value: ref.watch(sentenceExplanationProvider(sentence)),
@@ -47,16 +50,23 @@ class _Explanation extends StatelessWidget {
         if (explanation.keyWords.isNotEmpty) ...[
           const LabeledText(label: 'Key words', text: ''),
           for (final k in explanation.keyWords)
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: Text('${k.word} (${k.lemma})'),
-              subtitle: Text([k.meaning, ?k.note].join(' — ')),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${k.word} (${k.lemma})', style: Typo.listWord.copyWith(color: Palette.onInk, fontSize: 22)),
+                Text([k.meaning, ?k.note].join(' — '), style: Typo.body.copyWith(color: Palette.onInkMuted)),
+              ]),
             ),
         ],
         if (grammar != null) ...[
           LabeledText(label: 'Grammar: ${grammar.pattern}', text: grammar.explanation),
-          Text(grammar.exampleFromSentence, style: const TextStyle(fontStyle: FontStyle.italic)),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.only(left: 16),
+            decoration: const BoxDecoration(border: Border(left: BorderSide(color: Palette.highlightB, width: 3))),
+            child: Text(grammar.exampleFromSentence,
+                style: Typo.tutorBody.copyWith(color: Palette.onInk, fontSize: 18, fontStyle: FontStyle.italic)),
+          ),
         ],
       ],
     );

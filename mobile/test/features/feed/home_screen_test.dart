@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguist/core/api_client.dart';
 import 'package:linguist/features/feed/feed_article.dart';
-import 'package:linguist/features/feed/widgets/cefr_badge.dart';
 
 import '../../app_harness.dart';
 import '../../fakes.dart';
@@ -40,12 +39,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('cards show title, source, CEFR badge, reading minutes and teaser', (tester) async {
-    await start(tester, FakeFeedRepository(total: 1));
+  testWidgets('the lead story shows title, source, minutes, level and teaser; the rest are numbered', (tester) async {
+    await start(tester, FakeFeedRepository(total: 2));
     expect(find.text('Article 1'), findsOneWidget);
-    expect(find.text('Tagesschau · 3 min read'), findsOneWidget);
-    expect(find.widgetWithText(CefrBadge, 'B1'), findsOneWidget);
+    expect(find.text('01 — LEAD STORY'), findsOneWidget);
+    expect(find.text('TAGESSCHAU · 3 MIN · B1'), findsWidgets);
     expect(find.text('First sentence of article 1.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('article-2')), 300,
+        scrollable: find.descendant(of: find.byKey(const Key('feed-list')), matching: find.byType(Scrollable)));
+    expect(find.text('ALSO IN YOUR EDITION'), findsOneWidget);
+    expect(find.text('02'), findsOneWidget);
+    expect(find.text('Article 2'), findsOneWidget);
+  });
+
+  testWidgets('the masthead greets the learner and shows the streak and today\'s card', (tester) async {
+    await start(tester, FakeFeedRepository(total: 1));
+    expect(find.textContaining('Your edition', findRichText: true), findsOneWidget);
+    expect(find.text('4 DAYS'), findsOneWidget);
+    expect(find.textContaining('GERMAN · B1 SELF-REPORTED'), findsOneWidget);
+    expect(find.byKey(const Key('today-card')), findsOneWidget);
   });
 
   testWidgets('shows a spinner while loading', (tester) async {

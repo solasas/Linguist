@@ -2,20 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/saved_words.dart';
 import '../../core/session_tracker.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/snack.dart';
+import '../../design/design.dart';
+import '../onboarding/profile_repository.dart';
 import 'reader_article.dart';
 import 'reader_providers.dart';
 import 'reader_settings.dart';
 import 'sheets/reader_sheet.dart';
+import 'sheets/reading_settings_sheet.dart';
 import 'sheets/sentence_sheet.dart';
 import 'sheets/summary_sheet.dart';
 import 'sheets/word_sheet.dart';
 import 'speech.dart';
 import 'widgets/article_header.dart';
-import 'widgets/playback_bar.dart';
-import 'widgets/reader_toolbar.dart';
 import 'widgets/sentence_text.dart';
 import 'widgets/sentence_translation.dart';
 import 'widgets/start_lesson_button.dart';
@@ -31,17 +33,17 @@ class ReaderScreen extends ConsumerWidget {
     return switch (ref.watch(articleProvider(articleId))) {
       AsyncData(:final value) => _Reader(article: value),
       AsyncError(:final error) => Scaffold(
-        appBar: AppBar(),
-        body: ErrorView(
-          error: error,
-          fallback: 'Could not load the article.',
-          onRetry: () => ref.invalidate(articleProvider(articleId)),
+          appBar: AppBar(),
+          body: ErrorView(
+            error: error,
+            fallback: 'Could not load the article.',
+            onRetry: () => ref.invalidate(articleProvider(articleId)),
+          ),
         ),
-      ),
       _ => Scaffold(
-        appBar: AppBar(),
-        body: const Center(child: CircularProgressIndicator()),
-      ),
+          appBar: AppBar(),
+          body: const Center(child: CircularProgressIndicator(color: Palette.ink, strokeWidth: 2)),
+        ),
     };
   }
 }
@@ -58,14 +60,22 @@ class _Reader extends ConsumerStatefulWidget {
 class _ReaderState extends ConsumerState<_Reader> {
   int _current = 0; // sentence read aloud; set by tapping or long-pressing a sentence
   int? _highlighted; // long-pressed sentence
+  ({int sentence, String word})? _tapped; // underlined while its card is open
   bool _speaking = false;
 
   ReaderArticle get article => widget.article;
 
-  void _openWord(int index, String surfaceForm) {
-    setState(() => _current = index);
+  Future<void> _openWord(int index, String surfaceForm) async {
+    setState(() {
+      _current = index;
+      _tapped = (sentence: index, word: surfaceForm);
+    });
     final id = article.sentences[index].id;
-    showReaderSheet(context, WordSheet(word: (articleId: article.id, sentenceId: id, surfaceForm: surfaceForm)));
+    await showReaderSheet(
+      context,
+      WordSheet(word: (articleId: article.id, sentenceId: id, surfaceForm: surfaceForm), language: article.language),
+    );
+    if (mounted) setState(() => _tapped = null);
   }
 
   Future<void> _explainSentence(int index) async {
@@ -85,9 +95,7 @@ class _ReaderState extends ConsumerState<_Reader> {
     if (article.sentences.isEmpty) return;
     setState(() => _speaking = true);
     try {
-      await ref
-          .read(speechProvider)
-          .speak(
+      await ref.read(speechProvider).speak(
             article.sentences[_current].text,
             language: article.language,
             speed: ref.read(readerSettingsProvider).speed,
@@ -107,75 +115,100 @@ class _ReaderState extends ConsumerState<_Reader> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(readerSettingsProvider);
+    final saved = ref.watch(savedWordFormsProvider);
+    final explanation = ref.watch(profileProvider).value?.explanationLanguage ?? 'en';
     final sentences = article.sentences;
     return SessionScope(
       kind: SessionKind.reading,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(article.source),
-          actions: [
-            IconButton(
-              key: const Key('discuss-article-action'),
-              tooltip: 'Discuss this article',
-              icon: const Icon(Icons.forum_outlined),
-              onPressed: () => context.push('/chat?article=${article.id}'),
-            ),
-          ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(48),
-            child: ReaderToolbar(
-              language: article.language,
-              onSummary: () => showReaderSheet(context, SummarySheet(articleId: article.id)),
-            ),
-          ),
-        ),
-        bottomNavigationBar: PlaybackBar(
-          current: _current,
-          total: sentences.length,
-          speaking: _speaking,
-          onPlay: _play,
-          onStop: _stop,
-        ),
-        body: MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(settings.textScale)),
-          child: ListView.builder(
-            key: const Key('reader-list'),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-            itemCount: sentences.length + 2,
-            itemBuilder: (context, i) {
-              if (i == 0) {
-                return sentences.isEmpty
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ArticleHeader(article: article),
-                          const Text("This article has no text to read yet.", key: Key('reader-empty')),
-                        ],
-                      )
-                    : ArticleHeader(article: article);
-              }
-              if (i == sentences.length + 1) return StartLessonButton(articleId: article.id);
-              final index = i - 1;
-              final sentence = sentences[index];
-              return Padding(
-                key: Key('sentence-${sentence.id}'),
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SentenceText(
-                      text: sentence.text,
-                      highlighted: _highlighted == index || (_speaking && _current == index),
-                      onWordTap: (word) => _openWord(index, word),
-                      onLongPress: () => _explainSentence(index),
-                    ),
-                    if (settings.showTranslations)
-                      SentenceTranslation(sentence: (articleId: article.id, sentenceId: sentence.id)),
-                  ],
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 8, Space.screenX, 8),
+              child: Row(children: [
+                IconButton(
+                  tooltip: 'Back',
+                  onPressed: () => context.pop(),
+                  icon: const Icon(Icons.chevron_left, size: 30, color: Palette.ink),
                 ),
-              );
-            },
-          ),
+                const Spacer(),
+                RoundIconButton(
+                  key: const Key('text-size'),
+                  tooltip: 'Text size and speed',
+                  label: 'Aa',
+                  size: 52,
+                  onPressed: () => showReaderSheet(context, const ReadingSettingsSheet()),
+                ),
+                const SizedBox(width: 8),
+                RoundIconButton(
+                  key: const Key('translation-mode'),
+                  tooltip: settings.showTranslations ? 'Hide translations' : 'Show translations',
+                  label: explanation.toUpperCase(),
+                  filled: settings.showTranslations,
+                  size: 52,
+                  onPressed: () => ref.read(readerSettingsProvider.notifier).setShowTranslations(!settings.showTranslations),
+                ),
+                const SizedBox(width: 8),
+                RoundIconButton(
+                  key: const Key('play'),
+                  tooltip: _speaking ? 'Stop' : 'Read sentence ${_current + 1} of ${sentences.length} aloud',
+                  icon: _speaking ? Icons.stop : Icons.volume_up_outlined,
+                  filled: _speaking,
+                  size: 52,
+                  onPressed: _speaking ? _stop : _play,
+                ),
+              ]),
+            ),
+            Expanded(
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(settings.textScale)),
+                child: ListView.builder(
+                  key: const Key('reader-list'),
+                  padding: const EdgeInsets.fromLTRB(Space.screenX, 8, Space.screenX, 40),
+                  itemCount: sentences.length + 2,
+                  itemBuilder: (context, i) {
+                    if (i == 0) {
+                      final header = ArticleHeader(
+                        article: article,
+                        onSummary: () => showReaderSheet(context, SummarySheet(articleId: article.id)),
+                        onDiscuss: () => context.push('/chat?article=${article.id}'),
+                      );
+                      return sentences.isEmpty
+                          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              header,
+                              Text('This article has no text to read yet.', key: const Key('reader-empty'), style: Typo.body),
+                            ])
+                          : header;
+                    }
+                    if (i == sentences.length + 1) return StartLessonButton(articleId: article.id);
+                    final index = i - 1;
+                    final sentence = sentences[index];
+                    return Padding(
+                      key: Key('sentence-${sentence.id}'),
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SentenceText(
+                            text: sentence.text,
+                            dropCap: index == 0,
+                            savedWords: saved,
+                            tappedWord: _tapped?.sentence == index ? _tapped!.word : null,
+                            highlighted: _highlighted == index || (_speaking && _current == index),
+                            onWordTap: (word) => _openWord(index, word),
+                            onLongPress: () => _explainSentence(index),
+                          ),
+                          if (settings.showTranslations)
+                            SentenceTranslation(sentence: (articleId: article.id, sentenceId: sentence.id)),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ]),
         ),
       ),
     );

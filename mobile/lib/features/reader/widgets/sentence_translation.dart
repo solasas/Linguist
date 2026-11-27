@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/skeleton.dart';
+import '../../../design/design.dart';
 import '../reader_providers.dart';
 
 /// Translation under a sentence in translation mode. Loaded only when the sentence is built (scrolled into
@@ -13,12 +14,10 @@ class SentenceTranslation extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
       child: switch (ref.watch(sentenceExplanationProvider(sentence))) {
-        AsyncData(:final value) => Text(value.translation, style: style),
+        AsyncData(:final value) => Text(value.translation, style: Typo.body.copyWith(color: Palette.inkMuted)),
         AsyncError() => TextButton.icon(
             onPressed: () => ref.invalidate(sentenceExplanationProvider(sentence)),
             icon: const Icon(Icons.refresh, size: 18),
