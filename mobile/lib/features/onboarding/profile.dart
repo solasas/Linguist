@@ -1,0 +1,71 @@
+import '../../api/export.dart';
+
+/// What the app needs to know about the learner: the backend's profile plus their first target language.
+/// Built from the generated [MeResponse] of GET /api/me (see ApiProfileRepository).
+class Profile {
+  const Profile({
+    required this.explanationLanguage,
+    required this.targetLanguage,
+    required this.cefrLevel,
+    required this.interests,
+    required this.dailyGoalMinutes,
+    this.personalized = false,
+  });
+
+  final String explanationLanguage; // BCP 47, e.g. "en"
+  final String targetLanguage; // BCP 47, e.g. "de"
+  final String cefrLevel;
+  final List<String> interests;
+  final int dailyGoalMinutes;
+  final bool personalized;
+
+  /// Null while onboarding is unfinished: no profile saved yet, or no target language added yet.
+  static Profile? fromMe(MeResponse me) {
+    final profile = me.profile;
+    final language = me.languages?.firstOrNull;
+    final explanation = profile?.explanationLanguage;
+    final target = language?.targetLanguage;
+    final level = language?.cefrLevel?.json;
+    if (profile == null || explanation == null || target == null || level == null) return null;
+    return Profile(
+      explanationLanguage: explanation,
+      targetLanguage: target,
+      cefrLevel: level,
+      interests: profile.interests ?? const [],
+      dailyGoalMinutes: profile.dailyGoalMinutes ?? 15,
+      personalized: profile.personalized ?? false,
+    );
+  }
+
+  /// Body for PUT /api/me/profile.
+  ProfileRequest toRequest() => ProfileRequest(
+        explanationLanguage: explanationLanguage,
+        interests: interests,
+        dailyGoalMinutes: dailyGoalMinutes,
+      );
+}
+
+/// Choices offered during onboarding (GET /api/me/options).
+class OnboardingOptions {
+  const OnboardingOptions({
+    required this.explanationLanguages,
+    required this.targetLanguages,
+    required this.cefrLevels,
+    required this.interestSuggestions,
+  });
+
+  final List<String> explanationLanguages;
+  final List<String> targetLanguages;
+  final List<String> cefrLevels;
+  final List<String> interestSuggestions;
+
+  factory OnboardingOptions.fromApi(Options options) => OnboardingOptions(
+        explanationLanguages: options.explanationLanguages ?? const [],
+        targetLanguages: options.targetLanguages ?? const [],
+        cefrLevels: [
+          for (final level in options.cefrLevels ?? const <OptionsCefrLevels>[])
+            if (level.json != null) level.json!,
+        ],
+        interestSuggestions: options.interestSuggestions ?? const [],
+      );
+}
