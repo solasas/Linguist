@@ -25,6 +25,41 @@ Every dio request gets `Authorization: Bearer <Supabase access token>` from `cor
 flutter run --dart-define-from-file=env.json
 ```
 
+## Release (Android)
+
+Production settings come from `env.prod.json` (git-ignored; copy `env.prod.example.json` and fill in the hosted
+Supabase project and the deployed API's https URL).
+
+1. **Upload key (once, keep it safe: losing it means you can't update the app):**
+   ```bash
+   keytool -genkeypair -v -keystore ~/linguist-upload.jks -storetype JKS -keyalg RSA -keysize 2048 \
+     -validity 10000 -alias upload
+   ```
+   Then create `android/key.properties` (git-ignored) with your own passwords:
+   ```properties
+   storePassword=<the keystore password you chose>
+   keyPassword=<the key password you chose>
+   keyAlias=upload
+   storeFile=/Users/<you>/linguist-upload.jks
+   ```
+   Without `key.properties` release builds are signed with the debug key (Gradle warns); fine for a smoke test only.
+2. **Icon (optional):** replace `assets/icon.png` (1024 px square) and run `python3 tool/make_icons.py`.
+3. **Build the signed APK** (the version comes from `pubspec.yaml`, `version: 1.0.0+1`):
+   ```bash
+   cd mobile
+   cp env.prod.example.json env.prod.json   # edit: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, API_BASE_URL, APP_VERSION
+   flutter build apk --release --dart-define-from-file=env.prod.json
+   ```
+   Output: `build/app/outputs/flutter-apk/app-release.apk`. Check the signature and install on a phone:
+   ```bash
+   $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk
+   adb install -r build/app/outputs/flutter-apk/app-release.apk
+   ```
+   For Google Play use `flutter build appbundle --release --dart-define-from-file=env.prod.json` instead.
+
+The app name is "Linguist" (Android label, iOS display name). Release builds need `INTERNET` in the main manifest
+(added). `API_BASE_URL` must be https in production.
+
 ## API models
 
 `lib/api/models` holds freezed + json_serializable models generated from the backend's OpenAPI schema
@@ -62,6 +97,14 @@ repositories map them to the app's own classes (`Profile`, `FeedArticle`).
   sentences scroll into view), text size, read-aloud with flutter_tts in the article's language (0.75x / 1x),
   and "Start lesson" (generates the lesson; `/lessons/:id` is a placeholder for now). Explanations stay in
   memory for the session, so re-taps are instant; failures show Retry (Riverpod's auto-retry is off there).
+
+## Errors
+
+Every error shown to the learner goes through `core/errors.dart` (`friendlyMessage`): the backend's ProblemDetail
+text, "You're offline…" for connection failures (with a wifi-off icon), a timeout or server message, or the screen's
+own fallback. Raw exception text never reaches the screen. Pull-to-refresh failures keep the loaded content and
+show a snack bar. Uncaught errors are logged and, in release builds, a broken widget shows a short message instead
+of an error screen (`installErrorHandlers` in `main.dart`).
 
 ## Test
 

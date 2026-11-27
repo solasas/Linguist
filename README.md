@@ -75,3 +75,10 @@ cd pipeline && uv run pytest                            # needs step 1 (and step
 cd mobile && flutter analyze && flutter test
 ```
 # storiva
+
+## Going live
+
+- [DEPLOY.md](DEPLOY.md): Render (API web service + pipeline cron job every 2 hours) with Supabase; `render.yaml`.
+- [TESTING.md](TESTING.md): checklist for beta testers. Feedback arrives in the `feedback` table
+  (in-app Profile > Send feedback, `POST /api/feedback`).
+- Android release build: [mobile/README.md](mobile/README.md#release-android).
