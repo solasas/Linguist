@@ -41,6 +41,110 @@
                 }
             }
         },
+        "/api/vocabulary": {
+            "get": {
+                "tags": [
+                    "vocabulary-controller"
+                ],
+                "operationId": "list",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "ALL",
+                            "enum": [
+                                "DUE",
+                                "ALL"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VocabularyList"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "vocabulary-controller"
+                ],
+                "operationId": "save",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveWordRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VocabularyWord"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/vocabulary/{id}/review": {
+            "post": {
+                "tags": [
+                    "vocabulary-controller"
+                ],
+                "operationId": "review",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReviewRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReviewResult"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/languages": {
             "post": {
                 "tags": [
@@ -64,6 +168,96 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/LanguageView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/lessons/{id}/vocabulary/{index}": {
+            "post": {
+                "tags": [
+                    "lesson-controller"
+                ],
+                "operationId": "saveWord",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "index",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VocabularyWord"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/lessons/{id}/questions/{index}/check": {
+            "post": {
+                "tags": [
+                    "lesson-controller"
+                ],
+                "operationId": "check",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "index",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CheckRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QuestionCheck"
                                 }
                             }
                         }
@@ -105,6 +299,108 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/AttemptResult"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/conversations": {
+            "post": {
+                "tags": [
+                    "tutor-controller"
+                ],
+                "operationId": "start",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConversationView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/conversations/{id}/messages": {
+            "get": {
+                "tags": [
+                    "tutor-controller"
+                ],
+                "operationId": "history",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/MessageView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "tutor-controller"
+                ],
+                "operationId": "send",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MessageRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TurnResult"
                                 }
                             }
                         }
@@ -500,6 +796,211 @@
                     }
                 }
             },
+            "SaveWordRequest": {
+                "type": "object",
+                "properties": {
+                    "sourceContentItemId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "sentenceId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "surfaceForm": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 0
+                    },
+                    "vocabularyItemId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "lemma": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "sentenceId",
+                    "sourceContentItemId",
+                    "surfaceForm"
+                ]
+            },
+            "Example": {
+                "type": "object",
+                "properties": {
+                    "sentence": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "translation": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "sentence",
+                    "translation"
+                ]
+            },
+            "VocabularyWord": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "vocabularyItemId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "language": {
+                        "type": "string"
+                    },
+                    "lemma": {
+                        "type": "string"
+                    },
+                    "partOfSpeech": {
+                        "type": "string"
+                    },
+                    "surfaceForm": {
+                        "type": "string"
+                    },
+                    "sourceContentItemId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "sentenceId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "sentence": {
+                        "type": "string"
+                    },
+                    "meaning": {
+                        "$ref": "#/components/schemas/WordMeaning"
+                    },
+                    "meaningText": {
+                        "type": "string"
+                    },
+                    "ease": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "intervalDays": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "repetitions": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "dueAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "lastReviewedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "due": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "WordMeaning": {
+                "type": "object",
+                "properties": {
+                    "lemma": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "partOfSpeech": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "gender": {
+                        "type": "string"
+                    },
+                    "meaningInContext": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "otherMeanings": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "maxItems": 10,
+                        "minItems": 0
+                    },
+                    "example": {
+                        "$ref": "#/components/schemas/Example"
+                    },
+                    "cefrLevel": {
+                        "type": "string",
+                        "pattern": "^(A1|A2|B1|B2|C1|C2)$"
+                    }
+                },
+                "required": [
+                    "cefrLevel",
+                    "example",
+                    "lemma",
+                    "meaningInContext",
+                    "otherMeanings",
+                    "partOfSpeech"
+                ]
+            },
+            "ReviewRequest": {
+                "type": "object",
+                "properties": {
+                    "grade": {
+                        "type": "integer",
+                        "format": "int32",
+                        "maximum": 5,
+                        "minimum": 0
+                    }
+                },
+                "required": [
+                    "grade"
+                ]
+            },
+            "ReviewResult": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "grade": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "ease": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "intervalDays": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "repetitions": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "dueAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "lastReviewedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
             "AddLanguageRequest": {
                 "type": "object",
                 "properties": {
@@ -549,6 +1050,43 @@
                     "addedAt": {
                         "type": "string",
                         "format": "date-time"
+                    }
+                }
+            },
+            "CheckRequest": {
+                "type": "object",
+                "properties": {
+                    "chosenIndex": {
+                        "type": "integer",
+                        "format": "int32",
+                        "maximum": 3,
+                        "minimum": 0
+                    }
+                },
+                "required": [
+                    "chosenIndex"
+                ]
+            },
+            "QuestionCheck": {
+                "type": "object",
+                "properties": {
+                    "index": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "chosenIndex": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "correct": {
+                        "type": "boolean"
+                    },
+                    "correctIndex": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "explanation": {
+                        "type": "string"
                     }
                 }
             },
@@ -673,6 +1211,136 @@
                     }
                 }
             },
+            "StartRequest": {
+                "type": "object",
+                "properties": {
+                    "contentItemId": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "ConversationView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "contentItemId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "articleTitle": {
+                        "type": "string"
+                    },
+                    "targetLanguage": {
+                        "type": "string"
+                    },
+                    "cefrLevel": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "messages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MessageView"
+                        }
+                    }
+                }
+            },
+            "Correction": {
+                "type": "object",
+                "properties": {
+                    "original": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "corrected": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "explanation": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "GRAMMAR",
+                            "VOCABULARY",
+                            "SPELLING",
+                            "WORD_ORDER",
+                            "GENDER",
+                            "CONJUGATION",
+                            "PREPOSITION",
+                            "PUNCTUATION",
+                            "OTHER"
+                        ]
+                    }
+                },
+                "required": [
+                    "category",
+                    "corrected",
+                    "explanation",
+                    "original"
+                ]
+            },
+            "MessageView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "role": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "corrections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Correction"
+                        }
+                    },
+                    "followUp": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "MessageRequest": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "text"
+                ]
+            },
+            "TurnResult": {
+                "type": "object",
+                "properties": {
+                    "learner": {
+                        "$ref": "#/components/schemas/MessageView"
+                    },
+                    "tutor": {
+                        "$ref": "#/components/schemas/MessageView"
+                    }
+                }
+            },
             "WordRequest": {
                 "type": "object",
                 "properties": {
@@ -689,67 +1357,6 @@
                 "required": [
                     "sentenceId",
                     "surfaceForm"
-                ]
-            },
-            "Example": {
-                "type": "object",
-                "properties": {
-                    "sentence": {
-                        "type": "string",
-                        "minLength": 1
-                    },
-                    "translation": {
-                        "type": "string",
-                        "minLength": 1
-                    }
-                },
-                "required": [
-                    "sentence",
-                    "translation"
-                ]
-            },
-            "WordMeaning": {
-                "type": "object",
-                "properties": {
-                    "lemma": {
-                        "type": "string",
-                        "minLength": 1
-                    },
-                    "partOfSpeech": {
-                        "type": "string",
-                        "minLength": 1
-                    },
-                    "gender": {
-                        "type": "string"
-                    },
-                    "meaningInContext": {
-                        "type": "string",
-                        "minLength": 1
-                    },
-                    "otherMeanings": {
-                        "type": "array",
-                        "items": {
-                            "type": "string",
-                            "minLength": 1
-                        },
-                        "maxItems": 10,
-                        "minItems": 0
-                    },
-                    "example": {
-                        "$ref": "#/components/schemas/Example"
-                    },
-                    "cefrLevel": {
-                        "type": "string",
-                        "pattern": "^(A1|A2|B1|B2|C1|C2)$"
-                    }
-                },
-                "required": [
-                    "cefrLevel",
-                    "example",
-                    "lemma",
-                    "meaningInContext",
-                    "otherMeanings",
-                    "partOfSpeech"
                 ]
             },
             "FillBlankView": {
@@ -960,6 +1567,21 @@
                 "required": [
                     "cefrLevel"
                 ]
+            },
+            "VocabularyList": {
+                "type": "object",
+                "properties": {
+                    "words": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VocabularyWord"
+                        }
+                    },
+                    "dueCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
             },
             "MeResponse": {
                 "type": "object",
