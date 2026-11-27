@@ -17,10 +17,10 @@ class AiConfig {
 
     @Bean
     @Primary
-    ChatClient chatClient(ChatClient.Builder builder) {
+    ChatClient chatClient(ChatClient.Builder builder, AiBudget budget) {
         return builder
                 .defaultSystem(SYSTEM_MESSAGE)
-                .defaultAdvisors(new SimpleLoggerAdvisor())
+                .defaultAdvisors(new AiBudgetAdvisor(budget), new SimpleLoggerAdvisor(), new ModelCallLoggingAdvisor("main"))
                 .build();
     }
 }

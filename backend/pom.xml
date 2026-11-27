@@ -64,6 +64,12 @@
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
         </dependency>
+        <!-- Per-user request rate limiting (RateLimitFilter) -->
+        <dependency>
+            <groupId>com.bucket4j</groupId>
+            <artifactId>bucket4j_jdk17-core</artifactId>
+            <version>8.14.0</version>
+        </dependency>
         <!-- Tutor chat memory (JdbcChatMemoryRepository); its table is created by Flyway (V11) -->
         <dependency>
             <groupId>org.springframework.ai</groupId>

@@ -6,6 +6,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.MethodParameter;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
+
+import com.linguist.ai.AiBudget;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.support.WebDataBinderFactory;
@@ -41,6 +43,8 @@ class CurrentUserArgumentResolver implements HandlerMethodArgumentResolver, WebM
         if (auth == null || !(auth.getPrincipal() instanceof Jwt jwt)) {
             throw new AuthenticationCredentialsNotFoundException("No JWT in the security context");
         }
-        return currentUsers.resolve(jwt);
+        CurrentUser user = currentUsers.resolve(jwt);
+        AiBudget.setCurrentUser(user.id()); // model calls in this request count against this learner's budget
+        return user;
     }
 }

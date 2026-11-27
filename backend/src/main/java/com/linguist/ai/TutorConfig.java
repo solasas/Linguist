@@ -25,9 +25,11 @@ class TutorConfig {
     }
 
     @Bean
-    ChatClient tutorChatClient(ChatClient.Builder builder, ChatMemory tutorChatMemory) {
+    ChatClient tutorChatClient(ChatClient.Builder builder, ChatMemory tutorChatMemory, AiBudget budget) {
         return builder
-                .defaultAdvisors(MessageChatMemoryAdvisor.builder(tutorChatMemory).build(), new SimpleLoggerAdvisor())
+                .defaultAdvisors(new AiBudgetAdvisor(budget), MessageChatMemoryAdvisor.builder(tutorChatMemory).build(),
+                        new SimpleLoggerAdvisor(),
+                        new ModelCallLoggingAdvisor("tutor"))
                 .build();
     }
 }
