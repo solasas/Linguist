@@ -10,6 +10,8 @@ class Profile {
     required this.interests,
     required this.dailyGoalMinutes,
     this.personalized = false,
+    this.displayName,
+    this.memberSince,
   });
 
   final String explanationLanguage; // BCP 47, e.g. "en"
@@ -18,6 +20,8 @@ class Profile {
   final List<String> interests;
   final int dailyGoalMinutes;
   final bool personalized;
+  final String? displayName; // "Priya" (optional)
+  final DateTime? memberSince; // numbers the daily edition
 
   /// Null while onboarding is unfinished: no profile saved yet, or no target language added yet.
   static Profile? fromMe(MeResponse me) {
@@ -34,11 +38,14 @@ class Profile {
       interests: profile.interests ?? const [],
       dailyGoalMinutes: profile.dailyGoalMinutes ?? 15,
       personalized: profile.personalized ?? false,
+      displayName: profile.displayName,
+      memberSince: me.user?.memberSince,
     );
   }
 
   /// Body for PUT /api/me/profile.
   ProfileRequest toRequest() => ProfileRequest(
+        displayName: displayName,
         explanationLanguage: explanationLanguage,
         interests: interests,
         dailyGoalMinutes: dailyGoalMinutes,

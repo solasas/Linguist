@@ -15,6 +15,7 @@ abstract class ProfileView with _$ProfileView {
     List<String>? interests,
     int? dailyGoalMinutes,
     bool? personalized,
+    String? displayName,
   }) = _ProfileView;
   
   factory ProfileView.fromJson(Map<String, Object?> json) => _$ProfileViewFromJson(json);

@@ -3,6 +3,18 @@ const languageNames = {'en': 'English', 'fr': 'French', 'de': 'German', 'te': 'T
 
 String languageName(String tag) => languageNames[tag] ?? tag;
 
+/// Each language's name in itself (onboarding switches).
+const nativeLanguageNames = {'en': 'English', 'fr': 'Français', 'de': 'Deutsch', 'te': 'తెలుగు'};
+
+String nativeLanguageName(String tag) => nativeLanguageNames[tag] ?? languageName(tag);
+
+/// The "I can …" part of a CEFR description.
+String cefrCanDo(String level) {
+  final d = cefrDescriptions[level] ?? '';
+  final i = d.indexOf(' — ');
+  return i < 0 ? d : d.substring(i + 3);
+}
+
 const cefrDescriptions = {
   'A1': 'Beginner — I know a few words and phrases',
   'A2': 'Elementary — I can handle simple everyday texts',
@@ -31,3 +43,16 @@ String mistakeCategoryLabel(String category) => mistakeCategoryLabels[category] 
 
 /// The level the learner chose; nothing measures it yet.
 String selfReportedLevel(String level) => '$level (self-reported)';
+
+/// The definite article to show before a noun ("das Haushaltsvolumen"), from the gender the reader returned.
+/// Null when unknown or not a noun.
+String? definiteArticle(String language, String? gender, {String? partOfSpeech}) {
+  if (gender == null) return null;
+  if (partOfSpeech != null && !partOfSpeech.toLowerCase().startsWith('noun')) return null;
+  final g = gender.toLowerCase();
+  return switch (language) {
+    'de' => g.startsWith('m') ? 'der' : g.startsWith('f') ? 'die' : g.startsWith('n') ? 'das' : null,
+    'fr' => g.startsWith('m') ? 'le' : g.startsWith('f') ? 'la' : null,
+    _ => null,
+  };
+}

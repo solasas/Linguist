@@ -19,6 +19,7 @@ abstract class VocabularyWord with _$VocabularyWord {
     String? partOfSpeech,
     String? surfaceForm,
     int? sourceContentItemId,
+    String? sourceTitle,
     int? sentenceId,
     String? sentence,
     WordMeaning? meaning,

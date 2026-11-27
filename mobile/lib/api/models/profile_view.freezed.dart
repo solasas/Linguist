@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProfileView {
 
- String? get explanationLanguage; String? get interfaceLanguage; List<String>? get interests; int? get dailyGoalMinutes; bool? get personalized;
+ String? get explanationLanguage; String? get interfaceLanguage; List<String>? get interests; int? get dailyGoalMinutes; bool? get personalized; String? get displayName;
 /// Create a copy of ProfileView
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $ProfileViewCopyWith<ProfileView> get copyWith => _$ProfileViewCopyWithImpl<Prof
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileView&&(identical(other.explanationLanguage, explanationLanguage) || other.explanationLanguage == explanationLanguage)&&(identical(other.interfaceLanguage, interfaceLanguage) || other.interfaceLanguage == interfaceLanguage)&&const DeepCollectionEquality().equals(other.interests, interests)&&(identical(other.dailyGoalMinutes, dailyGoalMinutes) || other.dailyGoalMinutes == dailyGoalMinutes)&&(identical(other.personalized, personalized) || other.personalized == personalized));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileView&&(identical(other.explanationLanguage, explanationLanguage) || other.explanationLanguage == explanationLanguage)&&(identical(other.interfaceLanguage, interfaceLanguage) || other.interfaceLanguage == interfaceLanguage)&&const DeepCollectionEquality().equals(other.interests, interests)&&(identical(other.dailyGoalMinutes, dailyGoalMinutes) || other.dailyGoalMinutes == dailyGoalMinutes)&&(identical(other.personalized, personalized) || other.personalized == personalized)&&(identical(other.displayName, displayName) || other.displayName == displayName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,explanationLanguage,interfaceLanguage,const DeepCollectionEquality().hash(interests),dailyGoalMinutes,personalized);
+int get hashCode => Object.hash(runtimeType,explanationLanguage,interfaceLanguage,const DeepCollectionEquality().hash(interests),dailyGoalMinutes,personalized,displayName);
 
 @override
 String toString() {
-  return 'ProfileView(explanationLanguage: $explanationLanguage, interfaceLanguage: $interfaceLanguage, interests: $interests, dailyGoalMinutes: $dailyGoalMinutes, personalized: $personalized)';
+  return 'ProfileView(explanationLanguage: $explanationLanguage, interfaceLanguage: $interfaceLanguage, interests: $interests, dailyGoalMinutes: $dailyGoalMinutes, personalized: $personalized, displayName: $displayName)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $ProfileViewCopyWith<$Res>  {
   factory $ProfileViewCopyWith(ProfileView value, $Res Function(ProfileView) _then) = _$ProfileViewCopyWithImpl;
 @useResult
 $Res call({
- String? explanationLanguage, String? interfaceLanguage, List<String>? interests, int? dailyGoalMinutes, bool? personalized
+ String? explanationLanguage, String? interfaceLanguage, List<String>? interests, int? dailyGoalMinutes, bool? personalized, String? displayName
 });
 
 
@@ -65,14 +65,15 @@ class _$ProfileViewCopyWithImpl<$Res>
 
 /// Create a copy of ProfileView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? explanationLanguage = freezed,Object? interfaceLanguage = freezed,Object? interests = freezed,Object? dailyGoalMinutes = freezed,Object? personalized = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? explanationLanguage = freezed,Object? interfaceLanguage = freezed,Object? interests = freezed,Object? dailyGoalMinutes = freezed,Object? personalized = freezed,Object? displayName = freezed,}) {
   return _then(_self.copyWith(
 explanationLanguage: freezed == explanationLanguage ? _self.explanationLanguage : explanationLanguage // ignore: cast_nullable_to_non_nullable
 as String?,interfaceLanguage: freezed == interfaceLanguage ? _self.interfaceLanguage : interfaceLanguage // ignore: cast_nullable_to_non_nullable
 as String?,interests: freezed == interests ? _self.interests : interests // ignore: cast_nullable_to_non_nullable
 as List<String>?,dailyGoalMinutes: freezed == dailyGoalMinutes ? _self.dailyGoalMinutes : dailyGoalMinutes // ignore: cast_nullable_to_non_nullable
 as int?,personalized: freezed == personalized ? _self.personalized : personalized // ignore: cast_nullable_to_non_nullable
-as bool?,
+as bool?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -157,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? explanationLanguage,  String? interfaceLanguage,  List<String>? interests,  int? dailyGoalMinutes,  bool? personalized)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? explanationLanguage,  String? interfaceLanguage,  List<String>? interests,  int? dailyGoalMinutes,  bool? personalized,  String? displayName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProfileView() when $default != null:
-return $default(_that.explanationLanguage,_that.interfaceLanguage,_that.interests,_that.dailyGoalMinutes,_that.personalized);case _:
+return $default(_that.explanationLanguage,_that.interfaceLanguage,_that.interests,_that.dailyGoalMinutes,_that.personalized,_that.displayName);case _:
   return orElse();
 
 }
@@ -178,10 +179,10 @@ return $default(_that.explanationLanguage,_that.interfaceLanguage,_that.interest
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? explanationLanguage,  String? interfaceLanguage,  List<String>? interests,  int? dailyGoalMinutes,  bool? personalized)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? explanationLanguage,  String? interfaceLanguage,  List<String>? interests,  int? dailyGoalMinutes,  bool? personalized,  String? displayName)  $default,) {final _that = this;
 switch (_that) {
 case _ProfileView():
-return $default(_that.explanationLanguage,_that.interfaceLanguage,_that.interests,_that.dailyGoalMinutes,_that.personalized);case _:
+return $default(_that.explanationLanguage,_that.interfaceLanguage,_that.interests,_that.dailyGoalMinutes,_that.personalized,_that.displayName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +199,10 @@ return $default(_that.explanationLanguage,_that.interfaceLanguage,_that.interest
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? explanationLanguage,  String? interfaceLanguage,  List<String>? interests,  int? dailyGoalMinutes,  bool? personalized)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? explanationLanguage,  String? interfaceLanguage,  List<String>? interests,  int? dailyGoalMinutes,  bool? personalized,  String? displayName)?  $default,) {final _that = this;
 switch (_that) {
 case _ProfileView() when $default != null:
-return $default(_that.explanationLanguage,_that.interfaceLanguage,_that.interests,_that.dailyGoalMinutes,_that.personalized);case _:
+return $default(_that.explanationLanguage,_that.interfaceLanguage,_that.interests,_that.dailyGoalMinutes,_that.personalized,_that.displayName);case _:
   return null;
 
 }
@@ -213,7 +214,7 @@ return $default(_that.explanationLanguage,_that.interfaceLanguage,_that.interest
 @JsonSerializable()
 
 class _ProfileView implements ProfileView {
-  const _ProfileView({this.explanationLanguage, this.interfaceLanguage, final  List<String>? interests, this.dailyGoalMinutes, this.personalized}): _interests = interests;
+  const _ProfileView({this.explanationLanguage, this.interfaceLanguage, final  List<String>? interests, this.dailyGoalMinutes, this.personalized, this.displayName}): _interests = interests;
   factory _ProfileView.fromJson(Map<String, dynamic> json) => _$ProfileViewFromJson(json);
 
 @override final  String? explanationLanguage;
@@ -229,6 +230,7 @@ class _ProfileView implements ProfileView {
 
 @override final  int? dailyGoalMinutes;
 @override final  bool? personalized;
+@override final  String? displayName;
 
 /// Create a copy of ProfileView
 /// with the given fields replaced by the non-null parameter values.
@@ -243,16 +245,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileView&&(identical(other.explanationLanguage, explanationLanguage) || other.explanationLanguage == explanationLanguage)&&(identical(other.interfaceLanguage, interfaceLanguage) || other.interfaceLanguage == interfaceLanguage)&&const DeepCollectionEquality().equals(other._interests, _interests)&&(identical(other.dailyGoalMinutes, dailyGoalMinutes) || other.dailyGoalMinutes == dailyGoalMinutes)&&(identical(other.personalized, personalized) || other.personalized == personalized));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileView&&(identical(other.explanationLanguage, explanationLanguage) || other.explanationLanguage == explanationLanguage)&&(identical(other.interfaceLanguage, interfaceLanguage) || other.interfaceLanguage == interfaceLanguage)&&const DeepCollectionEquality().equals(other._interests, _interests)&&(identical(other.dailyGoalMinutes, dailyGoalMinutes) || other.dailyGoalMinutes == dailyGoalMinutes)&&(identical(other.personalized, personalized) || other.personalized == personalized)&&(identical(other.displayName, displayName) || other.displayName == displayName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,explanationLanguage,interfaceLanguage,const DeepCollectionEquality().hash(_interests),dailyGoalMinutes,personalized);
+int get hashCode => Object.hash(runtimeType,explanationLanguage,interfaceLanguage,const DeepCollectionEquality().hash(_interests),dailyGoalMinutes,personalized,displayName);
 
 @override
 String toString() {
-  return 'ProfileView(explanationLanguage: $explanationLanguage, interfaceLanguage: $interfaceLanguage, interests: $interests, dailyGoalMinutes: $dailyGoalMinutes, personalized: $personalized)';
+  return 'ProfileView(explanationLanguage: $explanationLanguage, interfaceLanguage: $interfaceLanguage, interests: $interests, dailyGoalMinutes: $dailyGoalMinutes, personalized: $personalized, displayName: $displayName)';
 }
 
 
@@ -263,7 +265,7 @@ abstract mixin class _$ProfileViewCopyWith<$Res> implements $ProfileViewCopyWith
   factory _$ProfileViewCopyWith(_ProfileView value, $Res Function(_ProfileView) _then) = __$ProfileViewCopyWithImpl;
 @override @useResult
 $Res call({
- String? explanationLanguage, String? interfaceLanguage, List<String>? interests, int? dailyGoalMinutes, bool? personalized
+ String? explanationLanguage, String? interfaceLanguage, List<String>? interests, int? dailyGoalMinutes, bool? personalized, String? displayName
 });
 
 
@@ -280,14 +282,15 @@ class __$ProfileViewCopyWithImpl<$Res>
 
 /// Create a copy of ProfileView
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? explanationLanguage = freezed,Object? interfaceLanguage = freezed,Object? interests = freezed,Object? dailyGoalMinutes = freezed,Object? personalized = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? explanationLanguage = freezed,Object? interfaceLanguage = freezed,Object? interests = freezed,Object? dailyGoalMinutes = freezed,Object? personalized = freezed,Object? displayName = freezed,}) {
   return _then(_ProfileView(
 explanationLanguage: freezed == explanationLanguage ? _self.explanationLanguage : explanationLanguage // ignore: cast_nullable_to_non_nullable
 as String?,interfaceLanguage: freezed == interfaceLanguage ? _self.interfaceLanguage : interfaceLanguage // ignore: cast_nullable_to_non_nullable
 as String?,interests: freezed == interests ? _self._interests : interests // ignore: cast_nullable_to_non_nullable
 as List<String>?,dailyGoalMinutes: freezed == dailyGoalMinutes ? _self.dailyGoalMinutes : dailyGoalMinutes // ignore: cast_nullable_to_non_nullable
 as int?,personalized: freezed == personalized ? _self.personalized : personalized // ignore: cast_nullable_to_non_nullable
-as bool?,
+as bool?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

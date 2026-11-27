@@ -14,6 +14,7 @@ abstract class ProfileRequest with _$ProfileRequest {
     required List<String> interests,
     required int dailyGoalMinutes,
     String? interfaceLanguage,
+    String? displayName,
   }) = _ProfileRequest;
   
   factory ProfileRequest.fromJson(Map<String, Object?> json) => _$ProfileRequestFromJson(json);

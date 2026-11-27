@@ -15,6 +15,7 @@ _VocabularyWord _$VocabularyWordFromJson(Map<String, dynamic> json) =>
       partOfSpeech: json['partOfSpeech'] as String?,
       surfaceForm: json['surfaceForm'] as String?,
       sourceContentItemId: (json['sourceContentItemId'] as num?)?.toInt(),
+      sourceTitle: json['sourceTitle'] as String?,
       sentenceId: (json['sentenceId'] as num?)?.toInt(),
       sentence: json['sentence'] as String?,
       meaning: json['meaning'] == null
@@ -42,6 +43,7 @@ Map<String, dynamic> _$VocabularyWordToJson(_VocabularyWord instance) =>
       'partOfSpeech': instance.partOfSpeech,
       'surfaceForm': instance.surfaceForm,
       'sourceContentItemId': instance.sourceContentItemId,
+      'sourceTitle': instance.sourceTitle,
       'sentenceId': instance.sentenceId,
       'sentence': instance.sentence,
       'meaning': instance.meaning,
