@@ -1,0 +1,100 @@
+package com.linguist.content;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+
+import com.linguist.ai.InterestMatcher;
+import com.linguist.config.InvalidRequestException;
+import com.linguist.config.LinguistProperties;
+import com.linguist.content.FeedDtos.FeedItem;
+import com.linguist.content.FeedDtos.FeedPage;
+import com.linguist.content.FeedRanker.Candidate;
+import com.linguist.content.FeedRanker.Ranked;
+import com.linguist.content.FeedRepository.FeedRow;
+import com.linguist.profile.CefrLevel;
+import com.linguist.profile.ProfileService;
+
+/** The personalized feed: loads candidates, gets interest similarities, ranks with FeedRanker, pages. */
+@Service
+public class FeedService {
+
+    /** Level used when the learner does not study the language (same default as the reader). */
+    static final CefrLevel DEFAULT_LEVEL = CefrLevel.B1;
+    static final int MAX_TEASER_CHARS = 200;
+
+    private final FeedRepository repository;
+    private final FeedRanker ranker;
+    private final InterestMatcher interests;
+    private final ProfileService profiles;
+    private final LinguistProperties languages;
+    private final FeedProperties properties;
+
+    FeedService(FeedRepository repository, FeedRanker ranker, InterestMatcher interests, ProfileService profiles,
+                LinguistProperties languages, FeedProperties properties) {
+        this.repository = repository;
+        this.ranker = ranker;
+        this.interests = interests;
+        this.profiles = profiles;
+        this.languages = languages;
+        this.properties = properties;
+    }
+
+    public FeedPage feed(UUID userId, String lang, int limit, int page) {
+        List<String> targets = languages.languages().target();
+        if (lang == null || !targets.contains(lang)) {
+            throw new InvalidRequestException("lang must be one of " + targets + ", got: " + lang);
+        }
+        if (limit < 1 || limit > properties.maxLimit()) {
+            throw new InvalidRequestException("limit must be between 1 and " + properties.maxLimit());
+        }
+        if (page < 0) {
+            throw new InvalidRequestException("page must be 0 or more");
+        }
+
+        CefrLevel level = profiles.readingPreferences(userId, lang).level();
+        List<FeedRow> rows = repository.candidates(userId, lang, properties.maxCandidates());
+        Map<Long, FeedRow> byId = rows.stream().collect(Collectors.toMap(FeedRow::id, Function.identity()));
+        Map<Long, Double> similarities = profiles.interestVector(userId)
+                .map(v -> interests.articleSimilarities(v.vector(), v.model(), lang, byId.keySet()))
+                .orElse(Map.of());
+
+        List<Ranked> ranked = ranker.rank(rows.stream()
+                        .map(r -> new Candidate(r.id(), r.cefrEstimate(),
+                                r.publishedAt() != null ? r.publishedAt() : r.createdAt()))
+                        .toList(),
+                level != null ? level : DEFAULT_LEVEL, similarities, Instant.now());
+
+        long from = (long) page * limit;
+        List<FeedItem> items = ranked.stream().skip(from).limit(limit)
+                .map(r -> item(byId.get(r.candidate().id()))).toList();
+        return new FeedPage(items, page, limit, from + limit < ranked.size());
+    }
+
+    private FeedItem item(FeedRow row) {
+        return new FeedItem(row.id(), row.title(), row.source(), row.publishedAt(), row.cefrEstimate(),
+                readingMinutes(row.words(), properties.readingWordsPerMinute()), teaser(row.firstSentence()));
+    }
+
+    static int readingMinutes(int words, int wordsPerMinute) {
+        return Math.max(1, (int) Math.ceil(words / (double) wordsPerMinute));
+    }
+
+    /** The first sentence on one line; cut at a word boundary with "…" if longer than MAX_TEASER_CHARS. */
+    static String teaser(String firstSentence) {
+        if (firstSentence == null) {
+            return "";
+        }
+        String line = firstSentence.strip().replaceAll("\\s+", " ");
+        if (line.length() <= MAX_TEASER_CHARS) {
+            return line;
+        }
+        int cut = line.lastIndexOf(' ', MAX_TEASER_CHARS - 1);
+        return line.substring(0, cut > 0 ? cut : MAX_TEASER_CHARS - 1).stripTrailing() + "…";
+    }
+}
