@@ -1,0 +1,84 @@
+"""Entry point: `uv run linguist-pipeline run [ingest enrich embed]` (default: all stages, in that order).
+The ingest stage records itself in ingestion_jobs.
+
+Exit codes: 0 = everything worked, 1 = an article failed or a stage crashed, 2 = tables missing."""
+
+import argparse
+import logging
+import sys
+
+from sqlalchemy.engine import Engine
+
+from .config import Settings
+from .db import SchemaNotReadyError, check_schema, make_engine
+from .embed import Embedder, NvidiaEmbedder, embed
+from .enrich import enrich
+from .ingest import Fetcher, ingest, make_http_client
+
+log = logging.getLogger("pipeline")
+
+STAGES = ("ingest", "enrich", "embed")
+
+
+def drain(stage) -> tuple[int, int]:
+    """Run a batch stage until a batch finds no work. Failed rows leave the queue, so this ends."""
+    total_done = total_failed = 0
+    while True:
+        done, failed = stage()
+        if done + failed == 0:
+            return total_done, total_failed
+        total_done += done
+        total_failed += failed
+
+
+def run(stages: list[str], settings: Settings, engine: Engine, embedder: Embedder | None = None) -> int:
+    """Returns the process exit code: 0 when everything worked, 1 when something failed."""
+    check_schema(engine)
+    exit_code = 0
+
+    if "ingest" in stages:
+        with make_http_client(settings.http_timeout_seconds) as client:
+            result = ingest(engine, Fetcher(client, retries=settings.http_retries),
+                            min_words=settings.min_article_words,
+                            max_entries_per_source=settings.max_entries_per_source)
+        log.info("ingest (job %d): %d sources, %d entries, %d new, skipped %s, %d errors",
+                 result.job_id, result.sources, result.found, result.added, result.skipped, len(result.errors))
+
+    if "enrich" in stages:
+        done, failed = drain(lambda: enrich(engine, batch_size=settings.batch_size,
+                                          thresholds=settings.cefr_thresholds))
+        log.info("enrich: %d enriched, %d failed", done, failed)
+        exit_code |= 1 if failed else 0
+
+    if "embed" in stages:
+        embedder = embedder or NvidiaEmbedder(settings.nvidia_api_key, settings.nvidia_base_url,
+                                              settings.embedding_model, settings.embedding_dimensions)
+        done, failed = drain(lambda: embed(engine, embedder, batch_size=settings.batch_size,
+                                           embedding_batch_size=settings.embedding_batch_size))
+        log.info("embed: %d ready, %d failed", done, failed)
+        exit_code |= 1 if failed else 0
+
+    return exit_code
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="linguist-pipeline")
+    sub = parser.add_subparsers(dest="command", required=True)
+    run_cmd = sub.add_parser("run", help="run pipeline stages (default: all)")
+    run_cmd.add_argument("stages", nargs="*", choices=STAGES, help="default: all stages")
+    args = parser.parse_args(argv)
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    settings = Settings()
+    try:
+        return run(args.stages or list(STAGES), settings, make_engine(settings.database_url))
+    except SchemaNotReadyError as exc:
+        log.error("%s", exc)
+        return 2
+    except Exception:  # e.g. database down, NVIDIA_API_KEY missing
+        log.exception("Pipeline run failed")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
