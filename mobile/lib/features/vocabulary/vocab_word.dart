@@ -1,0 +1,78 @@
+import '../../api/export.dart';
+
+/// A saved word for the vocabulary list and flashcards. Built from the generated [VocabularyWord].
+class VocabWord {
+  const VocabWord({
+    required this.id,
+    required this.lemma,
+    required this.surfaceForm,
+    required this.language,
+    required this.partOfSpeech,
+    required this.due,
+    this.sentence,
+    this.meaning,
+    this.meaningText,
+    this.dueAt,
+  });
+
+  final int id;
+  final String lemma;
+  final String surfaceForm; // as written in the source sentence
+  final String language;
+  final String partOfSpeech;
+  final String? sentence;
+  final WordMeaning? meaning; // the meaning the reader showed when it was saved
+  final String? meaningText; // short meaning of a word saved from a lesson card
+  final bool due;
+  final DateTime? dueAt;
+
+  /// The word shown on cards: the dictionary form the reader showed, else the pipeline's lemma.
+  String get headword => meaning?.lemma ?? lemma;
+
+  String? get shortMeaning => meaning?.meaningInContext ?? meaningText;
+
+  bool matches(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return [headword, surfaceForm, shortMeaning ?? '']
+        .any((field) => field.toLowerCase().contains(q));
+  }
+
+  static VocabWord? fromApi(VocabularyWord w) {
+    final id = w.id;
+    final lemma = w.lemma;
+    if (id == null || lemma == null) return null;
+    return VocabWord(
+      id: id,
+      lemma: lemma,
+      surfaceForm: w.surfaceForm ?? lemma,
+      language: w.language ?? '',
+      partOfSpeech: w.partOfSpeech ?? '',
+      sentence: w.sentence,
+      meaning: w.meaning,
+      meaningText: w.meaningText,
+      due: w.due ?? false,
+      dueAt: w.dueAt,
+    );
+  }
+}
+
+class VocabList {
+  const VocabList({required this.words, required this.dueCount});
+
+  final List<VocabWord> words;
+  final int dueCount;
+}
+
+/// Flashcard buttons and the SM-2 grades they send.
+enum ReviewGrade {
+  again('Again', 1),
+  hard('Hard', 3),
+  good('Good', 4),
+  easy('Easy', 5);
+
+  const ReviewGrade(this.label, this.grade);
+
+  final String label;
+  final int grade;
+}
