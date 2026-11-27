@@ -44,6 +44,7 @@ class FakeReaderRepository implements ReaderRepository {
   final saved = <SaveWordRequest>[];
   Completer<void>? hold;
   bool failArticle = false;
+  ReaderArticle articleToReturn = testReaderArticle;
   bool failWord = false;
   int? saveStatus; // e.g. 409 or 422 to make saveWord fail
 
@@ -61,7 +62,7 @@ class FakeReaderRepository implements ReaderRepository {
       failArticle = false;
       throw _error(404, 'Article $id not found');
     }
-    return testReaderArticle;
+    return articleToReturn;
   }
 
   @override
@@ -104,10 +105,13 @@ class FakeReaderRepository implements ReaderRepository {
 class FakeSpeech implements Speech {
   final spoken = <({String text, String language, double speed})>[];
   int stops = 0;
+  bool unavailable = false; // like a device without a text-to-speech engine
 
   @override
-  Future<void> speak(String text, {required String language, required double speed}) async =>
-      spoken.add((text: text, language: language, speed: speed));
+  Future<void> speak(String text, {required String language, required double speed}) async {
+    if (unavailable) throw Exception('PlatformException(TTS, no engine)');
+    spoken.add((text: text, language: language, speed: speed));
+  }
 
   @override
   Future<void> stop() async => stops++;

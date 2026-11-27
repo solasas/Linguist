@@ -42,11 +42,17 @@ class FeedController extends AsyncNotifier<FeedState> {
     return FeedState(articles: result.articles, nextPage: 1, hasMore: result.hasMore);
   }
 
-  /// Pull to refresh: reloads from the first page (opened articles drop out).
+  /// Pull to refresh: reloads from the first page (opened articles drop out). If articles are already shown and
+  /// the reload fails, they stay and the error is rethrown for the screen to report; otherwise the error is shown.
   Future<void> refresh() async {
     final profile = await ref.read(profileProvider.future);
     if (profile == null) return;
-    state = await AsyncValue.guard(() => _firstPage(profile.targetLanguage));
+    final shown = state.value;
+    final next = await AsyncValue.guard(() => _firstPage(profile.targetLanguage));
+    if (next.hasError && shown != null && shown.articles.isNotEmpty) {
+      throw next.error!;
+    }
+    state = next;
   }
 
   /// Appends the next page; does nothing while loading, at the end, or after an error until [retryMore].

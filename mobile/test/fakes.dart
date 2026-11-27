@@ -21,8 +21,16 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Stream<bool> get signedInChanges => _changes.stream;
 
+  /// Thrown by the next signIn, e.g. a Supabase network failure.
+  Object? signInError;
+
   @override
   Future<void> signIn(String email, String password) async {
+    final error = signInError;
+    if (error != null) {
+      signInError = null;
+      throw error;
+    }
     signedIn = true;
     _changes.add(true);
   }
@@ -53,13 +61,20 @@ const testOptions = OnboardingOptions(
 );
 
 class FakeProfileRepository implements ProfileRepository {
-  FakeProfileRepository({this.stored});
+  FakeProfileRepository({this.stored, this.fetchError});
+
+  /// Thrown by fetch while set.
+  Object? fetchError;
 
   Profile? stored;
   Profile? lastSaved;
 
   @override
-  Future<Profile?> fetch() async => stored;
+  Future<Profile?> fetch() async {
+    final error = fetchError;
+    if (error != null) throw error;
+    return stored;
+  }
 
   @override
   Future<OnboardingOptions> options() async => testOptions;
@@ -85,6 +100,9 @@ FeedArticle testArticle(int id, {String cefr = 'B1'}) => FeedArticle(
 class FakeFeedRepository implements FeedRepository {
   FakeFeedRepository({this.total = 0, Set<int>? failPages}) : failPages = failPages ?? {};
 
+  /// When set, every request fails with it (e.g. offline).
+  Object? alwaysFail;
+
   int total;
   final Set<int> failPages;
   final requests = <String>[];
@@ -92,6 +110,8 @@ class FakeFeedRepository implements FeedRepository {
   @override
   Future<FeedPageResult> page({required String language, required int page, int limit = feedPageSize}) async {
     requests.add('$language:$page');
+    final always = alwaysFail;
+    if (always != null) throw always;
     if (failPages.remove(page)) throw Exception('network down');
     final start = page * limit;
     final ids = [for (var i = start; i < total && i < start + limit; i++) i + 1];

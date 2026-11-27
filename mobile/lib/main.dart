@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -8,6 +9,7 @@ import 'features/auth/auth_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  installErrorHandlers();
   if (!AppConfig.isConfigured) {
     runApp(const _MissingConfigApp());
     return;
@@ -35,6 +37,31 @@ class LinguistApp extends ConsumerWidget {
       darkTheme: ThemeData(colorSchemeSeed: seedColor, brightness: Brightness.dark, useMaterial3: true),
       routerConfig: ref.watch(routerProvider),
     );
+  }
+}
+
+/// Last line of defence: unexpected errors are logged (never shown raw), and a widget that fails to build shows a
+/// friendly message in release builds instead of a red or grey error screen.
+void installErrorHandlers() {
+  final previous = FlutterError.onError;
+  FlutterError.onError = (details) {
+    debugPrint('Unhandled Flutter error: ${details.exceptionAsString()}');
+    previous?.call(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugPrint('Unhandled error: $error');
+    return true; // handled: don't crash the app
+  };
+  if (kReleaseMode) {
+    ErrorWidget.builder = (_) => const Material(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('Something went wrong on this screen. Please go back and try again.',
+                  textAlign: TextAlign.center),
+            ),
+          ),
+        );
   }
 }
 

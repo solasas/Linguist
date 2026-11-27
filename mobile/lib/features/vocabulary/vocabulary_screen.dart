@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/widgets/error_view.dart';
+import '../../core/widgets/snack.dart';
 import 'vocab_word.dart';
 import 'vocabulary_repository.dart';
 import 'widgets/review_now_button.dart';
@@ -25,7 +26,8 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Vocabulary')),
       body: switch (vocabulary) {
-        AsyncData(:final value) => _content(value),
+        // keep showing the words while reloading or after a failed refresh
+        AsyncValue(:final value?) => _content(value),
         AsyncError(:final error) when !vocabulary.isLoading => ErrorView(
             error: error,
             fallback: 'Could not load your words.',
@@ -39,7 +41,8 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
   Widget _content(VocabList list) {
     final words = list.words.where((w) => w.matches(_query)).toList();
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(vocabularyProvider.future),
+      onRefresh: () => refreshKeepingContent(context, () => ref.refresh(vocabularyProvider.future),
+          fallback: "Couldn't refresh your words. Please try again."),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [

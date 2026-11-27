@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../api/export.dart';
 import '../../../core/api_client.dart';
+import '../../../core/errors.dart';
 import '../../vocabulary/vocabulary_repository.dart';
 import '../reader_providers.dart';
 import '../reader_repository.dart';
@@ -44,11 +45,11 @@ class _SaveWordButtonState extends ConsumerState<SaveWordButton> {
           ));
       ref.read(savedWordsProvider.notifier).add(widget.articleId, widget.surfaceForm);
       ref.invalidate(vocabularyProvider);
-    } on ApiException catch (e) {
-      if (e.status == 409) {
+    } catch (e) {
+      if (e is ApiException && e.status == 409) {
         ref.read(savedWordsProvider.notifier).add(widget.articleId, widget.surfaceForm);
       } else if (mounted) {
-        setState(() => _message = e.message);
+        setState(() => _message = friendlyMessage(e, fallback: "The word couldn't be saved. Please try again."));
       }
     } finally {
       if (mounted) setState(() => _saving = false);

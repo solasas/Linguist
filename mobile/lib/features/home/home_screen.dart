@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/labels.dart';
 import '../../core/widgets/error_view.dart';
+import '../../core/widgets/snack.dart';
 import '../feed/feed_controller.dart';
 import '../feed/widgets/feed_empty_view.dart';
 import '../feed/widgets/feed_list.dart';
@@ -27,7 +28,8 @@ class HomeScreen extends ConsumerWidget {
         label: const Text('Chat with tutor'),
       ),
       body: RefreshIndicator(
-        onRefresh: controller.refresh,
+        onRefresh: () => refreshKeepingContent(context, controller.refresh,
+            fallback: "Couldn't refresh your feed. Please try again."),
         child: switch (feed) {
           AsyncData(:final value) when value.articles.isEmpty => const FeedEmptyView(),
           AsyncData(:final value) =>

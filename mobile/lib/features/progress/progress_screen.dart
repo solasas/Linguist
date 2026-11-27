@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/widgets/error_view.dart';
+import '../../core/widgets/snack.dart';
 import '../onboarding/profile_repository.dart';
 import 'progress_repository.dart';
 import 'widgets/articles_chart.dart';
@@ -21,8 +22,9 @@ class ProgressScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Progress')),
       body: switch (progress) {
-        AsyncData(:final value) when value != null => RefreshIndicator(
-            onRefresh: () => ref.refresh(progressProvider.future),
+        AsyncValue(:final value?) => RefreshIndicator(
+            onRefresh: () => refreshKeepingContent(context, () => ref.refresh(progressProvider.future),
+                fallback: "Couldn't refresh your progress. Please try again."),
             child: ListView(
               key: const Key('progress-list'),
               padding: const EdgeInsets.all(12),

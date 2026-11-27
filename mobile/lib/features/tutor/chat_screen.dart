@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/labels.dart';
 import '../../core/session_tracker.dart';
 import '../../core/widgets/error_view.dart';
+import '../../core/widgets/snack.dart';
 import '../../core/widgets/skeleton.dart';
 import '../reader/reader_settings.dart';
 import '../reader/speech.dart';
@@ -29,14 +30,16 @@ class ChatScreen extends ConsumerWidget {
     return SessionScope(
       kind: SessionKind.chat,
       child: Scaffold(
-        appBar: AppBar(title: Text(
-          title != null
-              ? 'Discuss: $title'
-              : practising != null
-                  ? 'Practise: ${mistakeCategoryLabel(practising)}'
-                  : 'Tutor',
-          overflow: TextOverflow.ellipsis,
-        )),
+        appBar: AppBar(
+          title: Text(
+            title != null
+                ? 'Discuss: $title'
+                : practising != null
+                ? 'Practise: ${mistakeCategoryLabel(practising)}'
+                : 'Tutor',
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         body: switch (chat) {
           AsyncError(:final error) when !chat.isLoading => ErrorView(
             error: error,
@@ -74,7 +77,12 @@ class _Chat extends ConsumerWidget {
                 message: m,
                 onPlay: () => ref
                     .read(speechProvider)
-                    .speak(m.spokenText, language: language, speed: ref.read(readerSettingsProvider).speed),
+                    .speak(m.spokenText, language: language, speed: ref.read(readerSettingsProvider).speed)
+                    .catchError((Object e) {
+                      if (context.mounted) {
+                        showErrorSnack(context, e, fallback: "Read-aloud isn't available on this device.");
+                      }
+                    }),
               ),
     ];
     return Column(

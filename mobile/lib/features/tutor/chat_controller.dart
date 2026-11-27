@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/api_client.dart';
+import '../../core/errors.dart';
 import 'chat_message.dart';
 import 'tutor_repository.dart';
 
@@ -64,7 +64,7 @@ class ChatController extends AsyncNotifier<ChatState> {
       state = AsyncData(state.requireValue.copyWith(
           sending: () => null,
           failedText: () => trimmed,
-          sendError: () => e is ApiException ? e.message : 'Could not send your message. Try again.'));
+          sendError: () => friendlyMessage(e, fallback: 'Could not send your message. Try again.')));
     }
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api_client.dart';
+import '../../../core/errors.dart';
 import '../onboarding_controller.dart';
 import '../widgets/goal_options.dart';
 import '../widgets/onboarding_scaffold.dart';
@@ -25,8 +25,10 @@ class _DailyGoalStepState extends ConsumerState<DailyGoalStep> {
     });
     try {
       await ref.read(onboardingControllerProvider.notifier).submit();
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = friendlyMessage(e, fallback: "Your profile couldn't be saved. Please try again."));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
