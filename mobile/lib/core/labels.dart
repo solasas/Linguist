@@ -1,0 +1,15 @@
+/// Display names for BCP 47 tags and CEFR levels. Data always uses the tags.
+const languageNames = {'en': 'English', 'fr': 'French', 'de': 'German', 'te': 'Telugu'};
+
+String languageName(String tag) => languageNames[tag] ?? tag;
+
+const cefrDescriptions = {
+  'A1': 'Beginner — I know a few words and phrases',
+  'A2': 'Elementary — I can handle simple everyday texts',
+  'B1': 'Intermediate — I follow the main points of clear texts',
+  'B2': 'Upper intermediate — I read most news with some effort',
+  'C1': 'Advanced — I read complex articles comfortably',
+  'C2': 'Proficient — I understand virtually everything',
+};
+
+String capitalize(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
