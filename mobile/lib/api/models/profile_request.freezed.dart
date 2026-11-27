@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProfileRequest {
 
- String get explanationLanguage; List<String> get interests; int get dailyGoalMinutes; String? get interfaceLanguage;
+ String get explanationLanguage; List<String> get interests; int get dailyGoalMinutes; String? get interfaceLanguage; String? get displayName;
 /// Create a copy of ProfileRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $ProfileRequestCopyWith<ProfileRequest> get copyWith => _$ProfileRequestCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileRequest&&(identical(other.explanationLanguage, explanationLanguage) || other.explanationLanguage == explanationLanguage)&&const DeepCollectionEquality().equals(other.interests, interests)&&(identical(other.dailyGoalMinutes, dailyGoalMinutes) || other.dailyGoalMinutes == dailyGoalMinutes)&&(identical(other.interfaceLanguage, interfaceLanguage) || other.interfaceLanguage == interfaceLanguage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileRequest&&(identical(other.explanationLanguage, explanationLanguage) || other.explanationLanguage == explanationLanguage)&&const DeepCollectionEquality().equals(other.interests, interests)&&(identical(other.dailyGoalMinutes, dailyGoalMinutes) || other.dailyGoalMinutes == dailyGoalMinutes)&&(identical(other.interfaceLanguage, interfaceLanguage) || other.interfaceLanguage == interfaceLanguage)&&(identical(other.displayName, displayName) || other.displayName == displayName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,explanationLanguage,const DeepCollectionEquality().hash(interests),dailyGoalMinutes,interfaceLanguage);
+int get hashCode => Object.hash(runtimeType,explanationLanguage,const DeepCollectionEquality().hash(interests),dailyGoalMinutes,interfaceLanguage,displayName);
 
 @override
 String toString() {
-  return 'ProfileRequest(explanationLanguage: $explanationLanguage, interests: $interests, dailyGoalMinutes: $dailyGoalMinutes, interfaceLanguage: $interfaceLanguage)';
+  return 'ProfileRequest(explanationLanguage: $explanationLanguage, interests: $interests, dailyGoalMinutes: $dailyGoalMinutes, interfaceLanguage: $interfaceLanguage, displayName: $displayName)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $ProfileRequestCopyWith<$Res>  {
   factory $ProfileRequestCopyWith(ProfileRequest value, $Res Function(ProfileRequest) _then) = _$ProfileRequestCopyWithImpl;
 @useResult
 $Res call({
- String explanationLanguage, List<String> interests, int dailyGoalMinutes, String? interfaceLanguage
+ String explanationLanguage, List<String> interests, int dailyGoalMinutes, String? interfaceLanguage, String? displayName
 });
 
 
@@ -65,12 +65,13 @@ class _$ProfileRequestCopyWithImpl<$Res>
 
 /// Create a copy of ProfileRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? explanationLanguage = null,Object? interests = null,Object? dailyGoalMinutes = null,Object? interfaceLanguage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? explanationLanguage = null,Object? interests = null,Object? dailyGoalMinutes = null,Object? interfaceLanguage = freezed,Object? displayName = freezed,}) {
   return _then(_self.copyWith(
 explanationLanguage: null == explanationLanguage ? _self.explanationLanguage : explanationLanguage // ignore: cast_nullable_to_non_nullable
 as String,interests: null == interests ? _self.interests : interests // ignore: cast_nullable_to_non_nullable
 as List<String>,dailyGoalMinutes: null == dailyGoalMinutes ? _self.dailyGoalMinutes : dailyGoalMinutes // ignore: cast_nullable_to_non_nullable
 as int,interfaceLanguage: freezed == interfaceLanguage ? _self.interfaceLanguage : interfaceLanguage // ignore: cast_nullable_to_non_nullable
+as String?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -156,10 +157,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String explanationLanguage,  List<String> interests,  int dailyGoalMinutes,  String? interfaceLanguage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String explanationLanguage,  List<String> interests,  int dailyGoalMinutes,  String? interfaceLanguage,  String? displayName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProfileRequest() when $default != null:
-return $default(_that.explanationLanguage,_that.interests,_that.dailyGoalMinutes,_that.interfaceLanguage);case _:
+return $default(_that.explanationLanguage,_that.interests,_that.dailyGoalMinutes,_that.interfaceLanguage,_that.displayName);case _:
   return orElse();
 
 }
@@ -177,10 +178,10 @@ return $default(_that.explanationLanguage,_that.interests,_that.dailyGoalMinutes
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String explanationLanguage,  List<String> interests,  int dailyGoalMinutes,  String? interfaceLanguage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String explanationLanguage,  List<String> interests,  int dailyGoalMinutes,  String? interfaceLanguage,  String? displayName)  $default,) {final _that = this;
 switch (_that) {
 case _ProfileRequest():
-return $default(_that.explanationLanguage,_that.interests,_that.dailyGoalMinutes,_that.interfaceLanguage);case _:
+return $default(_that.explanationLanguage,_that.interests,_that.dailyGoalMinutes,_that.interfaceLanguage,_that.displayName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +198,10 @@ return $default(_that.explanationLanguage,_that.interests,_that.dailyGoalMinutes
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String explanationLanguage,  List<String> interests,  int dailyGoalMinutes,  String? interfaceLanguage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String explanationLanguage,  List<String> interests,  int dailyGoalMinutes,  String? interfaceLanguage,  String? displayName)?  $default,) {final _that = this;
 switch (_that) {
 case _ProfileRequest() when $default != null:
-return $default(_that.explanationLanguage,_that.interests,_that.dailyGoalMinutes,_that.interfaceLanguage);case _:
+return $default(_that.explanationLanguage,_that.interests,_that.dailyGoalMinutes,_that.interfaceLanguage,_that.displayName);case _:
   return null;
 
 }
@@ -212,7 +213,7 @@ return $default(_that.explanationLanguage,_that.interests,_that.dailyGoalMinutes
 @JsonSerializable()
 
 class _ProfileRequest implements ProfileRequest {
-  const _ProfileRequest({required this.explanationLanguage, required final  List<String> interests, required this.dailyGoalMinutes, this.interfaceLanguage}): _interests = interests;
+  const _ProfileRequest({required this.explanationLanguage, required final  List<String> interests, required this.dailyGoalMinutes, this.interfaceLanguage, this.displayName}): _interests = interests;
   factory _ProfileRequest.fromJson(Map<String, dynamic> json) => _$ProfileRequestFromJson(json);
 
 @override final  String explanationLanguage;
@@ -225,6 +226,7 @@ class _ProfileRequest implements ProfileRequest {
 
 @override final  int dailyGoalMinutes;
 @override final  String? interfaceLanguage;
+@override final  String? displayName;
 
 /// Create a copy of ProfileRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -239,16 +241,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileRequest&&(identical(other.explanationLanguage, explanationLanguage) || other.explanationLanguage == explanationLanguage)&&const DeepCollectionEquality().equals(other._interests, _interests)&&(identical(other.dailyGoalMinutes, dailyGoalMinutes) || other.dailyGoalMinutes == dailyGoalMinutes)&&(identical(other.interfaceLanguage, interfaceLanguage) || other.interfaceLanguage == interfaceLanguage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileRequest&&(identical(other.explanationLanguage, explanationLanguage) || other.explanationLanguage == explanationLanguage)&&const DeepCollectionEquality().equals(other._interests, _interests)&&(identical(other.dailyGoalMinutes, dailyGoalMinutes) || other.dailyGoalMinutes == dailyGoalMinutes)&&(identical(other.interfaceLanguage, interfaceLanguage) || other.interfaceLanguage == interfaceLanguage)&&(identical(other.displayName, displayName) || other.displayName == displayName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,explanationLanguage,const DeepCollectionEquality().hash(_interests),dailyGoalMinutes,interfaceLanguage);
+int get hashCode => Object.hash(runtimeType,explanationLanguage,const DeepCollectionEquality().hash(_interests),dailyGoalMinutes,interfaceLanguage,displayName);
 
 @override
 String toString() {
-  return 'ProfileRequest(explanationLanguage: $explanationLanguage, interests: $interests, dailyGoalMinutes: $dailyGoalMinutes, interfaceLanguage: $interfaceLanguage)';
+  return 'ProfileRequest(explanationLanguage: $explanationLanguage, interests: $interests, dailyGoalMinutes: $dailyGoalMinutes, interfaceLanguage: $interfaceLanguage, displayName: $displayName)';
 }
 
 
@@ -259,7 +261,7 @@ abstract mixin class _$ProfileRequestCopyWith<$Res> implements $ProfileRequestCo
   factory _$ProfileRequestCopyWith(_ProfileRequest value, $Res Function(_ProfileRequest) _then) = __$ProfileRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String explanationLanguage, List<String> interests, int dailyGoalMinutes, String? interfaceLanguage
+ String explanationLanguage, List<String> interests, int dailyGoalMinutes, String? interfaceLanguage, String? displayName
 });
 
 
@@ -276,12 +278,13 @@ class __$ProfileRequestCopyWithImpl<$Res>
 
 /// Create a copy of ProfileRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? explanationLanguage = null,Object? interests = null,Object? dailyGoalMinutes = null,Object? interfaceLanguage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? explanationLanguage = null,Object? interests = null,Object? dailyGoalMinutes = null,Object? interfaceLanguage = freezed,Object? displayName = freezed,}) {
   return _then(_ProfileRequest(
 explanationLanguage: null == explanationLanguage ? _self.explanationLanguage : explanationLanguage // ignore: cast_nullable_to_non_nullable
 as String,interests: null == interests ? _self._interests : interests // ignore: cast_nullable_to_non_nullable
 as List<String>,dailyGoalMinutes: null == dailyGoalMinutes ? _self.dailyGoalMinutes : dailyGoalMinutes // ignore: cast_nullable_to_non_nullable
 as int,interfaceLanguage: freezed == interfaceLanguage ? _self.interfaceLanguage : interfaceLanguage // ignore: cast_nullable_to_non_nullable
+as String?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

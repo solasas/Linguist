@@ -14,6 +14,7 @@ _ProfileRequest _$ProfileRequestFromJson(Map<String, dynamic> json) =>
           .toList(),
       dailyGoalMinutes: (json['dailyGoalMinutes'] as num).toInt(),
       interfaceLanguage: json['interfaceLanguage'] as String?,
+      displayName: json['displayName'] as String?,
     );
 
 Map<String, dynamic> _$ProfileRequestToJson(_ProfileRequest instance) =>
@@ -22,4 +23,5 @@ Map<String, dynamic> _$ProfileRequestToJson(_ProfileRequest instance) =>
       'interests': instance.interests,
       'dailyGoalMinutes': instance.dailyGoalMinutes,
       'interfaceLanguage': instance.interfaceLanguage,
+      'displayName': instance.displayName,
     };

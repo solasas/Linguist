@@ -19,6 +19,7 @@ class OnboardingDraft {
     this.levelNotSure = false,
     this.interests = const [],
     this.dailyGoalMinutes = 15,
+    this.displayName,
   });
 
   final String? explanationLanguage;
@@ -27,6 +28,7 @@ class OnboardingDraft {
   final bool levelNotSure;
   final List<String> interests;
   final int dailyGoalMinutes;
+  final String? displayName; // optional first name
 
   bool get explanationChosen => explanationLanguage != null;
   bool get targetChosen => targetLanguage != null && cefrLevel != null;
@@ -40,6 +42,7 @@ class OnboardingDraft {
     bool? levelNotSure,
     List<String>? interests,
     int? dailyGoalMinutes,
+    String? displayName,
   }) =>
       OnboardingDraft(
         explanationLanguage: explanationLanguage ?? this.explanationLanguage,
@@ -48,6 +51,7 @@ class OnboardingDraft {
         levelNotSure: levelNotSure ?? this.levelNotSure,
         interests: interests ?? this.interests,
         dailyGoalMinutes: dailyGoalMinutes ?? this.dailyGoalMinutes,
+        displayName: displayName ?? this.displayName,
       );
 
   Profile toProfile() => Profile(
@@ -56,6 +60,7 @@ class OnboardingDraft {
         cefrLevel: cefrLevel!,
         interests: interests,
         dailyGoalMinutes: dailyGoalMinutes,
+        displayName: displayName,
       );
 }
 
@@ -78,6 +83,7 @@ class OnboardingController extends Notifier<OnboardingDraft> {
   void setLevel(String level) => state = state.copyWith(cefrLevel: level, levelNotSure: false);
   void setLevelNotSure() => state = state.copyWith(cefrLevel: notSureLevel, levelNotSure: true);
   void setDailyGoal(int minutes) => state = state.copyWith(dailyGoalMinutes: minutes);
+  void setDisplayName(String name) => state = state.copyWith(displayName: name.trim());
 
   void toggleInterest(String interest) {
     final current = [...state.interests];

@@ -14,6 +14,7 @@ _ProfileView _$ProfileViewFromJson(Map<String, dynamic> json) => _ProfileView(
       .toList(),
   dailyGoalMinutes: (json['dailyGoalMinutes'] as num?)?.toInt(),
   personalized: json['personalized'] as bool?,
+  displayName: json['displayName'] as String?,
 );
 
 Map<String, dynamic> _$ProfileViewToJson(_ProfileView instance) =>
@@ -23,4 +24,5 @@ Map<String, dynamic> _$ProfileViewToJson(_ProfileView instance) =>
       'interests': instance.interests,
       'dailyGoalMinutes': instance.dailyGoalMinutes,
       'personalized': instance.personalized,
+      'displayName': instance.displayName,
     };

@@ -13,6 +13,8 @@ class VocabWord {
     this.meaning,
     this.meaningText,
     this.dueAt,
+    this.intervalDays = 0,
+    this.sourceTitle,
   });
 
   final int id;
@@ -25,6 +27,10 @@ class VocabWord {
   final String? meaningText; // short meaning of a word saved from a lesson card
   final bool due;
   final DateTime? dueAt;
+  final int intervalDays; // SM-2 interval; >= 21 days counts as mastered
+  final String? sourceTitle; // article the word was saved from
+
+  bool get mastered => intervalDays >= 21;
 
   /// The word shown on cards: the dictionary form the reader showed, else the pipeline's lemma.
   String get headword => meaning?.lemma ?? lemma;
@@ -53,6 +59,8 @@ class VocabWord {
       meaningText: w.meaningText,
       due: w.due ?? false,
       dueAt: w.dueAt,
+      intervalDays: w.intervalDays ?? 0,
+      sourceTitle: w.sourceTitle,
     );
   }
 }

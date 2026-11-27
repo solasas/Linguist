@@ -984,6 +984,11 @@
                         "format": "int32",
                         "maximum": 120,
                         "minimum": 5
+                    },
+                    "displayName": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "minLength": 0
                     }
                 },
                 "required": [
@@ -1013,6 +1018,9 @@
                     },
                     "personalized": {
                         "type": "boolean"
+                    },
+                    "displayName": {
+                        "type": "string"
                     }
                 }
             },
@@ -1091,6 +1099,9 @@
                     "sourceContentItemId": {
                         "type": "integer",
                         "format": "int64"
+                    },
+                    "sourceTitle": {
+                        "type": "string"
                     },
                     "sentenceId": {
                         "type": "integer",
