@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../feed_controller.dart';
 import 'article_card.dart';
@@ -38,7 +39,11 @@ class _FeedListState extends State<FeedList> {
         itemCount: state.articles.length + (showFooter ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 8),
         itemBuilder: (context, i) => i < state.articles.length
-            ? ArticleCard(key: Key('article-${state.articles[i].id}'), article: state.articles[i])
+            ? ArticleCard(
+                key: Key('article-${state.articles[i].id}'),
+                article: state.articles[i],
+                onTap: () => context.push('/articles/${state.articles[i].id}'),
+              )
             : FeedFooter(failed: state.loadMoreError != null, onRetry: widget.onRetryMore),
       ),
     );

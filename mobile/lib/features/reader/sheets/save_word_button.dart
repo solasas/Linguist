@@ -1,0 +1,78 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../api/export.dart';
+import '../../../core/api_client.dart';
+import '../../vocabulary/vocabulary_repository.dart';
+import '../reader_providers.dart';
+import '../reader_repository.dart';
+
+/// "Save word": adds the word to the learner's vocabulary (POST /api/vocabulary).
+class SaveWordButton extends ConsumerStatefulWidget {
+  const SaveWordButton({
+    super.key,
+    required this.articleId,
+    required this.sentenceId,
+    required this.surfaceForm,
+    required this.lemma,
+  });
+
+  final int articleId;
+  final int sentenceId;
+  final String surfaceForm;
+  final String lemma;
+
+  @override
+  ConsumerState<SaveWordButton> createState() => _SaveWordButtonState();
+}
+
+class _SaveWordButtonState extends ConsumerState<SaveWordButton> {
+  bool _saving = false;
+  String? _message;
+
+  Future<void> _save() async {
+    setState(() {
+      _saving = true;
+      _message = null;
+    });
+    try {
+      await ref.read(readerRepositoryProvider).saveWord(SaveWordRequest(
+            sourceContentItemId: widget.articleId,
+            sentenceId: widget.sentenceId,
+            surfaceForm: widget.surfaceForm,
+            lemma: widget.lemma,
+          ));
+      ref.read(savedWordsProvider.notifier).add(widget.articleId, widget.surfaceForm);
+      ref.invalidate(vocabularyProvider);
+    } on ApiException catch (e) {
+      if (e.status == 409) {
+        ref.read(savedWordsProvider.notifier).add(widget.articleId, widget.surfaceForm);
+      } else if (mounted) {
+        setState(() => _message = e.message);
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final saved = ref.watch(savedWordsProvider).contains(SavedWords.key(widget.articleId, widget.surfaceForm));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton.icon(
+          key: const Key('save-word'),
+          onPressed: saved || _saving ? null : _save,
+          icon: Icon(saved ? Icons.check : Icons.bookmark_add_outlined),
+          label: Text(saved ? 'Saved to vocabulary' : (_saving ? 'Saving…' : 'Save word')),
+        ),
+        if (_message != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(_message!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ),
+      ],
+    );
+  }
+}
