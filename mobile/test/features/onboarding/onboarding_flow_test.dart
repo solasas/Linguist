@@ -102,11 +102,12 @@ void main() {
     await tester.pumpWidget(app(auth: auth, profiles: FakeProfileRepository(stored: learner)));
     await tester.pumpAndSettle();
 
-    for (final label in ['Vocabulary', 'Progress']) {
-      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
-      await tester.pumpAndSettle();
-      expect(find.text('$label is coming soon.'), findsOneWidget);
-    }
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Vocabulary')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No saved words yet.'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Progress')));
+    await tester.pumpAndSettle();
+    expect(find.text('Progress is coming soon.'), findsOneWidget);
     await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
     await tester.pumpAndSettle();
     expect(find.text('Learning German at B1'), findsOneWidget);

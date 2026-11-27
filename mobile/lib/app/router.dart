@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/auth_repository.dart';
 import '../features/auth/sign_in_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/lesson/lesson_screen.dart';
 import '../features/onboarding/profile.dart';
 import '../features/onboarding/profile_repository.dart';
 import '../features/onboarding/steps/daily_goal_step.dart';
@@ -12,6 +13,9 @@ import '../features/onboarding/steps/interests_step.dart';
 import '../features/onboarding/steps/target_language_step.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/progress/progress_screen.dart';
+import '../features/reader/reader_screen.dart';
+import '../features/review/review_screen.dart';
+import '../features/tutor/chat_screen.dart';
 import '../features/vocabulary/vocabulary_screen.dart';
 import 'app_shell.dart';
 import 'router_refresh.dart';
@@ -47,6 +51,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/onboarding/target', builder: (_, _) => const TargetLanguageStep()),
       GoRoute(path: '/onboarding/interests', builder: (_, _) => const InterestsStep()),
       GoRoute(path: '/onboarding/goal', builder: (_, _) => const DailyGoalStep()),
+      GoRoute(
+        path: '/articles/:id',
+        builder: (_, state) => ReaderScreen(articleId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/chat',
+        builder: (_, state) => ChatScreen(articleId: int.tryParse(state.uri.queryParameters['article'] ?? '')),
+      ),
+      GoRoute(path: '/review', builder: (_, _) => const ReviewScreen()),
+      GoRoute(
+        path: '/articles/:id/lesson',
+        builder: (_, state) => LessonScreen(articleId: int.parse(state.pathParameters['id']!)),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [

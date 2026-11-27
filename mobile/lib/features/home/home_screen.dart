@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/labels.dart';
 import '../../core/widgets/error_view.dart';
@@ -19,6 +20,12 @@ class HomeScreen extends ConsumerWidget {
     final language = ref.watch(profileProvider).value?.targetLanguage;
     return Scaffold(
       appBar: AppBar(title: Text(language == null ? 'Your feed' : 'Your ${languageName(language)} feed')),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('open-tutor'),
+        onPressed: () => context.push('/chat'),
+        icon: const Icon(Icons.forum_outlined),
+        label: const Text('Chat with tutor'),
+      ),
       body: RefreshIndicator(
         onRefresh: controller.refresh,
         child: switch (feed) {

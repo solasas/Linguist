@@ -45,7 +45,18 @@ repositories map them to the app's own classes (`Profile`, `FeedArticle`).
   language + level ("Not sure" = A1) → 3+ interests → daily goal. The router only shows these screens while
   the profile is incomplete.
 - Otherwise → bottom navigation: Home (feed: pull to refresh, infinite scroll), Vocabulary, Progress
-  (placeholders), Profile (summary, sign out).
+  (placeholder), Profile (summary, sign out).
+- Tutor chat (`/chat`, `/chat?article=ID`): from Home ("Chat with tutor") or the reader ("Discuss this article").
+  Learner messages show the tutor's corrections underneath with the corrected words highlighted; tutor messages
+  have a play button (flutter_tts, the conversation's language). A failed message can be retried.
+- Vocabulary: "Review now (N due)" and a searchable list of saved words. Review (`/review`): flashcards with the
+  word and its source sentence (word highlighted); tap to flip to the meaning and example; Again / Hard / Good /
+  Easy send SM-2 grades 1 / 3 / 4 / 5; a summary at the end.
+- Tapping a feed card opens the reader (`/articles/:id`): tap a word for its meaning and "Save word", long-press a
+  sentence for an explanation, Summary, translation mode (translations come from explain-sentence, loaded as
+  sentences scroll into view), text size, read-aloud with flutter_tts in the article's language (0.75x / 1x),
+  and "Start lesson" (generates the lesson; `/lessons/:id` is a placeholder for now). Explanations stay in
+  memory for the session, so re-taps are instant; failures show Retry (Riverpod's auto-retry is off there).
 
 ## Test
 
