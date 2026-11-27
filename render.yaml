@@ -1,0 +1,55 @@
+# Render Blueprint: the API (web service) and the content pipeline (cron job, every 2 hours).
+# Create both from this file in the Render dashboard (New > Blueprint). Secret values are entered there
+# (sync: false); nothing secret lives in this repo. See DEPLOY.md.
+services:
+  - type: web
+    name: linguist-backend
+    runtime: docker
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    plan: starter
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_URL            # Supabase session pooler, e.g. jdbc:postgresql://aws-0-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require
+        sync: false
+      - key: DB_USER           # e.g. postgres.<project-ref>
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: SUPABASE_URL      # https://<project-ref>.supabase.co
+        sync: false
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: NVIDIA_CHAT_MODEL # required: the default model was retired (see DEPLOY.md)
+        sync: false
+      - key: EMBEDDING_MODEL   # must equal the pipeline's
+        sync: false
+      - key: EMBEDDING_DIMENSIONS
+        value: "1024"
+      - key: AI_CALLS_PER_DAY
+        value: "200"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "60"
+      - key: CORS_ALLOWED_ORIGINS  # empty: the mobile app needs no CORS
+        value: ""
+      - key: DB_POOL_SIZE
+        value: "10"
+
+  - type: cron
+    name: linguist-pipeline
+    runtime: docker
+    dockerContext: ./pipeline
+    dockerfilePath: ./pipeline/Dockerfile
+    plan: starter
+    schedule: "0 */2 * * *"   # every 2 hours (UTC)
+    envVars:
+      - key: DATABASE_URL      # postgresql+psycopg://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
+        sync: false
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: EMBEDDING_MODEL   # must equal the backend's
+        sync: false
+      - key: EMBEDDING_DIMENSIONS
+        value: "1024"

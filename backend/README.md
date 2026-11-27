@@ -109,9 +109,54 @@ mvn spring-boot:run
   `POST /api/sessions/{id}/end` ends it (again: no change)
 - `POST /api/conversations` also takes `{"focusCategory":"CONJUGATION"}` (free conversations): the tutor opens with
   a practice question on that kind of mistake and keeps the focus in every turn
+- `GET /api/admin/review-export?lang=de&explanationLanguage=en&count=10` (admins) — `review.csv` for a human reviewer:
+  the newest READY articles, 3 sentence explanations (sentences at 1/4, 1/2, 3/4; from `llm_cache` when cached) and
+  1 lesson each (generated, not stored; rendered with its answers). Columns:
+  `id, operation, article, input, output, correct, notes`; the reviewer fills `correct` (yes/no, ja/nein, …) and
+  `notes`. UTF-8 with BOM so spreadsheets show umlauts. Synchronous: 10 articles = up to 40 model calls (4 at a time),
+  so the first export can take a few minutes; a failed item gets a `GENERATION FAILED` row
+- `POST /api/admin/review-import` (admins, multipart part `file`, max 2 MB) — reads the reviewed CSV (`,` or `;`, as
+  German spreadsheets save it) → `{rows, reviewed, unreviewed, errorRate, operations: [{operation, reviewed,
+  incorrect, errorRate}], commonNotes: [{note, count}], invalidRows}`
+- `POST /api/feedback` — `{"category":"BUG"|"IDEA"|"CONTENT"|"OTHER","message":"…","screen":"reader",
+  "appVersion":"1.0.0+1","platform":"android"}` → 201; stored in `feedback` (read with SQL)
+- **Limits** (429 ProblemDetail the app shows as is): 60 requests/minute per user (`RateLimitFilter`, Bucket4j, in
+  memory per instance; `Retry-After`), and 200 model calls per user per UTC day (`ai.AiBudget`, table `ai_usage`,
+  checked by `AiBudgetAdvisor` before every model call; cache hits are free). `RATE_LIMIT_PER_MINUTE`,
+  `AI_CALLS_PER_DAY`
+- **Cache**: explanations, word meanings, summaries, lessons and article chat openings go through `llm_cache`
+  (lessons and openings are shared by learners with the same article, level and explanation language). Tutor
+  replies and focus openings are personal and never cached. Micrometer: `linguist.ai.cache`
+  (tags `operation`, `result=hit|miss|uncacheable`) and the gauge `linguist.ai.cache.hit.ratio`
+- **Production**: `SPRING_PROFILES_ACTIVE=prod` (`application-prod.properties`), Docker image `backend/Dockerfile`,
+  CORS only for `CORS_ALLOWED_ORIGINS`, security headers (CSP, HSTS, nosniff, frame deny, no referrer). See DEPLOY.md
 - Supported languages: `linguist.languages.explanation` (`en,te`, also the interface languages) and
   `linguist.languages.target` (`fr,de`) in `application.properties`
 - Errors are always RFC 9457 ProblemDetail (`application/problem+json`)
+
+## Admins
+
+Admins are Supabase users whose `app_metadata` has `"role": "admin"` (only the service role can set it; users can't).
+The backend maps that JWT claim to `ROLE_ADMIN` (`SecurityConfig`). Admins may use `/api/admin/**` and
+`/actuator/metrics`. Make a user admin (SQL editor, or `psql` on the local Supabase DB), then sign in again:
+
+```sql
+UPDATE auth.users SET raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}' WHERE email = 'you@example.com';
+```
+
+## Monitoring
+
+- **Logs** are structured JSON (ECS) on the console. Every line of a request carries `requestId` (from the caller's
+  `X-Request-Id` header if it looks safe, else a new UUID); the id is returned as `X-Request-Id` and in every
+  ProblemDetail error body, so a user's error report can be matched to the logs.
+- **Model calls**: `ModelCallLoggingAdvisor` logs one line per call with `ai.client`, `ai.model`,
+  `ai.tokens.prompt/completion/total` and `ai.latency_ms` (failures: `ai.error`). Spring AI's Micrometer observations
+  appear in `/actuator/metrics` (admins): `gen_ai.client.operation`, `gen_ai.client.token.usage`,
+  `spring.ai.chat.client`, `spring.ai.advisor`.
+- **Model failures**: 20 s timeout and at most 2 attempts with exponential backoff (`spring.ai.openai.timeout`,
+  `spring.ai.openai.max-retries`; Spring AI 2.0's OpenAI module uses the openai-java client, so `spring.ai.retry.*`
+  does not apply). A call that still fails returns 503 "The AI tutor is not available right now…"; an invalid
+  answer is still asked for once more (502 if it stays invalid).
 
 ## Test
 

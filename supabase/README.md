@@ -14,3 +14,12 @@ Email sign-up needs no confirmation locally. Google sign-in cannot be tested aga
 
 - Email: `learner@linguist.test`
 - Password: `Test-MZ-OqxBJrY5B`
+
+## Admin
+
+The local test account was made an admin (for `/api/admin/**` and `/actuator/metrics`):
+
+```bash
+docker exec supabase_db_Language_App psql -U postgres -c \
+  "UPDATE auth.users SET raw_app_meta_data = raw_app_meta_data || '{\"role\":\"admin\"}' WHERE email = 'learner@linguist.test'"
+```

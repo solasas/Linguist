@@ -20,4 +20,8 @@ mobile/.dart_tool/
 *.iml
 .DS_Store
 mobile/env.json
+mobile/env.prod.json
+mobile/android/key.properties
+*.jks
+*.keystore
 pipeline/.env
