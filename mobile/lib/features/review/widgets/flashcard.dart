@@ -1,37 +1,69 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../../../design/design.dart';
 import '../../vocabulary/vocab_word.dart';
 import 'card_back.dart';
 import 'card_front.dart';
 
-/// Tap to flip between the word and its meaning.
+/// A paper card on a fanned stack; tap to reveal the meaning under the word.
 class Flashcard extends StatelessWidget {
-  const Flashcard({super.key, required this.word, required this.flipped, required this.onTap});
+  const Flashcard({super.key, required this.word, required this.flipped, required this.onTap, this.stacked = true});
 
   final VocabWord word;
   final bool flipped;
   final VoidCallback onTap;
+  final bool stacked; // more cards behind this one
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      key: const Key('flashcard'),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
-            child: SizedBox(
-              key: ValueKey(flipped),
-              width: double.infinity,
-              child: SingleChildScrollView(child: flipped ? CardBack(word: word) : CardFront(word: word)),
+    return Stack(clipBehavior: Clip.none, children: [
+      if (stacked) ...[
+        Positioned.fill(
+          child: Transform.rotate(
+            angle: 3 * math.pi / 180,
+            child: _back(Palette.inkRaised),
+          ),
+        ),
+        Positioned.fill(
+          child: Transform.rotate(
+            angle: -2 * math.pi / 180,
+            child: _back(Palette.highlightB),
+          ),
+        ),
+      ],
+      Material(
+        key: const Key('flashcard'),
+        color: Palette.paper,
+        borderRadius: BorderRadius.circular(Radii.flashcard + 6),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox.expand(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(26, 28, 26, 26),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                CardFront(word: word),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  alignment: Alignment.topCenter,
+                  child: flipped
+                      ? CardBack(word: word)
+                      : Padding(
+                          padding: const EdgeInsets.only(top: 28),
+                          child: Text('TAP TO SHOW THE MEANING', style: Typo.micro),
+                        ),
+                ),
+              ]),
             ),
           ),
         ),
       ),
-    );
+    ]);
   }
+
+  Widget _back(Color color) => DecoratedBox(
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Radii.flashcard + 6)),
+      );
 }

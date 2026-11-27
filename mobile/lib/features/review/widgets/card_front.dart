@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../design/design.dart';
 import '../../vocabulary/vocab_word.dart';
 import 'highlighted_sentence.dart';
 
-/// The word in the article's language and its source sentence.
+/// Part of speech, level and source; the word; and its sentence from the article.
 class CardFront extends StatelessWidget {
   const CardFront({super.key, required this.word});
 
@@ -11,16 +12,29 @@ class CardFront extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final sentence = word.sentence;
+    final level = word.meaning?.cefrLevel;
+    final source = word.sourceTitle;
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(word.headword, key: const Key('card-word'), style: text.headlineMedium, textAlign: TextAlign.center),
-        const SizedBox(height: 16),
-        if (sentence != null) HighlightedSentence(sentence: sentence, word: word.surfaceForm, style: text.bodyLarge),
-        const SizedBox(height: 24),
-        Text('Tap to show the meaning', style: text.bodySmall),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text([word.meaning?.partOfSpeech ?? word.partOfSpeech, ?level].join(' · ').toUpperCase(),
+              style: Typo.micro.copyWith(fontSize: 11, letterSpacing: 1.6)),
+          const SizedBox(width: 12),
+          if (source != null)
+            Expanded(
+              child: Text('FROM: ${source.toUpperCase()}', textAlign: TextAlign.end, maxLines: 1,
+                  overflow: TextOverflow.ellipsis, style: Typo.micro.copyWith(fontSize: 11, letterSpacing: 1.6)),
+            ),
+        ]),
+        const SizedBox(height: 14),
+        Text(word.headword, key: const Key('card-word'), style: Typo.screenTitle.copyWith(fontSize: 58)),
+        if (sentence != null) ...[
+          const SizedBox(height: 14),
+          HighlightedSentence(sentence: sentence, word: word.surfaceForm,
+              style: Typo.articleBody.copyWith(color: Palette.inkBody, fontSize: 19)),
+        ],
       ],
     );
   }

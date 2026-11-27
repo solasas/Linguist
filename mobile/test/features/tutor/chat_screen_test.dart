@@ -24,6 +24,8 @@ void main() {
   }
 
   Future<void> tap(WidgetTester tester, String key) async {
+    await tester.ensureVisible(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key(key)));
     await tester.pumpAndSettle();
   }
@@ -39,7 +41,7 @@ void main() {
     await tap(tester, 'discuss-article-action');
 
     expect(tutor.starts, [1]);
-    expect(find.text('Discuss: Bahn wird teurer'), findsOneWidget);
+    expect(find.textContaining('ON: BAHN WIRD TEURER'), findsOneWidget);
     expect(find.text('Hallo! Wir sprechen über die Bahn.'), findsOneWidget);
     expect(find.text('Fährst du oft Zug?'), findsOneWidget);
   });
@@ -77,7 +79,7 @@ void main() {
     await pumpApp(tester);
     await tap(tester, 'open-tutor');
     expect(tutor.starts, [null]);
-    expect(find.text('Tutor'), findsOneWidget);
+    expect(find.textContaining('FREE CONVERSATION'), findsOneWidget);
     expect(find.text('Say hello in German to start.'), findsOneWidget);
     await say(tester, 'Hallo!');
     expect(find.text('Wohin?'), findsOneWidget);

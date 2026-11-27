@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:linguist/design/tokens.dart';
 import 'package:linguist/features/review/widgets/highlighted_sentence.dart';
 import 'package:linguist/features/reader/tokenizer.dart';
 
@@ -14,7 +15,7 @@ void main() {
     vocabulary = repo ?? FakeVocabularyRepository();
     await tester.pumpWidget(app(profiles: FakeProfileRepository(stored: learner), vocabulary: vocabulary));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Vocabulary')));
+    await tester.tap(find.byKey(const Key('nav-vocabulary')));
     await tester.pumpAndSettle();
   }
 
@@ -26,11 +27,11 @@ void main() {
   group('Vocabulary tab', () {
     testWidgets('shows the due count and every saved word', (tester) async {
       await openVocabulary(tester);
-      expect(find.text('Review now (2 due)'), findsOneWidget);
+      expect(find.text('2 due today', findRichText: true), findsOneWidget);
       expect(find.text('Preis'), findsOneWidget);
-      expect(find.text('Preise · price'), findsOneWidget);
+      expect(find.text('price · seen as “Preise”'), findsOneWidget);
       expect(find.text('Ticket'), findsOneWidget);
-      expect(find.text('Due'), findsNWidgets(2));
+      expect(find.text('DUE'), findsNWidgets(2));
     });
 
     testWidgets('search filters by word, form or meaning', (tester) async {
@@ -51,8 +52,8 @@ void main() {
 
     testWidgets('nothing due disables review; no words shows how to save one', (tester) async {
       await openVocabulary(tester, repo: FakeVocabularyRepository(words: [savedWord(3, 'Ticket', due: false)]));
-      expect(find.text('Nothing due — well done'), findsOneWidget);
-      expect(tester.widget<ButtonStyleButton>(find.byKey(const Key('review-now'))).onPressed, isNull);
+      expect(find.text('Nothing due. Well done.', findRichText: true), findsOneWidget);
+      expect(find.byKey(const Key('review-now')), findsNothing);
     });
 
     testWidgets('a failed load can be retried', (tester) async {
@@ -70,13 +71,13 @@ void main() {
       await openVocabulary(tester);
       await tap(tester, 'review-now');
 
-      expect(find.text('Card 1 of 2'), findsOneWidget);
+      expect(find.text('CARD 01 / 02'), findsOneWidget);
       expect(find.byKey(const Key('card-word')), findsOneWidget);
       expect(find.text('Preis'), findsOneWidget);
       final sentence = tester.widget<Text>(find.byKey(const Key('card-sentence')));
       final spans = (sentence.textSpan! as TextSpan).children!.cast<TextSpan>();
-      final bold = spans.where((s) => s.style?.fontWeight == FontWeight.bold).map((s) => s.text).toList();
-      expect(bold, ['Preise']);
+      final marked = spans.where((s) => s.style?.backgroundColor == Palette.highlightA).map((s) => s.text).toList();
+      expect(marked, ['Preise']);
       expect(find.byKey(const Key('grade-good')), findsNothing);
 
       await tap(tester, 'flashcard');
@@ -109,7 +110,7 @@ void main() {
 
       final listsBefore = vocabulary.listCalls;
       await tap(tester, 'review-done');
-      expect(find.text('Vocabulary'), findsWidgets);
+      expect(find.byKey(const Key('vocabulary-search')), findsOneWidget); // back on the Words tab
       expect(vocabulary.listCalls, greaterThan(listsBefore)); // the list refreshes after a session
     });
 
@@ -121,9 +122,9 @@ void main() {
       await tap(tester, 'grade-good');
 
       expect(find.text('Could not save the review. Try again.'), findsOneWidget);
-      expect(find.text('Card 1 of 2'), findsOneWidget);
+      expect(find.text('CARD 01 / 02'), findsOneWidget);
       await tap(tester, 'grade-good');
-      expect(find.text('Card 2 of 2'), findsOneWidget);
+      expect(find.text('CARD 02 / 02'), findsOneWidget);
       expect(vocabulary.reviews, [(1, 4)]);
     });
   });
