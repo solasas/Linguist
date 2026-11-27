@@ -34,10 +34,17 @@ class ChatMessage {
 }
 
 class Conversation {
-  const Conversation({required this.id, required this.language, required this.messages, this.articleTitle});
+  const Conversation({
+    required this.id,
+    required this.language,
+    required this.messages,
+    this.articleTitle,
+    this.focus,
+  });
 
   final int id;
   final String language; // BCP 47
   final String? articleTitle;
+  final String? focus; // mistake category this chat practises
   final List<ChatMessage> messages;
 }

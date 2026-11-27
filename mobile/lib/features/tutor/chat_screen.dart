@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/labels.dart';
+import '../../core/session_tracker.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/skeleton.dart';
 import '../reader/reader_settings.dart';
@@ -14,39 +15,51 @@ import 'widgets/tutor_bubble.dart';
 
 /// Text chat with the AI tutor, about an article ([articleId]) or free conversation.
 class ChatScreen extends ConsumerWidget {
-  const ChatScreen({super.key, this.articleId});
+  const ChatScreen({super.key, this.articleId, this.focus});
 
   final int? articleId;
+  final String? focus; // mistake category to practise
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = chatControllerProvider(articleId);
+    final provider = chatControllerProvider((articleId: articleId, focus: focus));
     final chat = ref.watch(provider);
     final title = chat.value?.conversation.articleTitle;
-    return Scaffold(
-      appBar: AppBar(title: Text(title == null ? 'Tutor' : 'Discuss: $title', overflow: TextOverflow.ellipsis)),
-      body: switch (chat) {
-        AsyncError(:final error) when !chat.isLoading => ErrorView(
+    final practising = chat.value?.conversation.focus ?? focus;
+    return SessionScope(
+      kind: SessionKind.chat,
+      child: Scaffold(
+        appBar: AppBar(title: Text(
+          title != null
+              ? 'Discuss: $title'
+              : practising != null
+                  ? 'Practise: ${mistakeCategoryLabel(practising)}'
+                  : 'Tutor',
+          overflow: TextOverflow.ellipsis,
+        )),
+        body: switch (chat) {
+          AsyncError(:final error) when !chat.isLoading => ErrorView(
             error: error,
             fallback: 'Could not start the conversation.',
             onRetry: () => ref.invalidate(provider),
           ),
-        AsyncData(:final value) => _Chat(articleId: articleId, state: value),
-        _ => const Padding(padding: EdgeInsets.all(24), child: Skeleton(lines: 3)),
-      },
+          AsyncData(:final value) => _Chat(target: (articleId: articleId, focus: focus), state: value),
+          _ => const Padding(padding: EdgeInsets.all(24), child: Skeleton(lines: 3)),
+        },
+      ),
     );
   }
 }
 
 class _Chat extends ConsumerWidget {
-  const _Chat({required this.articleId, required this.state});
+  const _Chat({required this.target, required this.state});
 
-  final int? articleId;
+  final ChatTarget target;
   final ChatState state;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final controller = ref.read(chatControllerProvider(articleId).notifier);
+    final controller = ref.read(chatControllerProvider(target).notifier);
     final language = state.conversation.language;
     final pending = state.sending;
     // newest at the bottom: a reversed list keeps the latest message in view
@@ -59,8 +72,9 @@ class _Chat extends ConsumerWidget {
             : TutorBubble(
                 key: Key('message-${m.id}'),
                 message: m,
-                onPlay: () => ref.read(speechProvider).speak(m.spokenText,
-                    language: language, speed: ref.read(readerSettingsProvider).speed),
+                onPlay: () => ref
+                    .read(speechProvider)
+                    .speak(m.spokenText, language: language, speed: ref.read(readerSettingsProvider).speed),
               ),
     ];
     return Column(

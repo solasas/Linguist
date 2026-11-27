@@ -57,7 +57,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/chat',
-        builder: (_, state) => ChatScreen(articleId: int.tryParse(state.uri.queryParameters['article'] ?? '')),
+        builder: (_, state) => ChatScreen(
+          articleId: int.tryParse(state.uri.queryParameters['article'] ?? ''),
+          focus: state.uri.queryParameters['focus'],
+        ),
       ),
       GoRoute(path: '/review', builder: (_, _) => const ReviewScreen()),
       GoRoute(

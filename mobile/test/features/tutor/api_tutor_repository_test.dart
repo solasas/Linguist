@@ -36,7 +36,7 @@ void main() {
     final repo = ApiTutorRepository(Dio()..httpClientAdapter = backend);
 
     final conversation = await repo.start(articleId: 1);
-    expect(backend.requests.first.data, {'contentItemId': 1});
+    expect(backend.requests.first.data, {'contentItemId': 1, 'focusCategory': null});
     expect(conversation.id, 7);
     expect(conversation.language, 'de');
     expect(conversation.messages.single.fromLearner, isFalse);
@@ -49,6 +49,8 @@ void main() {
     expect(tutor.followUp, 'Wohin?');
 
     await repo.start();
-    expect(backend.requests.last.data, {'contentItemId': null});
+    expect(backend.requests.last.data, {'contentItemId': null, 'focusCategory': null});
+    await repo.start(focus: 'WORD_ORDER');
+    expect(backend.requests.last.data, {'contentItemId': null, 'focusCategory': 'WORD_ORDER'});
   });
 }

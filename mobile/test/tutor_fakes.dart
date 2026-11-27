@@ -7,14 +7,16 @@ import 'package:linguist/features/tutor/tutor_repository.dart';
 /// when it contains "habe gefahren".
 class FakeTutorRepository implements TutorRepository {
   final starts = <int?>[];
+  final focuses = <String?>[];
   final sent = <String>[];
   bool failStart = false;
   bool failNextSend = false;
   int _id = 100;
 
   @override
-  Future<Conversation> start({int? articleId}) async {
+  Future<Conversation> start({int? articleId, String? focus}) async {
     starts.add(articleId);
+    focuses.add(focus);
     if (failStart) {
       failStart = false;
       throw ApiException(status: 502, title: 'AI service error', detail: 'The AI service returned an invalid result.');
@@ -23,7 +25,11 @@ class FakeTutorRepository implements TutorRepository {
       id: 7,
       language: 'de',
       articleTitle: articleId == null ? null : 'Bahn wird teurer',
-      messages: articleId == null
+      focus: focus,
+      messages: focus != null
+          ? const [ChatMessage(id: 2, fromLearner: false, text: 'Heute üben wir Verben.',
+              followUp: 'Was hast du gestern gemacht?')]
+          : articleId == null
           ? const []
           : const [ChatMessage(id: 1, fromLearner: false, text: 'Hallo! Wir sprechen über die Bahn.',
               followUp: 'Fährst du oft Zug?')],

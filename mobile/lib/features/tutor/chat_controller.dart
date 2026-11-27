@@ -34,15 +34,19 @@ class ChatState {
       );
 }
 
-/// A chat with the tutor. The family argument is the article id, or null for a free conversation.
-class ChatController extends AsyncNotifier<ChatState> {
-  ChatController(this.articleId);
+/// What a chat is about: an article, a mistake category to practise, or neither (free conversation).
+typedef ChatTarget = ({int? articleId, String? focus});
 
-  final int? articleId;
+/// A chat with the tutor; a new conversation is started for each [ChatTarget] opened.
+class ChatController extends AsyncNotifier<ChatState> {
+  ChatController(this.target);
+
+  final ChatTarget target;
 
   @override
   Future<ChatState> build() async {
-    final conversation = await ref.read(tutorRepositoryProvider).start(articleId: articleId);
+    final conversation =
+        await ref.read(tutorRepositoryProvider).start(articleId: target.articleId, focus: target.focus);
     return ChatState(conversation: conversation, messages: conversation.messages);
   }
 
@@ -68,4 +72,5 @@ class ChatController extends AsyncNotifier<ChatState> {
 Duration? _noRetry(int retryCount, Object error) => null;
 
 final chatControllerProvider =
-    AsyncNotifierProvider.autoDispose.family<ChatController, ChatState, int?>(ChatController.new, retry: _noRetry);
+    AsyncNotifierProvider.autoDispose.family<ChatController, ChatState, ChatTarget>(ChatController.new,
+        retry: _noRetry);
