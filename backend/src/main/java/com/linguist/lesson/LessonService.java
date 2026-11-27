@@ -78,7 +78,7 @@ public class LessonService {
     }
 
     /** Picks up to 15 candidate words that fit the learner's level and asks the model for the lesson. */
-    GeneratedLesson generate(ContentItem article, Learner learner) {
+    public GeneratedLesson generate(ContentItem article, Learner learner) {
         List<LessonWords.Word> words = vocabulary.findArticleWords(article.getId()).stream()
                 .map(w -> new LessonWords.Word(w.getLemma(), w.getPos(), w.getSurfaceForm(), w.getFrequencyRank()))
                 .toList();
