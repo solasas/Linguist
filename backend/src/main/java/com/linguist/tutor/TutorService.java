@@ -1,0 +1,147 @@
+package com.linguist.tutor;
+
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import com.linguist.ai.TutorAi;
+import com.linguist.ai.TutorDtos.Correction;
+import com.linguist.ai.TutorDtos.TutorTurn;
+import com.linguist.config.InvalidRequestException;
+import com.linguist.config.ResourceNotFoundException;
+import com.linguist.content.ContentItem;
+import com.linguist.content.ContentItemRepository;
+import com.linguist.profile.ProfileService;
+import com.linguist.reader.ReaderService;
+import com.linguist.tutor.TutorApiDtos.ConversationView;
+import com.linguist.tutor.TutorApiDtos.MessageView;
+import com.linguist.tutor.TutorApiDtos.TurnResult;
+
+/** Conversations with the text tutor. Model calls go through ai.TutorAi; storage happens here. */
+@Service
+public class TutorService {
+
+    static final int RECENT_MISTAKES = 5;
+    static final String FREE_TOPIC = "everyday life";
+
+    private final ConversationRepository conversations;
+    private final ConversationMessageRepository messages;
+    private final LearnerMistakeRepository mistakes;
+    private final ContentItemRepository items;
+    private final ReaderService reader;
+    private final ProfileService profiles;
+    private final TutorAi tutor;
+    private final TransactionTemplate tx;
+
+    public TutorService(ConversationRepository conversations, ConversationMessageRepository messages,
+                        LearnerMistakeRepository mistakes, ContentItemRepository items, ReaderService reader,
+                        ProfileService profiles, TutorAi tutor, TransactionTemplate tx) {
+        this.conversations = conversations;
+        this.messages = messages;
+        this.mistakes = mistakes;
+        this.items = items;
+        this.reader = reader;
+        this.profiles = profiles;
+        this.tutor = tutor;
+        this.tx = tx;
+    }
+
+    /**
+     * Starts a conversation. With an article: in the article's language at the learner's level, and the tutor
+     * opens with a question about it (from the article summary). Without: in the learner's first target
+     * language (400 before onboarding), and the learner speaks first.
+     */
+    public ConversationView start(UUID userId, Long contentItemId) {
+        Conversation conversation;
+        ContentItem article = null;
+        if (contentItemId != null) {
+            article = reader.readable(contentItemId);
+            var learner = reader.learner(userId, article);
+            conversation = conversations.saveAndFlush(
+                    new Conversation(userId, article.getId(), article.getOriginalLang(), learner.level()));
+            try {
+                var summary = reader.summary(userId, article.getId());
+                TutorAi.Result opening = tutor.opening(new TutorAi.OpeningInput(conversation.memoryId(),
+                        conversation.getTargetLang(), learner.explanationLanguage(), conversation.getCefrLevel(),
+                        article.getTitle(), summary.summary()));
+                messages.saveAndFlush(ConversationMessage.tutor(conversation.getId(), opening.turn().reply(),
+                        opening.turn().followUp(), opening.model()));
+            } catch (RuntimeException ex) { // no half-started conversation without its opening question
+                conversations.deleteById(conversation.getId());
+                throw ex;
+            }
+        } else {
+            String lang = profiles.firstTargetLanguage(userId).orElseThrow(() ->
+                    new InvalidRequestException("Add a language to learn before chatting with the tutor"));
+            var prefs = profiles.readingPreferences(userId, lang);
+            String level = prefs.level() != null ? prefs.level().name() : ReaderService.DEFAULT_LEVEL;
+            conversation = conversations.saveAndFlush(new Conversation(userId, null, lang, level));
+        }
+        return view(conversation, article == null ? null : article.getTitle());
+    }
+
+    /** Sends the learner's message, stores it with its corrections, the tutor's answer and the new mistakes. */
+    public TurnResult send(UUID userId, long conversationId, String text) {
+        Conversation c = owned(userId, conversationId);
+        String learnerText = text.strip();
+        String explanationLanguage = profiles.readingPreferences(userId, c.getTargetLang()).explanationLanguage();
+        List<String> recent = mistakes.findTop5ByUserIdAndLangOrderByCreatedAtDescIdDesc(userId, c.getTargetLang())
+                .stream().map(m -> m.getOriginal() + " → " + m.getCorrected() + " (" + m.getCategory() + ")").toList();
+
+        TutorAi.Result result = tutor.reply(new TutorAi.TurnInput(c.memoryId(), c.getTargetLang(),
+                explanationLanguage, c.getCefrLevel(), topic(userId, c), recent, learnerText));
+        TutorTurn turn = result.turn();
+
+        return tx.execute(status -> {
+            ConversationMessage learner = messages.save(
+                    ConversationMessage.learner(c.getId(), learnerText, turn.corrections(), result.model()));
+            ConversationMessage reply = messages.save(
+                    ConversationMessage.tutor(c.getId(), turn.reply(), turn.followUp(), result.model()));
+            for (Correction k : turn.corrections()) {
+                mistakes.save(new LearnerMistake(userId, c.getTargetLang(), k.category(), k.original(),
+                        k.corrected(), k.explanation(), result.model()));
+            }
+            messages.flush();
+            return new TurnResult(view(messages.findById(learner.getId()).orElseThrow()),
+                    view(messages.findById(reply.getId()).orElseThrow()));
+        });
+    }
+
+    /** The conversation's messages, oldest first. 404 for another learner's conversation. */
+    public List<MessageView> history(UUID userId, long conversationId) {
+        Conversation c = owned(userId, conversationId);
+        return messages.findByConversationIdOrderByIdAsc(c.getId()).stream().map(TutorService::view).toList();
+    }
+
+    /** The article's title, else the learner's interests, else "everyday life". */
+    private String topic(UUID userId, Conversation c) {
+        if (c.getContentItemId() != null) {
+            var article = items.findById(c.getContentItemId());
+            if (article.isPresent()) {
+                return "the news article \"" + article.get().getTitle() + "\"";
+            }
+        }
+        List<String> interests = profiles.interests(userId);
+        return interests.isEmpty() ? FREE_TOPIC : String.join(", ", interests);
+    }
+
+    private Conversation owned(UUID userId, long id) {
+        return conversations.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Conversation " + id + " not found"));
+    }
+
+    private ConversationView view(Conversation c, String articleTitle) {
+        return new ConversationView(c.getId(), c.getContentItemId(), articleTitle, c.getTargetLang(), c.getCefrLevel(),
+                conversations.findById(c.getId()).map(Conversation::getCreatedAt).orElse(null),
+                messages.findByConversationIdOrderByIdAsc(c.getId()).stream().map(TutorService::view).toList());
+    }
+
+    static MessageView view(ConversationMessage m) {
+        return new MessageView(m.getId(), m.getRole().name(), m.getText(),
+                m.getRole() == ConversationMessage.Role.LEARNER
+                        ? (m.getCorrections() == null ? List.of() : m.getCorrections()) : null,
+                m.getFollowUp(), m.getCreatedAt());
+    }
+}

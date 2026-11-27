@@ -31,7 +31,7 @@ class SchemaMigrationTest {
 
     static final List<String> TABLES = List.of("users", "learner_profiles", "learner_languages", "sources",
             "content_items", "content_sentences", "vocabulary_items", "content_vocabulary",
-            "vocabulary_progress", "ingestion_jobs", "vector_store", "llm_cache", "lessons", "lesson_attempts", "article_views");
+            "vocabulary_progress", "ingestion_jobs", "vector_store", "llm_cache", "lessons", "lesson_attempts", "article_views", "conversations", "conversation_messages", "learner_mistakes", "spring_ai_chat_memory");
 
     @Autowired JdbcTemplate jdbc;
     @Autowired VectorStore vectorStore;
@@ -53,7 +53,7 @@ class SchemaMigrationTest {
                 "SELECT count(*) FROM flyway_schema_history WHERE success = false", Integer.class)).isZero();
         assertThat(jdbc.queryForList(
                 "SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank", String.class))
-                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8");
+                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11");
     }
 
     @Test

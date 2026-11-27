@@ -1,0 +1,32 @@
+package com.linguist.tutor;
+
+import java.time.Instant;
+import java.util.List;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
+import com.linguist.ai.TutorDtos.Correction;
+
+public final class TutorApiDtos {
+
+    private TutorApiDtos() {}
+
+    /** POST /api/conversations: contentItemId null = free conversation in the learner's first target language. */
+    public record StartRequest(@Positive Long contentItemId) {}
+
+    /** POST /api/conversations/{id}/messages */
+    public record MessageRequest(@NotBlank @Size(max = 1000) String text) {}
+
+    /** A conversation and its messages so far (with an article: the tutor's opening question). */
+    public record ConversationView(long id, Long contentItemId, String articleTitle, String targetLanguage,
+                                   String cefrLevel, Instant createdAt, List<MessageView> messages) {}
+
+    /** role LEARNER: text + corrections (may be empty); role TUTOR: text (reply) + followUp. */
+    public record MessageView(long id, String role, String text, List<Correction> corrections, String followUp,
+                              Instant createdAt) {}
+
+    /** One exchange: the learner's message with its corrections, and the tutor's answer. */
+    public record TurnResult(MessageView learner, MessageView tutor) {}
+}

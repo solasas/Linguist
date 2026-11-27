@@ -128,6 +128,18 @@ public class ProfileService {
 
     public record ReadingPreferences(String explanationLanguage, CefrLevel level) {}
 
+    /** The learner's first target language (BCP 47), if they added one. */
+    @Transactional(readOnly = true)
+    public Optional<String> firstTargetLanguage(UUID userId) {
+        return languages.findByUserIdOrderByCreatedAtAsc(userId).stream().findFirst().map(LearnerLanguage::getTargetLang);
+    }
+
+    /** The learner's interests (empty before onboarding). */
+    @Transactional(readOnly = true)
+    public List<String> interests(UUID userId) {
+        return profiles.findById(userId).map(p -> List.copyOf(p.getInterests())).orElse(List.of());
+    }
+
     /** The interest vector stored when the profile was saved (empty before onboarding or if embedding failed). */
     @Transactional(readOnly = true)
     public Optional<InterestVector> interestVector(UUID userId) {

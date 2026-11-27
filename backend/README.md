@@ -72,8 +72,32 @@ mvn spring-boot:run
   5 vocabulary items, a grammar note, 5 multiple-choice questions, 2 fill-in-blanks (answers are not included).
   Every vocabulary sentence and the grammar example must occur in the article and correctIndex must be 0–3;
   otherwise the lesson is generated once more, then bad items are dropped (so a lesson can hold fewer items).
+- `POST /api/vocabulary` — `{"sourceContentItemId":1,"sentenceId":12,"surfaceForm":"Preise","vocabularyItemId":null,"lemma":"Preis"}`
+  → 201; saves the word for review (due now), with its source sentence and the cached WordMeaning the reader showed.
+  Without `vocabularyItemId` it uses the pipeline's item for that word form in the article, else `lemma` in the
+  article's language. 409 if already saved; 422 for words the pipeline skipped (stop words, names, numbers)
+- `GET /api/vocabulary?status=DUE|ALL` — `{"words":[...],"dueCount":3}`; each word has lemma, part of speech,
+  surface form, source sentence, the cached meaning (no model call), SM-2 state and `due`. DUE: most overdue first;
+  ALL (default): newest first
+- `POST /api/vocabulary/{id}/review` — `{"grade":4}` (0–5) → new ease, interval, repetitions, dueAt
+  (`vocab/Sm2Scheduler`, plain Java SM-2)
+- `POST /api/lessons/{id}/questions/{index}/check` — `{"chosenIndex":2}` → `{correct, correctIndex, explanation}`;
+  instant feedback in plain Java, nothing stored (answers stay out of the lesson response)
+- `POST /api/lessons/{id}/vocabulary/{index}` — saves that vocabulary card for review → 201 (the pipeline's item for
+  the lemma, the article sentence the card quotes, and the card's meaning as `meaningText`). 409 / 422 as above
 - `POST /api/lessons/{id}/attempt` — `{"answers":{"questions":[0,2,1,3,0],"fillInBlank":["Kunden","teurer"]}}`
   (`null` = unanswered). Graded in plain Java; returns the score (0–1) and per-item results with explanations.
+- `POST /api/conversations` — `{"contentItemId":1}` (optional) → 201 `{id, articleTitle, targetLanguage, cefrLevel,
+  messages}`. With an article the tutor opens with a simple question about it (from the article summary); without,
+  the conversation is in the learner's first target language (400 before onboarding) and the learner speaks first
+- `POST /api/conversations/{id}/messages` — `{"text":"Ich habe gefahren."}` → `{learner, tutor}`: the learner message
+  with `corrections` (original, corrected, explanation, category) and the tutor's reply + `followUp`. Corrections
+  are saved to `learner_mistakes`; the 5 most recent go into the next prompt (`prompts/tutor.st`)
+- `GET /api/conversations/{id}/messages` — the full history, oldest first (404 for another learner's conversation)
+- Tutor memory: Spring AI `MessageWindowChatMemory` (last 20 messages) on `JdbcChatMemoryRepository`, table
+  `spring_ai_chat_memory` created by Flyway (V11, `initialize-schema=never`); `tutorChatClient` has the
+  `MessageChatMemoryAdvisor` and every call passes the conversation id as `ChatMemory.CONVERSATION_ID`.
+  The screen's history is stored separately in `conversation_messages`, so it is never cut to 20 messages
 - Supported languages: `linguist.languages.explanation` (`en,te`, also the interface languages) and
   `linguist.languages.target` (`fr,de`) in `application.properties`
 - Errors are always RFC 9457 ProblemDetail (`application/problem+json`)

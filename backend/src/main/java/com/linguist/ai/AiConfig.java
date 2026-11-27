@@ -4,8 +4,9 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
-/** The one ChatClient for all LLM calls. Model and temperature come from application.properties. */
+/** The ChatClient for explanations and lessons (stateless; the tutor has its own, see TutorConfig). Model and temperature come from application.properties. */
 @Configuration
 class AiConfig {
 
@@ -15,6 +16,7 @@ class AiConfig {
             language you are given. Be accurate: never invent words, grammar rules or facts that are not in the text.""";
 
     @Bean
+    @Primary
     ChatClient chatClient(ChatClient.Builder builder) {
         return builder
                 .defaultSystem(SYSTEM_MESSAGE)
