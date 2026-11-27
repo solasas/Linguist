@@ -134,6 +134,12 @@ public class ProfileService {
         return languages.findByUserIdOrderByCreatedAtAsc(userId).stream().findFirst().map(LearnerLanguage::getTargetLang);
     }
 
+    /** The learner's daily goal, if they finished onboarding. */
+    @Transactional(readOnly = true)
+    public Optional<Integer> dailyGoalMinutes(UUID userId) {
+        return profiles.findById(userId).map(LearnerProfile::getDailyGoalMinutes);
+    }
+
     /** The learner's interests (empty before onboarding). */
     @Transactional(readOnly = true)
     public List<String> interests(UUID userId) {
