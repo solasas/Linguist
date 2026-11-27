@@ -1,0 +1,246 @@
+package com.linguist.reader;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Answers;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+
+import com.linguist.TestcontainersConfiguration;
+import com.linguist.ai.ReaderAiDtos.ArticleSummary;
+import com.linguist.ai.ReaderAiDtos.Example;
+import com.linguist.ai.ReaderAiDtos.KeyWord;
+import com.linguist.ai.ReaderAiDtos.SentenceExplanation;
+import com.linguist.ai.ReaderAiDtos.WordMeaning;
+
+/** Reader endpoints through the real security chain, database and llm_cache; only the models are mocked. */
+@SpringBootTest
+@ActiveProfiles("test")
+@Import(TestcontainersConfiguration.class)
+class ArticleApiTest {
+
+    static final SentenceExplanation EXPLANATION = new SentenceExplanation("The railway raises prices.",
+            "Simple main clause.", List.of(new KeyWord("erhöht", "erhöhen", "raises", null)), null);
+    static final WordMeaning WORD = new WordMeaning("Preis", "noun", "masculine", "price", List.of("prize"),
+            new Example("Der Preis ist hoch.", "The price is high."), "A2");
+
+    @Autowired WebApplicationContext context;
+    @Autowired JdbcTemplate jdbc;
+    @MockitoBean(answers = Answers.RETURNS_DEEP_STUBS) ChatClient chatClient;
+    @MockitoBean EmbeddingModel embeddingModel;
+
+    MockMvc mvc;
+    UUID userId;
+    long articleId;
+    long[] sentenceIds;
+
+    @BeforeEach
+    void setUp() {
+        mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        jdbc.execute("TRUNCATE users, content_items, llm_cache, vector_store RESTART IDENTITY CASCADE");
+        jdbc.update("DELETE FROM sources WHERE name = 'Test'");
+        userId = UUID.randomUUID();
+        float[] vector = new float[1024];
+        Arrays.fill(vector, 0.01f);
+        when(embeddingModel.embed(anyString())).thenReturn(vector);
+        when(embeddingModel.dimensions()).thenReturn(1024);
+
+        long sourceId = jdbc.queryForObject("INSERT INTO sources (name, feed_url, lang) "
+                + "VALUES ('Test', 'https://test.example/rss', 'de') RETURNING id", Long.class);
+        articleId = insertArticle(sourceId, "https://test.example/bahn", "READY",
+                "Fahren wird teurer.", "Die Bahn erhöht die Preise.", "Kunden sind verärgert.");
+        sentenceIds = jdbc.queryForList("SELECT id FROM content_sentences WHERE content_item_id = ? ORDER BY position",
+                Long.class, articleId).stream().mapToLong(Long::longValue).toArray();
+    }
+
+    long insertArticle(long sourceId, String url, String status, String... sentences) {
+        long id = jdbc.queryForObject("""
+                INSERT INTO content_items (source_id, url, title, original_lang, published_at, clean_text,
+                                           content_hash, cefr_estimate, status)
+                VALUES (?, ?, 'Bahn wird teurer', 'de', '2026-11-20T08:00:00Z', ?, ?, 'B1', ?) RETURNING id
+                """, Long.class, sourceId, url, String.join(" ", sentences),
+                String.format("%64s", Integer.toHexString(url.hashCode())).replace(' ', '0'), status);
+        for (int i = 0; i < sentences.length; i++) {
+            jdbc.update("INSERT INTO content_sentences (content_item_id, position, text, char_start, char_end) "
+                    + "VALUES (?, ?, ?, 0, ?)", id, i, sentences[i], sentences[i].length());
+        }
+        return id;
+    }
+
+    MockHttpServletRequestBuilder as(UUID id, MockHttpServletRequestBuilder request) {
+        return request.with(jwt().jwt(j -> j.subject(id.toString()).claim("email", id + "@example.com")
+                .audience(List.of("authenticated"))));
+    }
+
+    ResultActions postJson(UUID user, String path, String json) throws Exception {
+        return mvc.perform(as(user, post(path)).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    static void isProblem(ResultActions result, int status) throws Exception {
+        result.andExpect(status().is(status))
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @SuppressWarnings("unchecked")
+    ChatClient.CallResponseSpec modelCall() {
+        return chatClient.prompt().user(any(Consumer.class)).call();
+    }
+
+    /** Answers every explanation request with result and counts how often the model was asked. */
+    AtomicInteger countCalls(SentenceExplanation result) {
+        AtomicInteger calls = new AtomicInteger();
+        when(modelCall().entity(SentenceExplanation.class)).thenAnswer(inv -> {
+            calls.incrementAndGet();
+            return result;
+        });
+        return calls;
+    }
+
+    // ------------------------------------------------------------------ article
+
+    @Test
+    void requestsWithoutTokenGet401() throws Exception {
+        isProblem(mvc.perform(get("/api/articles/" + articleId)), 401);
+        isProblem(mvc.perform(post("/api/articles/" + articleId + "/explain-sentence")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"sentenceId\":1}")), 401);
+    }
+
+    @Test
+    void returnsTheArticleWithSourceAndSentenceIds() throws Exception {
+        mvc.perform(as(userId, get("/api/articles/" + articleId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(articleId))
+                .andExpect(jsonPath("$.title").value("Bahn wird teurer"))
+                .andExpect(jsonPath("$.language").value("de"))
+                .andExpect(jsonPath("$.source.name").value("Test"))
+                .andExpect(jsonPath("$.publishedAt").value("2026-11-20T08:00:00Z"))
+                .andExpect(jsonPath("$.cefrEstimate").value("B1"))
+                .andExpect(jsonPath("$.sentences.length()").value(3))
+                .andExpect(jsonPath("$.sentences[1].id").value(sentenceIds[1]))
+                .andExpect(jsonPath("$.sentences[1].position").value(1))
+                .andExpect(jsonPath("$.sentences[1].text").value("Die Bahn erhöht die Preise."));
+    }
+
+    @Test
+    void unknownOrUnprocessedArticlesAre404() throws Exception {
+        isProblem(mvc.perform(as(userId, get("/api/articles/999999"))), 404);
+        long sourceId = jdbc.queryForObject("SELECT id FROM sources WHERE name = 'Test'", Long.class);
+        long ingested = insertArticle(sourceId, "https://test.example/neu", "INGESTED", "Neu.");
+        isProblem(mvc.perform(as(userId, get("/api/articles/" + ingested))), 404);
+    }
+
+    // ------------------------------------------------------------------ explain sentence
+
+    @Test
+    void explainsASentenceOnceAndServesRepeatsFromTheCache() throws Exception {
+        AtomicInteger calls = countCalls(EXPLANATION);
+        String body = "{\"sentenceId\":" + sentenceIds[1] + "}";
+
+        for (int i = 0; i < 2; i++) {
+            postJson(userId, "/api/articles/" + articleId + "/explain-sentence", body)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.translation").value("The railway raises prices."))
+                    .andExpect(jsonPath("$.keyWords[0].lemma").value("erhöhen"));
+        }
+
+        assertThat(calls).hasValue(1);
+        assertThat(jdbc.queryForObject("SELECT model FROM llm_cache WHERE operation = 'explain_sentence'", String.class))
+                .isEqualTo("meta/llama-3.3-70b-instruct");
+    }
+
+    @Test
+    void aLearnerWithAnotherLevelGetsTheirOwnExplanation() throws Exception {
+        AtomicInteger calls = countCalls(EXPLANATION);
+        String body = "{\"sentenceId\":" + sentenceIds[1] + "}";
+        postJson(userId, "/api/articles/" + articleId + "/explain-sentence", body).andExpect(status().isOk());
+
+        UUID advanced = UUID.randomUUID();
+        postJson(advanced, "/api/me/languages", "{\"targetLanguage\":\"de\",\"cefrLevel\":\"C1\"}")
+                .andExpect(status().isCreated());
+        postJson(advanced, "/api/articles/" + articleId + "/explain-sentence", body).andExpect(status().isOk());
+
+        assertThat(calls).hasValue(2);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM llm_cache", Integer.class)).isEqualTo(2);
+    }
+
+    @Test
+    void sentenceMustBelongToTheArticle() throws Exception {
+        long sourceId = jdbc.queryForObject("SELECT id FROM sources WHERE name = 'Test'", Long.class);
+        long other = insertArticle(sourceId, "https://test.example/anders", "ENRICHED", "Anders.");
+        isProblem(postJson(userId, "/api/articles/" + other + "/explain-sentence",
+                "{\"sentenceId\":" + sentenceIds[0] + "}"), 404);
+        isProblem(postJson(userId, "/api/articles/" + articleId + "/explain-sentence", "{}"), 400);
+    }
+
+    @Test
+    void invalidModelOutputTwiceIs502Problem() throws Exception {
+        when(modelCall().entity(SentenceExplanation.class)).thenReturn(new SentenceExplanation("", "", List.of(), null));
+
+        isProblem(postJson(userId, "/api/articles/" + articleId + "/explain-sentence",
+                "{\"sentenceId\":" + sentenceIds[1] + "}"), 502);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM llm_cache", Integer.class)).isZero();
+    }
+
+    // ------------------------------------------------------------------ word and summary
+
+    @Test
+    void explainsAWordFromTheSentence() throws Exception {
+        when(modelCall().entity(WordMeaning.class)).thenReturn(WORD);
+
+        postJson(userId, "/api/articles/" + articleId + "/word",
+                "{\"surfaceForm\":\"Preise\",\"sentenceId\":" + sentenceIds[1] + "}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lemma").value("Preis"))
+                .andExpect(jsonPath("$.gender").value("masculine"))
+                .andExpect(jsonPath("$.example.translation").value("The price is high."))
+                .andExpect(jsonPath("$.cefrLevel").value("A2"));
+    }
+
+    @Test
+    void wordMustOccurInTheSentence() throws Exception {
+        String path = "/api/articles/" + articleId + "/word";
+        isProblem(postJson(userId, path, "{\"surfaceForm\":\"Auto\",\"sentenceId\":" + sentenceIds[1] + "}"), 400);
+        isProblem(postJson(userId, path, "{\"surfaceForm\":\"Bah\",\"sentenceId\":" + sentenceIds[1] + "}"), 400);
+        isProblem(postJson(userId, path, "{\"surfaceForm\":\"\",\"sentenceId\":" + sentenceIds[1] + "}"), 400);
+    }
+
+    @Test
+    void summarizesTheArticle() throws Exception {
+        when(modelCall().entity(ArticleSummary.class)).thenReturn(new ArticleSummary("Train prices rise.", "Die Bahn wird teurer."));
+
+        mvc.perform(as(userId, get("/api/articles/" + articleId + "/summary")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.summary").value("Train prices rise."))
+                .andExpect(jsonPath("$.simplifiedVersion").value("Die Bahn wird teurer."));
+    }
+}

@@ -1,0 +1,51 @@
+package com.linguist.ai;
+
+import java.util.List;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+/**
+ * Structured LLM output for the reader (filled by ChatClient .entity(...)) and returned to clients as is.
+ * Every result is checked with Bean Validation; an invalid one is requested again once.
+ */
+public final class ReaderAiDtos {
+
+    private ReaderAiDtos() {}
+
+    /** grammarNote may be null when the sentence has no pattern worth explaining. */
+    public record SentenceExplanation(
+            @NotBlank String translation,
+            @NotBlank String explanation,
+            @NotNull @Size(max = 12) List<@NotNull @Valid KeyWord> keyWords,
+            @Valid GrammarNote grammarNote) {}
+
+    public record KeyWord(
+            @NotBlank String word,
+            @NotBlank String lemma,
+            @NotBlank String meaning,
+            String note) {}
+
+    public record GrammarNote(
+            @NotBlank String pattern,
+            @NotBlank String explanation,
+            @NotBlank String exampleFromSentence) {}
+
+    /** gender is null for words without grammatical gender. */
+    public record WordMeaning(
+            @NotBlank String lemma,
+            @NotBlank String partOfSpeech,
+            String gender,
+            @NotBlank String meaningInContext,
+            @NotNull @Size(max = 10) List<@NotBlank String> otherMeanings,
+            @NotNull @Valid Example example,
+            @NotNull @Pattern(regexp = "^(A1|A2|B1|B2|C1|C2)$") String cefrLevel) {}
+
+    /** A new example sentence in the target language with its translation. */
+    public record Example(@NotBlank String sentence, @NotBlank String translation) {}
+
+    public record ArticleSummary(@NotBlank String summary, @NotBlank String simplifiedVersion) {}
+}

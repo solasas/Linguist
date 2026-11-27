@@ -1,0 +1,126 @@
+package com.linguist.reader;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.linguist.ai.ExplainService;
+import com.linguist.ai.ExplainService.Learner;
+import com.linguist.ai.ReaderAiDtos.ArticleSummary;
+import com.linguist.ai.ReaderAiDtos.SentenceExplanation;
+import com.linguist.ai.ReaderAiDtos.WordMeaning;
+import com.linguist.config.InvalidRequestException;
+import com.linguist.config.ResourceNotFoundException;
+import com.linguist.content.ArticleViewRepository;
+import com.linguist.content.ContentItem;
+import com.linguist.content.ContentItemRepository;
+import com.linguist.content.ContentSentence;
+import com.linguist.content.ContentSentenceRepository;
+import com.linguist.content.ContentStatus;
+import com.linguist.profile.ProfileService;
+import com.linguist.profile.ProfileService.ReadingPreferences;
+import com.linguist.reader.ReaderDtos.ArticleView;
+import com.linguist.reader.ReaderDtos.SentenceView;
+import com.linguist.reader.ReaderDtos.SourceView;
+import com.linguist.reader.ReaderDtos.WordRequest;
+
+/** Article reader: loads articles and sentences, then asks ExplainService (no entities cross into ai). */
+@Service
+public class ReaderService {
+
+    /** Articles with sentences; INGESTED/FAILED ones are not readable yet. */
+    static final Set<ContentStatus> READABLE = Set.of(ContentStatus.ENRICHED, ContentStatus.READY);
+    static final String DEFAULT_LEVEL = "B1";
+
+    private final ContentItemRepository items;
+    private final ContentSentenceRepository sentences;
+    private final ProfileService profiles;
+    private final ExplainService explain;
+    private final ArticleViewRepository views;
+
+    public ReaderService(ContentItemRepository items, ContentSentenceRepository sentences,
+                         ProfileService profiles, ExplainService explain, ArticleViewRepository views) {
+        this.views = views;
+        this.items = items;
+        this.sentences = sentences;
+        this.profiles = profiles;
+        this.explain = explain;
+    }
+
+    /** Loads the article and records that the learner opened it (the feed then leaves it out). */
+    @Transactional
+    public ArticleView article(UUID userId, long id) {
+        ContentItem item = readable(id);
+        views.record(userId, id);
+        return new ArticleView(item.getId(), item.getTitle(), item.getUrl(), item.getOriginalLang(),
+                new SourceView(item.getSource().getId(), item.getSource().getName()),
+                item.getPublishedAt(), item.getCefrEstimate(),
+                sentences.findByContentItemIdOrderByPositionAsc(id).stream()
+                        .map(s -> new SentenceView(s.getId(), s.getPosition(), s.getText())).toList());
+    }
+
+    public SentenceExplanation explainSentence(UUID userId, long articleId, long sentenceId) {
+        ContentItem item = readable(articleId);
+        List<ContentSentence> all = sentences.findByContentItemIdOrderByPositionAsc(articleId);
+        int index = indexOf(all, sentenceId, articleId);
+        String previous = index > 0 ? all.get(index - 1).getText() : "";
+        String next = index < all.size() - 1 ? all.get(index + 1).getText() : "";
+        return explain.explainSentence(new ExplainService.SentenceInput(articleId, item.getOriginalLang(),
+                sentenceId, all.get(index).getText(), previous, next), learner(userId, item));
+    }
+
+    public WordMeaning word(UUID userId, long articleId, WordRequest request) {
+        ContentItem item = readable(articleId);
+        List<ContentSentence> all = sentences.findByContentItemIdOrderByPositionAsc(articleId);
+        String sentence = all.get(indexOf(all, request.sentenceId(), articleId)).getText();
+        String surfaceForm = request.surfaceForm().strip();
+        if (!containsWord(sentence, surfaceForm)) {
+            throw new InvalidRequestException("'" + surfaceForm + "' does not occur in sentence " + request.sentenceId());
+        }
+        return explain.wordMeaning(new ExplainService.WordInput(articleId, item.getOriginalLang(),
+                request.sentenceId(), sentence, surfaceForm), learner(userId, item));
+    }
+
+    public ArticleSummary summary(UUID userId, long articleId) {
+        ContentItem item = readable(articleId);
+        String text = sentences.findByContentItemIdOrderByPositionAsc(articleId).stream()
+                .map(ContentSentence::getText).collect(Collectors.joining(" "));
+        return explain.summarize(new ExplainService.ArticleInput(articleId, item.getOriginalLang(),
+                item.getTitle(), text), learner(userId, item));
+    }
+
+    /** Whole-word, case-insensitive match (so "Bahn" is not found inside "Bahnhof"). */
+    static boolean containsWord(String sentence, String word) {
+        if (word.isEmpty()) return false;
+        Pattern p = Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(word) + "(?![\\p{L}\\p{N}])",
+                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+        return p.matcher(sentence).find();
+    }
+
+    /** The learner's level in the article's language; else the article's estimate; else B1. */
+    public Learner learner(UUID userId, ContentItem item) {
+        ReadingPreferences prefs = profiles.readingPreferences(userId, item.getOriginalLang());
+        String level = prefs.level() != null ? prefs.level().name()
+                : item.getCefrEstimate() != null ? item.getCefrEstimate() : DEFAULT_LEVEL;
+        return new Learner(prefs.explanationLanguage(), level.toUpperCase(Locale.ROOT));
+    }
+
+    /** An article with sentences (ENRICHED or READY); 404 otherwise. */
+    public ContentItem readable(long id) {
+        return items.findById(id).filter(i -> READABLE.contains(i.getStatus()))
+                .orElseThrow(() -> new ResourceNotFoundException("Article " + id + " not found"));
+    }
+
+    private static int indexOf(List<ContentSentence> all, long sentenceId, long articleId) {
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).getId() == sentenceId) return i;
+        }
+        throw new ResourceNotFoundException("Sentence " + sentenceId + " not found in article " + articleId);
+    }
+}
