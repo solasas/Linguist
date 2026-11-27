@@ -33,7 +33,8 @@ class TutorController {
     /** Start a conversation, optionally about an article → 201. */
     @PostMapping
     ResponseEntity<ConversationView> start(CurrentUser user, @Valid @RequestBody(required = false) StartRequest request) {
-        ConversationView view = tutor.start(user.id(), request == null ? null : request.contentItemId());
+        ConversationView view = tutor.start(user.id(), request == null ? null : request.contentItemId(),
+                request == null ? null : request.focusCategory());
         return ResponseEntity.created(URI.create("/api/conversations/" + view.id())).body(view);
     }
 

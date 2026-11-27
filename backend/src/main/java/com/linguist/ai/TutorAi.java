@@ -27,6 +27,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import com.linguist.ai.TutorDtos.Correction;
+import com.linguist.ai.TutorDtos.MistakeCategory;
 import com.linguist.ai.TutorDtos.TutorTurn;
 
 /**
@@ -46,12 +47,14 @@ public class TutorAi {
     private final String model;
     private final String tutorTemplate;
     private final String openingTemplate;
+    private final String focusOpeningTemplate;
 
     public TutorAi(@Qualifier("tutorChatClient") ChatClient tutorChatClient, ChatClient chatClient,
                    @Qualifier("tutorChatMemory") ChatMemory memory, Validator validator,
                    @Value("${spring.ai.openai.chat.options.model}") String model,
                    @Value("classpath:prompts/tutor.st") Resource tutor,
-                   @Value("classpath:prompts/tutor_opening.st") Resource opening) {
+                   @Value("classpath:prompts/tutor_opening.st") Resource opening,
+                   @Value("classpath:prompts/tutor_focus_opening.st") Resource focusOpening) {
         this.tutorChatClient = tutorChatClient;
         this.chatClient = chatClient;
         this.memory = memory;
@@ -59,11 +62,16 @@ public class TutorAi {
         this.model = model;
         this.tutorTemplate = read(tutor);
         this.openingTemplate = read(opening);
+        this.focusOpeningTemplate = read(focusOpening);
     }
 
     /** recentMistakes: "original → corrected (category)" lines, newest first. topic: article title or interests. */
     public record TurnInput(String conversationId, String targetLanguage, String explanationLanguage, String level,
-                            String topic, List<String> recentMistakes, String learnerText) {}
+                            String topic, MistakeCategory focus, List<String> recentMistakes, String learnerText) {}
+
+    /** A chat that practises one kind of mistake; recentMistakes as in TurnInput. */
+    public record FocusInput(String conversationId, String targetLanguage, String explanationLanguage, String level,
+                             MistakeCategory focus, List<String> recentMistakes) {}
 
     public record OpeningInput(String conversationId, String targetLanguage, String explanationLanguage,
                                String level, String title, String summary) {}
@@ -84,8 +92,8 @@ public class TutorAi {
     public Result reply(TurnInput in) {
         Map<String, Object> params = params(in.targetLanguage(), in.explanationLanguage(), in.level());
         params.put("topic", in.topic());
-        params.put("recent_mistakes", in.recentMistakes().isEmpty() ? "(none yet)"
-                : in.recentMistakes().stream().map(m -> "- " + m).collect(Collectors.joining("\n")));
+        params.put("focus", in.focus() == null ? "none (free conversation)" : focusText(in.focus()));
+        params.put("recent_mistakes", mistakeLines(in.recentMistakes()));
         String system = fill(tutorTemplate, params);
 
         List<Message> before = memory.get(in.conversationId());
@@ -122,7 +130,19 @@ public class TutorAi {
         Map<String, Object> params = params(in.targetLanguage(), in.explanationLanguage(), in.level());
         params.put("title", in.title());
         params.put("summary", in.summary());
-        String system = fill(openingTemplate, params);
+        return firstTurn(in.conversationId(), fill(openingTemplate, params));
+    }
+
+    /** The tutor's first message in a focus chat: a short practice question on that kind of mistake. */
+    public Result focusOpening(FocusInput in) {
+        Map<String, Object> params = params(in.targetLanguage(), in.explanationLanguage(), in.level());
+        params.put("focus", focusText(in.focus()));
+        params.put("recent_mistakes", mistakeLines(in.recentMistakes()));
+        return firstTurn(in.conversationId(), fill(focusOpeningTemplate, params));
+    }
+
+    /** Generates the tutor's first turn without memory and adds it to the conversation's memory. */
+    private Result firstTurn(String conversationId, String system) {
         String problem = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
             try {
@@ -134,7 +154,7 @@ public class TutorAi {
                 problem = problems(turn);
                 if (problem == null) {
                     TutorTurn opening = new TutorTurn(turn.reply(), List.of(), turn.followUp());
-                    memory.add(in.conversationId(), new AssistantMessage(asText(opening)));
+                    memory.add(conversationId, new AssistantMessage(asText(opening)));
                     return new Result(opening, model);
                 }
             } catch (RuntimeException ex) {
@@ -170,6 +190,16 @@ public class TutorAi {
             }
         }
         return new TutorTurn(turn.reply(), List.copyOf(kept), turn.followUp());
+    }
+
+    /** "CONJUGATION" → "conjugation (CONJUGATION)", readable in the prompt. */
+    static String focusText(MistakeCategory focus) {
+        return focus.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ') + " (" + focus.name() + ")";
+    }
+
+    private static String mistakeLines(List<String> mistakes) {
+        return mistakes.isEmpty() ? "(none yet)"
+                : mistakes.stream().map(m -> "- " + m).collect(Collectors.joining("\n"));
     }
 
     static String asText(TutorTurn turn) {

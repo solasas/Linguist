@@ -8,6 +8,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import com.linguist.ai.TutorAi;
 import com.linguist.ai.TutorDtos.Correction;
+import com.linguist.ai.TutorDtos.MistakeCategory;
 import com.linguist.ai.TutorDtos.TutorTurn;
 import com.linguist.config.InvalidRequestException;
 import com.linguist.config.ResourceNotFoundException;
@@ -51,9 +52,13 @@ public class TutorService {
     /**
      * Starts a conversation. With an article: in the article's language at the learner's level, and the tutor
      * opens with a question about it (from the article summary). Without: in the learner's first target
-     * language (400 before onboarding), and the learner speaks first.
+     * language (400 before onboarding); with a focus the tutor opens with a practice question on it,
+     * otherwise the learner speaks first.
      */
-    public ConversationView start(UUID userId, Long contentItemId) {
+    public ConversationView start(UUID userId, Long contentItemId, MistakeCategory focus) {
+        if (contentItemId != null && focus != null) {
+            throw new InvalidRequestException("A conversation is about an article or practises a focus, not both");
+        }
         Conversation conversation;
         ContentItem article = null;
         if (contentItemId != null) {
@@ -77,7 +82,18 @@ public class TutorService {
                     new InvalidRequestException("Add a language to learn before chatting with the tutor"));
             var prefs = profiles.readingPreferences(userId, lang);
             String level = prefs.level() != null ? prefs.level().name() : ReaderService.DEFAULT_LEVEL;
-            conversation = conversations.saveAndFlush(new Conversation(userId, null, lang, level));
+            conversation = conversations.saveAndFlush(new Conversation(userId, null, lang, level, focus));
+            if (focus != null) {
+                try {
+                    TutorAi.Result opening = tutor.focusOpening(new TutorAi.FocusInput(conversation.memoryId(), lang,
+                            prefs.explanationLanguage(), level, focus, recentMistakes(userId, lang)));
+                    messages.saveAndFlush(ConversationMessage.tutor(conversation.getId(), opening.turn().reply(),
+                            opening.turn().followUp(), opening.model()));
+                } catch (RuntimeException ex) {
+                    conversations.deleteById(conversation.getId());
+                    throw ex;
+                }
+            }
         }
         return view(conversation, article == null ? null : article.getTitle());
     }
@@ -87,11 +103,10 @@ public class TutorService {
         Conversation c = owned(userId, conversationId);
         String learnerText = text.strip();
         String explanationLanguage = profiles.readingPreferences(userId, c.getTargetLang()).explanationLanguage();
-        List<String> recent = mistakes.findTop5ByUserIdAndLangOrderByCreatedAtDescIdDesc(userId, c.getTargetLang())
-                .stream().map(m -> m.getOriginal() + " → " + m.getCorrected() + " (" + m.getCategory() + ")").toList();
+        List<String> recent = recentMistakes(userId, c.getTargetLang());
 
         TutorAi.Result result = tutor.reply(new TutorAi.TurnInput(c.memoryId(), c.getTargetLang(),
-                explanationLanguage, c.getCefrLevel(), topic(userId, c), recent, learnerText));
+                explanationLanguage, c.getCefrLevel(), topic(userId, c), c.getFocusCategory(), recent, learnerText));
         TutorTurn turn = result.turn();
 
         return tx.execute(status -> {
@@ -115,6 +130,12 @@ public class TutorService {
         return messages.findByConversationIdOrderByIdAsc(c.getId()).stream().map(TutorService::view).toList();
     }
 
+    /** The 5 most recent mistakes in lang as "original → corrected (CATEGORY)", newest first. */
+    private List<String> recentMistakes(UUID userId, String lang) {
+        return mistakes.findTop5ByUserIdAndLangOrderByCreatedAtDescIdDesc(userId, lang).stream()
+                .map(m -> m.getOriginal() + " → " + m.getCorrected() + " (" + m.getCategory() + ")").toList();
+    }
+
     /** The article's title, else the learner's interests, else "everyday life". */
     private String topic(UUID userId, Conversation c) {
         if (c.getContentItemId() != null) {
@@ -133,7 +154,8 @@ public class TutorService {
     }
 
     private ConversationView view(Conversation c, String articleTitle) {
-        return new ConversationView(c.getId(), c.getContentItemId(), articleTitle, c.getTargetLang(), c.getCefrLevel(),
+        return new ConversationView(c.getId(), c.getContentItemId(), articleTitle,
+                c.getFocusCategory() == null ? null : c.getFocusCategory().name(), c.getTargetLang(), c.getCefrLevel(),
                 conversations.findById(c.getId()).map(Conversation::getCreatedAt).orElse(null),
                 messages.findByConversationIdOrderByIdAsc(c.getId()).stream().map(TutorService::view).toList());
     }

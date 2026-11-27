@@ -98,6 +98,17 @@ mvn spring-boot:run
   `spring_ai_chat_memory` created by Flyway (V11, `initialize-schema=never`); `tutorChatClient` has the
   `MessageChatMemoryAdvisor` and every call passes the conversation id as `ChatMemory.CONVERSATION_ID`.
   The screen's history is stored separately in `conversation_messages`, so it is never cut to 20 messages
+- `GET /api/progress?lang=de&tzOffsetMinutes=330` — all from SQL (`progress/ProgressRepository`), no model:
+  `streakDays` (consecutive local days with any activity; a streak ending yesterday stays alive today),
+  `todayMinutes` vs `dailyGoalMinutes` (learning sessions; an unended session counts for at most 60 minutes),
+  `wordsSaved` / `wordsMastered` (interval ≥ 21 days) / `wordsDue`, `lessonsCompleted` and `averageLessonScore`
+  (last 7 days), `weakAreas` (top 3 mistake categories, last 14 days), `articlesPerDay` (14 local days, zeros
+  included), and `cefrLevel` with `cefrLevelSource: "SELF_REPORTED"` (not measured yet).
+  `tzOffsetMinutes` is the app's UTC offset, so days follow the learner's calendar
+- `POST /api/sessions/start` — `{"kind":"READING"|"LESSON"|"REVIEW"|"CHAT"}` → 201 `{id, kind, startedAt}`;
+  `POST /api/sessions/{id}/end` ends it (again: no change)
+- `POST /api/conversations` also takes `{"focusCategory":"CONJUGATION"}` (free conversations): the tutor opens with
+  a practice question on that kind of mistake and keeps the focus in every turn
 - Supported languages: `linguist.languages.explanation` (`en,te`, also the interface languages) and
   `linguist.languages.target` (`fr,de`) in `application.properties`
 - Errors are always RFC 9457 ProblemDetail (`application/problem+json`)

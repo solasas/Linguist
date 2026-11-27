@@ -208,6 +208,30 @@ class TutorApiTest {
     }
 
     @Test
+    void aFocusConversationOpensWithPracticeOnThatMistakeType() throws Exception {
+        onboard(userId);
+        jdbc.update("INSERT INTO learner_mistakes (user_id, lang, category, original, corrected, explanation, model) "
+                + "VALUES (?, 'de', 'CONJUGATION', 'habe gegangen', 'bin gegangen', 'sein', 'm')", userId);
+        postJson(userId, "/api/conversations", "{\"focusCategory\":\"CONJUGATION\"}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.focusCategory").value("CONJUGATION"))
+                .andExpect(jsonPath("$.messages.length()").value(1))
+                .andExpect(jsonPath("$.messages[0].role").value("TUTOR"));
+        assertThat(prompts.getFirst().getContents()).contains("conjugation (CONJUGATION)", "habe gegangen → bin gegangen");
+        assertThat(jdbc.queryForObject("SELECT focus_category FROM conversations", String.class)).isEqualTo("CONJUGATION");
+
+        long id = jdbc.queryForObject("SELECT id FROM conversations", Long.class);
+        nextTurn = CLEAN_TURN;
+        postJson(userId, "/api/conversations/" + id + "/messages", "{\"text\":\"Ich bin gegangen.\"}")
+                .andExpect(status().isOk());
+        assertThat(prompts.getLast().getContents()).contains("Practice focus: conjugation (CONJUGATION)");
+
+        isProblem(postJson(userId, "/api/conversations",
+                "{\"contentItemId\":" + article + ",\"focusCategory\":\"GENDER\"}"), 400);
+        isProblem(postJson(userId, "/api/conversations", "{\"focusCategory\":\"STYLE\"}"), 400);
+    }
+
+    @Test
     void invalidRequests() throws Exception {
         isProblem(postJson(userId, "/api/conversations", "{}"), 400); // no target language yet
         onboard(userId);

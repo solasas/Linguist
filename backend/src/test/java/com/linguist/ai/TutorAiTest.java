@@ -62,11 +62,12 @@ class TutorAiTest {
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build()).build();
         ChatClient plain = ChatClient.builder(chatModel).build();
         tutor = new TutorAi(tutorClient, plain, memory, Validation.buildDefaultValidatorFactory().getValidator(),
-                "test-model", new ClassPathResource("prompts/tutor.st"), new ClassPathResource("prompts/tutor_opening.st"));
+                "test-model", new ClassPathResource("prompts/tutor.st"), new ClassPathResource("prompts/tutor_opening.st"),
+                new ClassPathResource("prompts/tutor_focus_opening.st"));
     }
 
     TutorAi.TurnInput turn(String conversationId, String text) {
-        return new TutorAi.TurnInput(conversationId, "de", "en", "A2", "cinema",
+        return new TutorAi.TurnInput(conversationId, "de", "en", "A2", "cinema", null,
                 List.of("der Film → den Film (GENDER)"), text);
     }
 
@@ -84,7 +85,8 @@ class TutorAiTest {
         assertThat(result.turn().corrections()).singleElement()
                 .satisfies(c -> assertThat(c.category()).isEqualTo(MistakeCategory.CONJUGATION));
         String system = systemText(prompts.getFirst());
-        assertThat(system).contains("German", "A2", "cinema", "- der Film → den Film (GENDER)", "English");
+        assertThat(system).contains("German", "A2", "cinema", "- der Film → den Film (GENDER)", "English",
+                "Practice focus: none");
 
         List<Message> stored = memory.get("c-1");
         assertThat(stored).extracting(Message::getMessageType).containsExactly(MessageType.USER, MessageType.ASSISTANT);
@@ -166,5 +168,22 @@ class TutorAiTest {
             assertThat(m.getMessageType()).isEqualTo(MessageType.ASSISTANT);
             assertThat(m.getText()).isEqualTo("Hallo! Heute sprechen wir über die Bahn.\nFährst du oft Zug?");
         });
+    }
+
+    @Test
+    void aFocusChatOpensWithPracticeAndKeepsTheFocusInEveryTurn() {
+        answers.add("""
+                {"reply":"Heute üben wir Verben. (We'll practise conjugation.)","followUp":"Was hast du gestern gemacht?","corrections":[]}""");
+        TutorAi.Result opening = tutor.focusOpening(new TutorAi.FocusInput("c-5", "de", "en", "A2",
+                MistakeCategory.CONJUGATION, List.of("habe gegangen → bin gegangen (CONJUGATION)")));
+        assertThat(opening.turn().followUp()).isEqualTo("Was hast du gestern gemacht?");
+        assertThat(systemText(prompts.getFirst())).contains("conjugation (CONJUGATION)", "- habe gegangen → bin gegangen");
+        assertThat(memory.get("c-5")).singleElement().extracting(Message::getMessageType).isEqualTo(MessageType.ASSISTANT);
+
+        answers.add(GOOD);
+        tutor.reply(new TutorAi.TurnInput("c-5", "de", "en", "A2", "travel", MistakeCategory.CONJUGATION, List.of(),
+                "Ich habe gegangen ins Kino."));
+        assertThat(systemText(prompts.getLast())).contains("Practice focus: conjugation (CONJUGATION)");
+        assertThat(memory.get("c-5")).hasSize(3);
     }
 }
