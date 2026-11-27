@@ -1,0 +1,52 @@
+package com.linguist.vocab;
+
+import java.time.Instant;
+import java.util.List;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
+import com.linguist.ai.ReaderAiDtos.WordMeaning;
+
+public final class VocabularyDtos {
+
+    private VocabularyDtos() {}
+
+    /**
+     * POST /api/vocabulary. surfaceForm: the word as written in the sentence (finds the cached meaning).
+     * vocabularyItemId is optional: without it the server uses the pipeline's item for that word form in the
+     * article, else the item with lemma (the lemma the reader showed) in the article's language.
+     */
+    public record SaveWordRequest(
+            @NotNull @Positive Long sourceContentItemId,
+            @NotNull @Positive Long sentenceId,
+            @NotBlank @Size(max = 100) String surfaceForm,
+            @Positive Long vocabularyItemId,
+            @Size(max = 100) String lemma) {}
+
+    /** POST /api/vocabulary/{id}/review: 0–5 (SM-2). */
+    public record ReviewRequest(@NotNull @Min(0) @Max(5) Integer grade) {}
+
+    public enum Status { DUE, ALL }
+
+    /** GET /api/vocabulary. dueCount: words due now (whatever the status filter). */
+    public record VocabularyList(List<VocabularyWord> words, long dueCount) {}
+
+    /**
+     * A saved word. sentence: the source sentence (null if the article was re-processed since); meaning:
+     * the WordMeaning shown when it was saved from the reader (null if not cached); meaningText: the short
+     * meaning of a word saved from a lesson card.
+     */
+    public record VocabularyWord(long id, long vocabularyItemId, String language, String lemma, String partOfSpeech,
+                                 String surfaceForm, Long sourceContentItemId, Long sentenceId, String sentence,
+                                 WordMeaning meaning, String meaningText, double ease, int intervalDays, int repetitions,
+                                 Instant dueAt, Instant lastReviewedAt, boolean due) {}
+
+    /** The new schedule after a review. */
+    public record ReviewResult(long id, int grade, double ease, int intervalDays, int repetitions, Instant dueAt,
+                               Instant lastReviewedAt) {}
+}

@@ -1,6 +1,7 @@
 package com.linguist.vocab;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -26,5 +27,27 @@ public interface ContentVocabularyRepository extends JpaRepository<ContentVocabu
         String getPos();
         String getSurfaceForm();
         Integer getFrequencyRank();
+    }
+
+    /** The vocabulary item the pipeline linked to this word form in the article (first match), if any. */
+    @Query(value = """
+            SELECT cv.vocabulary_item_id FROM content_vocabulary cv
+            WHERE cv.content_item_id = :contentItemId AND lower(cv.surface_form) = lower(:surfaceForm)
+            ORDER BY cv.id LIMIT 1
+            """, nativeQuery = true)
+    Optional<Long> findItemIdBySurfaceForm(@Param("contentItemId") long contentItemId,
+                                           @Param("surfaceForm") String surfaceForm);
+
+    /** Where the pipeline linked this vocabulary item in the article (its first occurrence), if it did. */
+    @Query(value = """
+            SELECT cv.sentence_id AS "sentenceId", cv.surface_form AS "surfaceForm" FROM content_vocabulary cv
+            WHERE cv.content_item_id = :contentItemId AND cv.vocabulary_item_id = :itemId
+            ORDER BY cv.id LIMIT 1
+            """, nativeQuery = true)
+    Optional<Occurrence> findOccurrence(@Param("contentItemId") long contentItemId, @Param("itemId") long itemId);
+
+    interface Occurrence {
+        Long getSentenceId();
+        String getSurfaceForm();
     }
 }

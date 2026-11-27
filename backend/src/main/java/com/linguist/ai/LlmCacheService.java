@@ -3,6 +3,9 @@ package com.linguist.ai;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.TreeMap;
@@ -48,6 +51,24 @@ public class LlmCacheService {
                 ON CONFLICT (cache_key) DO UPDATE SET value = EXCLUDED.value, model = EXCLUDED.model, created_at = now()
                 """, key, operation, json.writeValueAsString(value), model);
         return value;
+    }
+
+    /** Cached values for these keys (missing or unreadable ones are left out); never generates anything. */
+    public <T> Map<String, T> findAll(Collection<String> keys, Class<T> type) {
+        Map<String, T> found = new HashMap<>();
+        if (keys.isEmpty()) {
+            return found;
+        }
+        String placeholders = String.join(",", Collections.nCopies(keys.size(), "?"));
+        jdbc.query("SELECT cache_key, value::text FROM llm_cache WHERE cache_key IN (" + placeholders + ")", rs -> {
+            String key = rs.getString(1);
+            try {
+                found.put(key, json.readValue(rs.getString(2), type));
+            } catch (JacksonException ex) {
+                log.warn("Ignoring unreadable llm_cache entry {}: {}", key, ex.getMessage());
+            }
+        }, keys.toArray());
+        return found;
     }
 
     private <T> T read(String key, Class<T> type) {

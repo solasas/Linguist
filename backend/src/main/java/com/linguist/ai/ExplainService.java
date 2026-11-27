@@ -35,7 +35,7 @@ public class ExplainService {
     static final int CONTEXT_CHUNKS = 3;
     static final int MAX_ARTICLE_CHARS = 6000;
     /** Only for the prompt text; data always uses BCP 47 tags. */
-    private static final Map<String, String> LANGUAGE_NAMES =
+    static final Map<String, String> LANGUAGE_NAMES =
             Map.of("de", "German", "fr", "French", "en", "English", "te", "Telugu");
 
     private final ChatClient chatClient;
@@ -93,15 +93,25 @@ public class ExplainService {
     }
 
     public WordMeaning wordMeaning(WordInput in, Learner learner) {
-        Map<String, Object> keyInputs = keyInputs(learner, wordMeaningTemplate);
-        keyInputs.putAll(Map.of("sentenceId", in.sentenceId(), "sentence", in.sentence(),
-                "surfaceForm", in.surfaceForm(), "targetLanguage", in.targetLanguage()));
-        return cached("word_meaning", keyInputs, WordMeaning.class, () -> {
+        return cache.getOrCompute(wordMeaningKey(in, learner), "word_meaning", model, WordMeaning.class, () -> {
             Map<String, Object> params = params(in.targetLanguage(), learner);
             params.put("sentence", in.sentence());
             params.put("surface_form", in.surfaceForm());
             return call(wordMeaningTemplate, params, WordMeaning.class);
         });
+    }
+
+    /** The llm_cache key under which wordMeaning stores its answer for these inputs. */
+    public String wordMeaningKey(WordInput in, Learner learner) {
+        Map<String, Object> keyInputs = keyInputs(learner, wordMeaningTemplate);
+        keyInputs.putAll(Map.of("sentenceId", in.sentenceId(), "sentence", in.sentence(),
+                "surfaceForm", in.surfaceForm(), "targetLanguage", in.targetLanguage()));
+        return cache.key("word_meaning", keyInputs);
+    }
+
+    /** Word meanings already in llm_cache, by key. Never calls the model. */
+    public Map<String, WordMeaning> cachedWordMeanings(java.util.Collection<String> keys) {
+        return cache.findAll(keys, WordMeaning.class);
     }
 
     public ArticleSummary summarize(ArticleInput in, Learner learner) {

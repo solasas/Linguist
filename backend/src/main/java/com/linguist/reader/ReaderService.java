@@ -36,7 +36,7 @@ public class ReaderService {
 
     /** Articles with sentences; INGESTED/FAILED ones are not readable yet. */
     static final Set<ContentStatus> READABLE = Set.of(ContentStatus.ENRICHED, ContentStatus.READY);
-    static final String DEFAULT_LEVEL = "B1";
+    public static final String DEFAULT_LEVEL = "B1";
 
     private final ContentItemRepository items;
     private final ContentSentenceRepository sentences;
@@ -96,7 +96,7 @@ public class ReaderService {
     }
 
     /** Whole-word, case-insensitive match (so "Bahn" is not found inside "Bahnhof"). */
-    static boolean containsWord(String sentence, String word) {
+    public static boolean containsWord(String sentence, String word) {
         if (word.isEmpty()) return false;
         Pattern p = Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(word) + "(?![\\p{L}\\p{N}])",
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);

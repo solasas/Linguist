@@ -40,12 +40,52 @@ public class VocabularyProgress {
     @Column(name = "last_reviewed_at")
     private Instant lastReviewedAt;
 
+    @Column(name = "source_content_item_id")
+    private Long sourceContentItemId;
+
+    @Column(name = "source_sentence_id")
+    private Long sourceSentenceId;
+
+    @Column(name = "surface_form")
+    private String surfaceForm;
+
+    @Column(name = "meaning_cache_key", columnDefinition = "bpchar(64)")
+    private String meaningCacheKey;
+
+    /** Short meaning from a lesson card, and the model that generated it. */
+    @Column(name = "meaning")
+    private String meaning;
+
+    @Column(name = "meaning_model")
+    private String meaningModel;
+
     protected VocabularyProgress() {}
 
     public VocabularyProgress(UUID userId, Long vocabularyItemId, Instant dueAt) {
         this.userId = userId;
         this.vocabularyItemId = vocabularyItemId;
         this.dueAt = dueAt;
+    }
+
+    /** A word saved from an article sentence, due now. meaningCacheKey: llm_cache row of its WordMeaning. */
+    public VocabularyProgress(UUID userId, Long vocabularyItemId, Instant dueAt, Long sourceContentItemId,
+                              Long sourceSentenceId, String surfaceForm, String meaningCacheKey) {
+        this(userId, vocabularyItemId, dueAt);
+        this.sourceContentItemId = sourceContentItemId;
+        this.sourceSentenceId = sourceSentenceId;
+        this.surfaceForm = surfaceForm;
+        this.meaningCacheKey = meaningCacheKey;
+    }
+
+    /** A word saved from a lesson card: keeps the lesson's meaning and its model. */
+    public static VocabularyProgress fromLesson(UUID userId, Long vocabularyItemId, Instant dueAt,
+                                                Long sourceContentItemId, Long sourceSentenceId, String surfaceForm,
+                                                String meaning, String meaningModel) {
+        VocabularyProgress p = new VocabularyProgress(userId, vocabularyItemId, dueAt, sourceContentItemId,
+                sourceSentenceId, surfaceForm, null);
+        p.meaning = meaning;
+        p.meaningModel = meaningModel;
+        return p;
     }
 
     public Long getId() { return id; }
@@ -56,6 +96,12 @@ public class VocabularyProgress {
     public int getRepetitions() { return repetitions; }
     public Instant getDueAt() { return dueAt; }
     public Instant getLastReviewedAt() { return lastReviewedAt; }
+    public Long getSourceContentItemId() { return sourceContentItemId; }
+    public Long getSourceSentenceId() { return sourceSentenceId; }
+    public String getSurfaceForm() { return surfaceForm; }
+    public String getMeaningCacheKey() { return meaningCacheKey; }
+    public String getMeaning() { return meaning; }
+    public String getMeaningModel() { return meaningModel; }
 
     public void recordReview(float ease, int intervalDays, int repetitions, Instant dueAt, Instant reviewedAt) {
         this.ease = ease;

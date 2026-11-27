@@ -39,6 +39,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.CONFLICT, "Conflict", "conflict", ex.getMessage());
     }
 
+    @ExceptionHandler(UnprocessableException.class)
+    public ProblemDetail handleUnprocessable(UnprocessableException ex) {
+        return problem(HttpStatus.UNPROCESSABLE_CONTENT, "Unprocessable request", "unprocessable", ex.getMessage());
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail handleUnauthenticated(AuthenticationException ex) {
         return problem(HttpStatus.UNAUTHORIZED, "Unauthorized", "unauthorized",
