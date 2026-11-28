@@ -36,7 +36,7 @@ import com.linguist.ai.TutorDtos.MistakeCategory;
 class TutorAiTest {
 
     static final String GOOD = """
-            {"reply":"Schön! Welchen Film hast du gesehen?","followUp":"Gehst du oft ins Kino?",
+            {"translation":"In English.","reply":"Schön! Welchen Film hast du gesehen?","followUp":"Gehst du oft ins Kino?",
              "corrections":[{"original":"habe gegangen","corrected":"bin gegangen",
                              "explanation":"gehen uses sein in the perfect tense.","category":"CONJUGATION"}]}""";
 
@@ -64,7 +64,8 @@ class TutorAiTest {
         tutor = new TutorAi(tutorClient, plain, memory, Validation.buildDefaultValidatorFactory().getValidator(),
                 CacheStubs.passThrough(),
                 "test-model", new ClassPathResource("prompts/tutor.st"), new ClassPathResource("prompts/tutor_opening.st"),
-                new ClassPathResource("prompts/tutor_focus_opening.st"));
+                new ClassPathResource("prompts/tutor_focus_opening.st"), new ClassPathResource("prompts/tutor_help.st"),
+                new ClassPathResource("prompts/tutor_simpler.st"));
     }
 
     TutorAi.TurnInput turn(String conversationId, String text) {
@@ -114,7 +115,7 @@ class TutorAiTest {
 
     @Test
     void anInvalidAnswerIsRetriedOnceWithoutStoringTheMessageTwice() {
-        answers.add("{\"reply\":\"\",\"corrections\":[]}");
+        answers.add("{\"translation\":\"In English.\",\"reply\":\"\",\"corrections\":[]}");
         answers.add(GOOD);
         tutor.reply(turn("c-1", "Ich habe gegangen ins Kino."));
 
@@ -128,7 +129,7 @@ class TutorAiTest {
         answers.add(GOOD);
         tutor.reply(turn("c-1", "Hallo."));
         answers.add("not json");
-        answers.add("{\"reply\":\"ok\",\"corrections\":[{\"original\":\"x\"}]}");
+        answers.add("{\"translation\":\"In English.\",\"reply\":\"ok\",\"corrections\":[{\"original\":\"x\"}]}");
 
         assertThatThrownBy(() -> tutor.reply(turn("c-1", "Noch was."))).isInstanceOf(AiResultException.class);
         assertThat(memory.get("c-1")).hasSize(2);
@@ -137,7 +138,7 @@ class TutorAiTest {
     @Test
     void correctionsThatDoNotQuoteTheLearnerAreDropped() {
         answers.add("""
-                {"reply":"Gut.","followUp":null,"corrections":[
+                {"translation":"In English.","reply":"Gut.","followUp":null,"corrections":[
                   {"original":"Kino","corrected":"Kino","explanation":"same","category":"OTHER"},
                   {"original":"ich gehe","corrected":"ich ging","explanation":"invented","category":"GRAMMAR"},
                   {"original":"HABE GEGANGEN","corrected":"bin gegangen","explanation":"sein","category":"CONJUGATION"}]}""");
@@ -159,7 +160,7 @@ class TutorAiTest {
     @Test
     void theOpeningIsStoredAsTheTutorsFirstTurn() {
         answers.add("""
-                {"reply":"Hallo! Heute sprechen wir über die Bahn.","followUp":"Fährst du oft Zug?","corrections":[]}""");
+                {"translation":"In English.","reply":"Hallo! Heute sprechen wir über die Bahn.","followUp":"Fährst du oft Zug?","corrections":[]}""");
         TutorAi.Result opening = tutor.opening(new TutorAi.OpeningInput("c-9", "de", "en", "B1",
                 "Bahn wird teurer", "Rail fares go up in January."));
 
@@ -174,7 +175,7 @@ class TutorAiTest {
     @Test
     void aFocusChatOpensWithPracticeAndKeepsTheFocusInEveryTurn() {
         answers.add("""
-                {"reply":"Heute üben wir Verben. (We'll practise conjugation.)","followUp":"Was hast du gestern gemacht?","corrections":[]}""");
+                {"translation":"In English.","reply":"Heute üben wir Verben. (We'll practise conjugation.)","followUp":"Was hast du gestern gemacht?","corrections":[]}""");
         TutorAi.Result opening = tutor.focusOpening(new TutorAi.FocusInput("c-5", "de", "en", "A2",
                 MistakeCategory.CONJUGATION, List.of("habe gegangen → bin gegangen (CONJUGATION)")));
         assertThat(opening.turn().followUp()).isEqualTo("Was hast du gestern gemacht?");

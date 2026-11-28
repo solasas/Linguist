@@ -9,3 +9,4 @@ Start a short practice conversation:
   {explanation_language} what you will practise together.
 - corrections: an empty list.
 - followUp: one simple question in {target_language} whose answer makes the learner use {focus}.
+- translation: reply and followUp together, translated naturally into {explanation_language}.

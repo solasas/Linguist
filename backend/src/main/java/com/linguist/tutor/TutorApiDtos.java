@@ -28,9 +28,18 @@ public final class TutorApiDtos {
                                    String targetLanguage, String cefrLevel, Instant createdAt,
                                    List<MessageView> messages) {}
 
-    /** role LEARNER: text + corrections (may be empty); role TUTOR: text (reply) + followUp. */
+    /**
+     * role LEARNER: text + corrections (may be empty); role TUTOR: text (reply) + followUp, and translation
+     * (both in the learner's explanation language; null on messages from before translations existed).
+     */
     public record MessageView(long id, String role, String text, List<Correction> corrections, String followUp,
-                              Instant createdAt) {}
+                              String translation, Instant createdAt) {}
+
+    /** POST /api/conversations/{id}/help: an answer the learner could give to the tutor's last message. */
+    public record HintView(String answer, String translation) {}
+
+    /** POST /api/conversations/{id}/simpler: the tutor's last message in easier words. */
+    public record SimplerView(long messageId, String text, String translation) {}
 
     /** One exchange: the learner's message with its corrections, and the tutor's answer. */
     public record TurnResult(MessageView learner, MessageView tutor) {}

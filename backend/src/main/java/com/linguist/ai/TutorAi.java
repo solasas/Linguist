@@ -26,8 +26,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
+import com.linguist.ai.TutorDtos.AnswerHint;
 import com.linguist.ai.TutorDtos.Correction;
 import com.linguist.ai.TutorDtos.MistakeCategory;
+import com.linguist.ai.TutorDtos.SimplerText;
 import com.linguist.ai.TutorDtos.TutorTurn;
 
 /**
@@ -49,13 +51,17 @@ public class TutorAi {
     private final String tutorTemplate;
     private final String openingTemplate;
     private final String focusOpeningTemplate;
+    private final String helpTemplate;
+    private final String simplerTemplate;
 
     public TutorAi(@Qualifier("tutorChatClient") ChatClient tutorChatClient, ChatClient chatClient,
                    @Qualifier("tutorChatMemory") ChatMemory memory, Validator validator, LlmCacheService cache,
                    @Value("${spring.ai.openai.chat.options.model}") String model,
                    @Value("classpath:prompts/tutor.st") Resource tutor,
                    @Value("classpath:prompts/tutor_opening.st") Resource opening,
-                   @Value("classpath:prompts/tutor_focus_opening.st") Resource focusOpening) {
+                   @Value("classpath:prompts/tutor_focus_opening.st") Resource focusOpening,
+                   @Value("classpath:prompts/tutor_help.st") Resource help,
+                   @Value("classpath:prompts/tutor_simpler.st") Resource simpler) {
         this.tutorChatClient = tutorChatClient;
         this.chatClient = chatClient;
         this.memory = memory;
@@ -65,6 +71,8 @@ public class TutorAi {
         this.tutorTemplate = read(tutor);
         this.openingTemplate = read(opening);
         this.focusOpeningTemplate = read(focusOpening);
+        this.helpTemplate = read(help);
+        this.simplerTemplate = read(simpler);
     }
 
     /** recentMistakes: "original → corrected (category)" lines, newest first. topic: article title or interests. */
@@ -77,6 +85,9 @@ public class TutorAi {
 
     public record OpeningInput(String conversationId, String targetLanguage, String explanationLanguage,
                                String level, String title, String summary) {}
+
+    /** The tutor's message the learner wants help with (reply and follow-up as one text). */
+    public record AssistInput(String targetLanguage, String explanationLanguage, String level, String tutorMessage) {}
 
     /** A validated turn and the model that produced it. */
     public record Result(TutorTurn turn, String model) {}
@@ -160,6 +171,48 @@ public class TutorAi {
         return new Result(opening, model);
     }
 
+    /** "Help me answer": a possible answer to the tutor's message. Cached in llm_cache; not added to memory. */
+    public AnswerHint help(AssistInput in) {
+        return assist("tutor_help", helpTemplate, in, AnswerHint.class);
+    }
+
+    /** "Say it simpler": the tutor's message in easier words. Cached in llm_cache; not added to memory. */
+    public SimplerText simpler(AssistInput in) {
+        return assist("tutor_simpler", simplerTemplate, in, SimplerText.class);
+    }
+
+    private <T> T assist(String operation, String template, AssistInput in, Class<T> type) {
+        Map<String, Object> params = params(in.targetLanguage(), in.explanationLanguage(), in.level());
+        params.put("tutor_message", in.tutorMessage());
+        Map<String, Object> key = new HashMap<>(params);
+        key.put("model", model);
+        key.put("template", LlmCacheService.sha256(template));
+        String prompt = fill(template, params);
+        return cache.getOrCompute(cache.key(operation, key), operation, model, type, () -> {
+            String problem = null;
+            for (int attempt = 1; attempt <= 2; attempt++) {
+                try {
+                    T result = chatClient.prompt().user(prompt).call().entity(type);
+                    if (result == null) {
+                        problem = "empty result";
+                    } else {
+                        var violations = validator.validate(result);
+                        if (violations.isEmpty()) {
+                            return result;
+                        }
+                        problem = violations.stream().map(v -> v.getPropertyPath() + " " + v.getMessage()).sorted()
+                                .collect(Collectors.joining(", "));
+                    }
+                } catch (RuntimeException ex) {
+                    AiFailures.rethrowIfProviderFailure(ex, type.getSimpleName());
+                    problem = ex.getClass().getSimpleName() + ": " + ex.getMessage();
+                }
+                log.warn("Invalid {} (attempt {}): {}", type.getSimpleName(), attempt, problem);
+            }
+            throw new AiResultException(type.getSimpleName() + " was invalid twice: " + problem);
+        });
+    }
+
     /** Generates the tutor's first turn without memory (validated, asked again once). */
     private TutorTurn generateFirstTurn(String system) {
         String problem = null;
@@ -172,7 +225,7 @@ public class TutorAi {
                         .entity(TutorTurn.class);
                 problem = problems(turn);
                 if (problem == null) {
-                    return new TutorTurn(turn.reply(), List.of(), turn.followUp());
+                    return new TutorTurn(turn.reply(), List.of(), turn.followUp(), turn.translation());
                 }
             } catch (RuntimeException ex) {
                 AiFailures.rethrowIfProviderFailure(ex, "Tutor opening");
@@ -207,7 +260,7 @@ public class TutorAi {
                 kept.add(c);
             }
         }
-        return new TutorTurn(turn.reply(), List.copyOf(kept), turn.followUp());
+        return new TutorTurn(turn.reply(), List.copyOf(kept), turn.followUp(), turn.translation());
     }
 
     /** "CONJUGATION" → "conjugation (CONJUGATION)", readable in the prompt. */

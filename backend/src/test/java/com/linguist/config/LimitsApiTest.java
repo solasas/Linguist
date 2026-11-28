@@ -53,7 +53,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 class LimitsApiTest {
 
     static final String EXPLANATION = "{\"translation\":\"t\",\"explanation\":\"e\",\"keyWords\":[],\"grammarNote\":null}";
-    static final String TUTOR = "{\"reply\":\"Gut!\",\"followUp\":\"Und?\",\"corrections\":[]}";
+    static final String TUTOR = "{\"translation\":\"In English.\",\"reply\":\"Gut!\",\"followUp\":\"Und?\",\"corrections\":[]}";
 
     @Autowired WebApplicationContext context;
     @Autowired JdbcTemplate jdbc;

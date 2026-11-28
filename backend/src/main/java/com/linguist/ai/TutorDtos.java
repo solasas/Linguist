@@ -12,11 +12,21 @@ public final class TutorDtos {
 
     private TutorDtos() {}
 
-    /** reply and followUp are in the target language; corrections refer to the learner's last message. */
+    /**
+     * reply and followUp are in the target language; corrections refer to the learner's last message;
+     * translation: reply and followUp in the learner's explanation language.
+     */
     public record TutorTurn(
             @NotBlank String reply,
             @NotNull @Size(max = 10) List<@NotNull @Valid Correction> corrections,
-            String followUp) {}
+            String followUp,
+            @NotBlank String translation) {}
+
+    /** "Help me answer": a short answer the learner could give, in the target language, and its translation. */
+    public record AnswerHint(@NotBlank @Size(max = 300) String answer, @NotBlank String translation) {}
+
+    /** "Say it simpler": the tutor's last message in easier target-language words, and its translation. */
+    public record SimplerText(@NotBlank @Size(max = 500) String text, @NotBlank String translation) {}
 
     /** original: the learner's words exactly as written; corrected: the fixed version. */
     public record Correction(

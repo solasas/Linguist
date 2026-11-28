@@ -45,6 +45,9 @@ public class ConversationMessage {
     @Column(name = "follow_up")
     private String followUp;
 
+    /** TUTOR rows: reply and follow-up in the learner's explanation language (null on older rows). */
+    private String translation;
+
     private String model;
 
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
@@ -67,8 +70,11 @@ public class ConversationMessage {
         return new ConversationMessage(conversationId, Role.LEARNER, text, corrections, null, model);
     }
 
-    public static ConversationMessage tutor(Long conversationId, String text, String followUp, String model) {
-        return new ConversationMessage(conversationId, Role.TUTOR, text, null, followUp, model);
+    public static ConversationMessage tutor(Long conversationId, String text, String followUp, String translation,
+                                            String model) {
+        ConversationMessage m = new ConversationMessage(conversationId, Role.TUTOR, text, null, followUp, model);
+        m.translation = translation;
+        return m;
     }
 
     public Long getId() { return id; }
@@ -77,6 +83,7 @@ public class ConversationMessage {
     public String getText() { return text; }
     public List<Correction> getCorrections() { return corrections; }
     public String getFollowUp() { return followUp; }
+    public String getTranslation() { return translation; }
     public String getModel() { return model; }
     public Instant getCreatedAt() { return createdAt; }
 }

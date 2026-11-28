@@ -54,11 +54,13 @@ import com.linguist.TestcontainersConfiguration;
 class TutorApiTest {
 
     static final String SUMMARY = "{\"summary\":\"Rail fares go up in January.\",\"simplifiedVersion\":\"Die Bahn wird teurer.\"}";
-    static final String OPENING = "{\"reply\":\"Hallo! Wir sprechen über die Bahn.\",\"followUp\":\"Fährst du oft Zug?\",\"corrections\":[]}";
+    static final String OPENING = "{\"translation\":\"In English.\",\"reply\":\"Hallo! Wir sprechen über die Bahn.\",\"followUp\":\"Fährst du oft Zug?\",\"corrections\":[]}";
     static final String TURN = """
-            {"reply":"Ah, du bist mit dem Zug gefahren.","followUp":"Wohin?","corrections":[
+            {"translation":"In English.","reply":"Ah, du bist mit dem Zug gefahren.","followUp":"Wohin?","corrections":[
               {"original":"habe gefahren","corrected":"bin gefahren","explanation":"fahren uses sein.","category":"CONJUGATION"}]}""";
-    static final String CLEAN_TURN = "{\"reply\":\"Super!\",\"followUp\":\"Und morgen?\",\"corrections\":[]}";
+    static final String HINT = "{\"answer\":\"Ja, ich fahre jeden Tag.\",\"translation\":\"Yes, I go every day.\"}";
+    static final String SIMPLER = "{\"text\":\"Hallo! Es geht um die Bahn. Fährst du Zug?\",\"translation\":\"Hi! It is about the railway. Do you take the train?\"}";
+    static final String CLEAN_TURN = "{\"translation\":\"In English.\",\"reply\":\"Super!\",\"followUp\":\"Und morgen?\",\"corrections\":[]}";
 
     @Autowired WebApplicationContext context;
     @Autowired JdbcTemplate jdbc;
@@ -89,7 +91,9 @@ class TutorApiTest {
             prompts.add(prompt);
             String text = prompt.getContents();
             String answer = text.contains("Summarize this") ? SUMMARY
-                    : text.contains("Start the conversation") ? OPENING : nextTurn;
+                    : text.contains("Start the conversation") ? OPENING
+                    : text.contains("help a learner") ? HINT
+                    : text.contains("did not understand") ? SIMPLER : nextTurn;
             return new ChatResponse(List.of(new Generation(new AssistantMessage(answer))));
         });
     }
@@ -137,7 +141,8 @@ class TutorApiTest {
                 .andExpect(jsonPath("$.messages.length()").value(1))
                 .andExpect(jsonPath("$.messages[0].role").value("TUTOR"))
                 .andExpect(jsonPath("$.messages[0].text").value("Hallo! Wir sprechen über die Bahn."))
-                .andExpect(jsonPath("$.messages[0].followUp").value("Fährst du oft Zug?"));
+                .andExpect(jsonPath("$.messages[0].followUp").value("Fährst du oft Zug?"))
+                .andExpect(jsonPath("$.messages[0].translation").value("In English."));
 
         Prompt opening = prompts.get(1);
         assertThat(opening.getContents()).contains("Rail fares go up in January.", "Bahn wird teurer");
@@ -232,6 +237,31 @@ class TutorApiTest {
     }
 
     @Test
+    void helpAndSimplerWorkOnTheTutorsLastMessageWithoutChangingTheConversation() throws Exception {
+        onboard(userId);
+        long id = start("{\"contentItemId\":" + article + "}");
+        int before = jdbc.queryForObject("SELECT count(*) FROM conversation_messages", Integer.class);
+
+        postJson(userId, "/api/conversations/" + id + "/help", "")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.answer").value("Ja, ich fahre jeden Tag."))
+                .andExpect(jsonPath("$.translation").value("Yes, I go every day."));
+        assertThat(prompts.getLast().getContents()).contains("Hallo! Wir sprechen über die Bahn.", "Fährst du oft Zug?");
+
+        long tutorMessage = jdbc.queryForObject("SELECT id FROM conversation_messages WHERE role = 'TUTOR'", Long.class);
+        postJson(userId, "/api/conversations/" + id + "/simpler", "")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.messageId").value(tutorMessage))
+                .andExpect(jsonPath("$.text").value("Hallo! Es geht um die Bahn. Fährst du Zug?"));
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM conversation_messages", Integer.class)).isEqualTo(before);
+        isProblem(postJson(UUID.randomUUID(), "/api/conversations/" + id + "/help", ""), 404);
+
+        long free = start("{}"); // the learner speaks first: nothing to help with yet
+        isProblem(postJson(userId, "/api/conversations/" + free + "/help", ""), 422);
+    }
+
+    @Test
     void invalidRequests() throws Exception {
         isProblem(postJson(userId, "/api/conversations", "{}"), 400); // no target language yet
         onboard(userId);
@@ -249,7 +279,7 @@ class TutorApiTest {
     void aModelThatNeverAnswersValidlyGives502AndStoresNothing() throws Exception {
         onboard(userId);
         long id = start("{\"contentItemId\":" + article + "}");
-        nextTurn = "{\"reply\":\"\",\"corrections\":[]}";
+        nextTurn = "{\"translation\":\"In English.\",\"reply\":\"\",\"corrections\":[]}";
 
         isProblem(postJson(userId, "/api/conversations/" + id + "/messages", "{\"text\":\"Hallo\"}"), 502);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM conversation_messages", Integer.class)).isEqualTo(1);

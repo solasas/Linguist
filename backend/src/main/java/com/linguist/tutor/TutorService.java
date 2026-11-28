@@ -12,11 +12,14 @@ import com.linguist.ai.TutorDtos.MistakeCategory;
 import com.linguist.ai.TutorDtos.TutorTurn;
 import com.linguist.config.InvalidRequestException;
 import com.linguist.config.ResourceNotFoundException;
+import com.linguist.config.UnprocessableException;
 import com.linguist.content.ContentItem;
 import com.linguist.content.ContentItemRepository;
 import com.linguist.profile.ProfileService;
 import com.linguist.reader.ReaderService;
 import com.linguist.tutor.TutorApiDtos.ConversationView;
+import com.linguist.tutor.TutorApiDtos.HintView;
+import com.linguist.tutor.TutorApiDtos.SimplerView;
 import com.linguist.tutor.TutorApiDtos.MessageView;
 import com.linguist.tutor.TutorApiDtos.TurnResult;
 
@@ -72,7 +75,7 @@ public class TutorService {
                         conversation.getTargetLang(), learner.explanationLanguage(), conversation.getCefrLevel(),
                         article.getTitle(), summary.summary()));
                 messages.saveAndFlush(ConversationMessage.tutor(conversation.getId(), opening.turn().reply(),
-                        opening.turn().followUp(), opening.model()));
+                        opening.turn().followUp(), opening.turn().translation(), opening.model()));
             } catch (RuntimeException ex) { // no half-started conversation without its opening question
                 conversations.deleteById(conversation.getId());
                 throw ex;
@@ -88,7 +91,7 @@ public class TutorService {
                     TutorAi.Result opening = tutor.focusOpening(new TutorAi.FocusInput(conversation.memoryId(), lang,
                             prefs.explanationLanguage(), level, focus, recentMistakes(userId, lang)));
                     messages.saveAndFlush(ConversationMessage.tutor(conversation.getId(), opening.turn().reply(),
-                            opening.turn().followUp(), opening.model()));
+                            opening.turn().followUp(), opening.turn().translation(), opening.model()));
                 } catch (RuntimeException ex) {
                     conversations.deleteById(conversation.getId());
                     throw ex;
@@ -113,7 +116,8 @@ public class TutorService {
             ConversationMessage learner = messages.save(
                     ConversationMessage.learner(c.getId(), learnerText, turn.corrections(), result.model()));
             ConversationMessage reply = messages.save(
-                    ConversationMessage.tutor(c.getId(), turn.reply(), turn.followUp(), result.model()));
+                    ConversationMessage.tutor(c.getId(), turn.reply(), turn.followUp(), turn.translation(),
+                            result.model()));
             for (Correction k : turn.corrections()) {
                 mistakes.save(new LearnerMistake(userId, c.getTargetLang(), k.category(), k.original(),
                         k.corrected(), k.explanation(), result.model()));
@@ -128,6 +132,39 @@ public class TutorService {
     public List<MessageView> history(UUID userId, long conversationId) {
         Conversation c = owned(userId, conversationId);
         return messages.findByConversationIdOrderByIdAsc(c.getId()).stream().map(TutorService::view).toList();
+    }
+
+    /** A possible answer to the tutor's last message (422 when the tutor has not written yet). */
+    public HintView help(UUID userId, long conversationId) {
+        Conversation c = owned(userId, conversationId);
+        ConversationMessage last = lastTutorMessage(c);
+        var hint = tutor.help(assistInput(userId, c, last));
+        return new HintView(hint.answer(), hint.translation());
+    }
+
+    /** The tutor's last message in easier words (422 when the tutor has not written yet). */
+    public SimplerView simpler(UUID userId, long conversationId) {
+        Conversation c = owned(userId, conversationId);
+        ConversationMessage last = lastTutorMessage(c);
+        var simpler = tutor.simpler(assistInput(userId, c, last));
+        return new SimplerView(last.getId(), simpler.text(), simpler.translation());
+    }
+
+    private ConversationMessage lastTutorMessage(Conversation c) {
+        List<ConversationMessage> all = messages.findByConversationIdOrderByIdAsc(c.getId());
+        for (int i = all.size() - 1; i >= 0; i--) {
+            if (all.get(i).getRole() == ConversationMessage.Role.TUTOR) {
+                return all.get(i);
+            }
+        }
+        throw new UnprocessableException("The tutor has not written anything yet");
+    }
+
+    private TutorAi.AssistInput assistInput(UUID userId, Conversation c, ConversationMessage tutorMessage) {
+        String explanationLanguage = profiles.readingPreferences(userId, c.getTargetLang()).explanationLanguage();
+        String text = tutorMessage.getFollowUp() == null || tutorMessage.getFollowUp().isBlank()
+                ? tutorMessage.getText() : tutorMessage.getText() + "\n" + tutorMessage.getFollowUp();
+        return new TutorAi.AssistInput(c.getTargetLang(), explanationLanguage, c.getCefrLevel(), text);
     }
 
     /** The 5 most recent mistakes in lang as "original → corrected (CATEGORY)", newest first. */
@@ -164,6 +201,6 @@ public class TutorService {
         return new MessageView(m.getId(), m.getRole().name(), m.getText(),
                 m.getRole() == ConversationMessage.Role.LEARNER
                         ? (m.getCorrections() == null ? List.of() : m.getCorrections()) : null,
-                m.getFollowUp(), m.getCreatedAt());
+                m.getFollowUp(), m.getTranslation(), m.getCreatedAt());
     }
 }

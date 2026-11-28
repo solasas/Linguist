@@ -40,6 +40,10 @@ public class VocabularyProgress {
     @Column(name = "last_reviewed_at")
     private Instant lastReviewedAt;
 
+    /** Set by the database when the word is saved. */
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    private Instant createdAt;
+
     @Column(name = "source_content_item_id")
     private Long sourceContentItemId;
 
@@ -96,6 +100,7 @@ public class VocabularyProgress {
     public int getRepetitions() { return repetitions; }
     public Instant getDueAt() { return dueAt; }
     public Instant getLastReviewedAt() { return lastReviewedAt; }
+    public Instant getCreatedAt() { return createdAt; }
     public Long getSourceContentItemId() { return sourceContentItemId; }
     public Long getSourceSentenceId() { return sourceSentenceId; }
     public String getSurfaceForm() { return surfaceForm; }

@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.linguist.auth.CurrentUser;
 import com.linguist.tutor.TutorApiDtos.ConversationView;
+import com.linguist.tutor.TutorApiDtos.HintView;
+import com.linguist.tutor.TutorApiDtos.SimplerView;
 import com.linguist.tutor.TutorApiDtos.MessageRequest;
 import com.linguist.tutor.TutorApiDtos.MessageView;
 import com.linguist.tutor.TutorApiDtos.StartRequest;
@@ -41,6 +43,18 @@ class TutorController {
     @PostMapping("/{id}/messages")
     TurnResult send(CurrentUser user, @PathVariable long id, @Valid @RequestBody MessageRequest request) {
         return tutor.send(user.id(), id, request.text());
+    }
+
+    /** "Help me answer": a possible answer to the tutor's last message (not stored in the conversation). */
+    @PostMapping("/{id}/help")
+    HintView help(CurrentUser user, @PathVariable long id) {
+        return tutor.help(user.id(), id);
+    }
+
+    /** "Say it simpler": the tutor's last message in easier words (not stored in the conversation). */
+    @PostMapping("/{id}/simpler")
+    SimplerView simpler(CurrentUser user, @PathVariable long id) {
+        return tutor.simpler(user.id(), id);
     }
 
     @GetMapping("/{id}/messages")
