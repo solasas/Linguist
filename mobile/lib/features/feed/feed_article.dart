@@ -10,6 +10,9 @@ class FeedArticle {
     required this.teaser,
     this.cefrEstimate,
     this.publishedAt,
+    this.topic,
+    this.knownPercent = 100,
+    this.newWordCount = 0,
   });
 
   final int id;
@@ -19,6 +22,9 @@ class FeedArticle {
   final DateTime? publishedAt;
   final int readingMinutes;
   final String teaser;
+  final String? topic; // e.g. "politics"; null when unknown
+  final int knownPercent; // share of the words the learner probably knows
+  final int newWordCount; // different words that are probably new
 
   static FeedArticle? fromApi(FeedItem item) {
     final id = item.id;
@@ -32,6 +38,9 @@ class FeedArticle {
       publishedAt: item.publishedAt,
       readingMinutes: item.readingMinutes ?? 1,
       teaser: item.teaser ?? '',
+      topic: item.topic,
+      knownPercent: item.knownPercent ?? 100,
+      newWordCount: item.newWordCount ?? 0,
     );
   }
 }

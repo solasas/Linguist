@@ -12,6 +12,7 @@ abstract class QuestionView with _$QuestionView {
   const factory QuestionView({
     int? index,
     String? question,
+    String? questionTranslation,
     List<String>? options,
   }) = _QuestionView;
   

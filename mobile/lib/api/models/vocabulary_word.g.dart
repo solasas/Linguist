@@ -32,6 +32,12 @@ _VocabularyWord _$VocabularyWordFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['lastReviewedAt'] as String),
       due: json['due'] as bool?,
+      savedAt: json['savedAt'] == null
+          ? null
+          : DateTime.parse(json['savedAt'] as String),
+      nextReview: json['nextReview'] == null
+          ? null
+          : NextReview.fromJson(json['nextReview'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$VocabularyWordToJson(_VocabularyWord instance) =>
@@ -54,4 +60,6 @@ Map<String, dynamic> _$VocabularyWordToJson(_VocabularyWord instance) =>
       'dueAt': instance.dueAt?.toIso8601String(),
       'lastReviewedAt': instance.lastReviewedAt?.toIso8601String(),
       'due': instance.due,
+      'savedAt': instance.savedAt?.toIso8601String(),
+      'nextReview': instance.nextReview,
     };

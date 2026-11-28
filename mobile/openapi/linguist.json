@@ -426,6 +426,37 @@
                 }
             }
         },
+        "/api/conversations/{id}/simpler": {
+            "post": {
+                "tags": [
+                    "tutor-controller"
+                ],
+                "operationId": "simpler",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SimplerView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/conversations/{id}/messages": {
             "get": {
                 "tags": [
@@ -492,6 +523,37 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/TurnResult"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/conversations/{id}/help": {
+            "post": {
+                "tags": [
+                    "tutor-controller"
+                ],
+                "operationId": "help",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HintView"
                                 }
                             }
                         }
@@ -1073,6 +1135,27 @@
                     "translation"
                 ]
             },
+            "NextReview": {
+                "type": "object",
+                "properties": {
+                    "againDays": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "hardDays": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "goodDays": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "easyDays": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
             "VocabularyWord": {
                 "type": "object",
                 "properties": {
@@ -1138,6 +1221,13 @@
                     },
                     "due": {
                         "type": "boolean"
+                    },
+                    "savedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "nextReview": {
+                        "$ref": "#/components/schemas/NextReview"
                     }
                 }
             },
@@ -1174,6 +1264,22 @@
                     "cefrLevel": {
                         "type": "string",
                         "pattern": "^(A1|A2|B1|B2|C1|C2)$"
+                    },
+                    "parts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WordPart"
+                        },
+                        "maxItems": 6,
+                        "minItems": 0
+                    },
+                    "sentenceTranslation": {
+                        "type": "string"
+                    },
+                    "tip": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "minLength": 0
                     }
                 },
                 "required": [
@@ -1183,6 +1289,23 @@
                     "meaningInContext",
                     "otherMeanings",
                     "partOfSpeech"
+                ]
+            },
+            "WordPart": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "meaning": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "meaning",
+                    "text"
                 ]
             },
             "ReviewRequest": {
@@ -1355,6 +1478,9 @@
                     },
                     "explanation": {
                         "type": "string"
+                    },
+                    "evidence": {
+                        "type": "string"
                     }
                 }
             },
@@ -1475,6 +1601,9 @@
                         "type": "boolean"
                     },
                     "explanation": {
+                        "type": "string"
+                    },
+                    "evidence": {
                         "type": "string"
                     }
                 }
@@ -1644,9 +1773,27 @@
                     "followUp": {
                         "type": "string"
                     },
+                    "translation": {
+                        "type": "string"
+                    },
                     "createdAt": {
                         "type": "string",
                         "format": "date-time"
+                    }
+                }
+            },
+            "SimplerView": {
+                "type": "object",
+                "properties": {
+                    "messageId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "translation": {
+                        "type": "string"
                     }
                 }
             },
@@ -1671,6 +1818,17 @@
                     },
                     "tutor": {
                         "$ref": "#/components/schemas/MessageView"
+                    }
+                }
+            },
+            "HintView": {
+                "type": "object",
+                "properties": {
+                    "answer": {
+                        "type": "string"
+                    },
+                    "translation": {
+                        "type": "string"
                     }
                 }
             },
@@ -1784,6 +1942,9 @@
                         "format": "int32"
                     },
                     "question": {
+                        "type": "string"
+                    },
+                    "questionTranslation": {
                         "type": "string"
                     },
                     "options": {
@@ -2000,6 +2161,22 @@
                     }
                 }
             },
+            "DayMinutes": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "minutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "active": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "ProgressView": {
                 "type": "object",
                 "properties": {
@@ -2057,6 +2234,12 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/DayCount"
+                        }
+                    },
+                    "week": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DayMinutes"
                         }
                     }
                 }
@@ -2198,6 +2381,17 @@
                     },
                     "teaser": {
                         "type": "string"
+                    },
+                    "topic": {
+                        "type": "string"
+                    },
+                    "knownPercent": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "newWordCount": {
+                        "type": "integer",
+                        "format": "int32"
                     }
                 }
             },
@@ -2270,6 +2464,12 @@
                     },
                     "text": {
                         "type": "string"
+                    },
+                    "newWords": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WordSpan"
+                        }
                     }
                 }
             },
@@ -2282,6 +2482,19 @@
                     },
                     "name": {
                         "type": "string"
+                    }
+                }
+            },
+            "WordSpan": {
+                "type": "object",
+                "properties": {
+                    "start": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "end": {
+                        "type": "integer",
+                        "format": "int32"
                     }
                 }
             },

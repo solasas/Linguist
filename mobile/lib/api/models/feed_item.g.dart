@@ -16,6 +16,9 @@ _FeedItem _$FeedItemFromJson(Map<String, dynamic> json) => _FeedItem(
   cefrEstimate: json['cefrEstimate'] as String?,
   readingMinutes: (json['readingMinutes'] as num?)?.toInt(),
   teaser: json['teaser'] as String?,
+  topic: json['topic'] as String?,
+  knownPercent: (json['knownPercent'] as num?)?.toInt(),
+  newWordCount: (json['newWordCount'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$FeedItemToJson(_FeedItem instance) => <String, dynamic>{
@@ -26,4 +29,7 @@ Map<String, dynamic> _$FeedItemToJson(_FeedItem instance) => <String, dynamic>{
   'cefrEstimate': instance.cefrEstimate,
   'readingMinutes': instance.readingMinutes,
   'teaser': instance.teaser,
+  'topic': instance.topic,
+  'knownPercent': instance.knownPercent,
+  'newWordCount': instance.newWordCount,
 };

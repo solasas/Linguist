@@ -8,6 +8,7 @@ class ChatMessage {
     required this.text,
     this.corrections = const [],
     this.followUp,
+    this.translation,
   });
 
   final int id;
@@ -15,6 +16,7 @@ class ChatMessage {
   final String text;
   final List<Correction> corrections;
   final String? followUp;
+  final String? translation; // tutor messages: reply and follow-up in the explanation language
 
   /// What the tutor's play button reads.
   String get spokenText => [text, if (followUp != null && followUp!.isNotEmpty) followUp!].join(' ');
@@ -29,6 +31,7 @@ class ChatMessage {
       text: text,
       corrections: m.corrections ?? const [],
       followUp: m.followUp,
+      translation: m.translation,
     );
   }
 }

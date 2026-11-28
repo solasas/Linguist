@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'day_count.dart';
+import 'day_minutes.dart';
 import 'weak_area.dart';
 
 part 'progress_view.freezed.dart';
@@ -27,6 +28,7 @@ abstract class ProgressView with _$ProgressView {
     double? averageLessonScore,
     List<WeakArea>? weakAreas,
     List<DayCount>? articlesPerDay,
+    List<DayMinutes>? week,
   }) = _ProgressView;
   
   factory ProgressView.fromJson(Map<String, Object?> json) => _$ProgressViewFromJson(json);

@@ -26,6 +26,9 @@ _ProgressView _$ProgressViewFromJson(Map<String, dynamic> json) =>
       articlesPerDay: (json['articlesPerDay'] as List<dynamic>?)
           ?.map((e) => DayCount.fromJson(e as Map<String, dynamic>))
           .toList(),
+      week: (json['week'] as List<dynamic>?)
+          ?.map((e) => DayMinutes.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$ProgressViewToJson(_ProgressView instance) =>
@@ -44,4 +47,5 @@ Map<String, dynamic> _$ProgressViewToJson(_ProgressView instance) =>
       'averageLessonScore': instance.averageLessonScore,
       'weakAreas': instance.weakAreas,
       'articlesPerDay': instance.articlesPerDay,
+      'week': instance.week,
     };

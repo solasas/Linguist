@@ -4,6 +4,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'next_review.dart';
 import 'word_meaning.dart';
 
 part 'vocabulary_word.freezed.dart';
@@ -30,6 +31,8 @@ abstract class VocabularyWord with _$VocabularyWord {
     DateTime? dueAt,
     DateTime? lastReviewedAt,
     bool? due,
+    DateTime? savedAt,
+    NextReview? nextReview,
   }) = _VocabularyWord;
   
   factory VocabularyWord.fromJson(Map<String, Object?> json) => _$VocabularyWordFromJson(json);

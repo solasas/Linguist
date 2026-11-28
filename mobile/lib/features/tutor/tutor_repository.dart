@@ -12,6 +12,19 @@ abstract class TutorRepository {
 
   /// Sends the learner's text; returns the learner message (with corrections) and the tutor's answer.
   Future<(ChatMessage learner, ChatMessage tutor)> send(int conversationId, String text);
+
+  /// "Help me answer": an answer the learner could give to the tutor's last message, with its translation.
+  Future<TextWithTranslation> help(int conversationId);
+
+  /// "Say it simpler": the tutor's last message in easier words, with its translation.
+  Future<TextWithTranslation> simpler(int conversationId);
+}
+
+class TextWithTranslation {
+  const TextWithTranslation(this.text, this.translation);
+
+  final String text;
+  final String translation;
 }
 
 class ApiTutorRepository implements TutorRepository {
@@ -42,6 +55,20 @@ class ApiTutorRepository implements TutorRepository {
             data: MessageRequest(text: text).toJson());
         final turn = TurnResult.fromJson(response.data!);
         return (ChatMessage.fromApi(turn.learner!)!, ChatMessage.fromApi(turn.tutor!)!);
+      });
+
+  @override
+  Future<TextWithTranslation> help(int conversationId) => apiCall(() async {
+        final response = await _dio.post<Map<String, dynamic>>('/api/conversations/$conversationId/help');
+        final hint = HintView.fromJson(response.data!);
+        return TextWithTranslation(hint.answer ?? '', hint.translation ?? '');
+      });
+
+  @override
+  Future<TextWithTranslation> simpler(int conversationId) => apiCall(() async {
+        final response = await _dio.post<Map<String, dynamic>>('/api/conversations/$conversationId/simpler');
+        final simpler = SimplerView.fromJson(response.data!);
+        return TextWithTranslation(simpler.text ?? '', simpler.translation ?? '');
       });
 }
 

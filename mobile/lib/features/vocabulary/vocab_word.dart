@@ -15,6 +15,8 @@ class VocabWord {
     this.dueAt,
     this.intervalDays = 0,
     this.sourceTitle,
+    this.savedAt,
+    this.nextReviewDays = const {},
   });
 
   final int id;
@@ -29,6 +31,8 @@ class VocabWord {
   final DateTime? dueAt;
   final int intervalDays; // SM-2 interval; >= 21 days counts as mastered
   final String? sourceTitle; // article the word was saved from
+  final DateTime? savedAt;
+  final Map<ReviewGrade, int> nextReviewDays; // days until the word comes back for each button
 
   bool get mastered => intervalDays >= 21;
 
@@ -61,6 +65,13 @@ class VocabWord {
       dueAt: w.dueAt,
       intervalDays: w.intervalDays ?? 0,
       sourceTitle: w.sourceTitle,
+      savedAt: w.savedAt,
+      nextReviewDays: {
+        if (w.nextReview?.againDays != null) ReviewGrade.again: w.nextReview!.againDays!,
+        if (w.nextReview?.hardDays != null) ReviewGrade.hard: w.nextReview!.hardDays!,
+        if (w.nextReview?.goodDays != null) ReviewGrade.good: w.nextReview!.goodDays!,
+        if (w.nextReview?.easyDays != null) ReviewGrade.easy: w.nextReview!.easyDays!,
+      },
     );
   }
 }
@@ -74,7 +85,7 @@ class VocabList {
 
 /// Flashcard buttons and the SM-2 grades they send.
 enum ReviewGrade {
-  again('Again', 1),
+  again('Forgot', 1),
   hard('Hard', 3),
   good('Good', 4),
   easy('Easy', 5);

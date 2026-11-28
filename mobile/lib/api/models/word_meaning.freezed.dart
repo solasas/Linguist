@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WordMeaning {
 
- String get lemma; String get partOfSpeech; String get meaningInContext; List<String> get otherMeanings; Example get example; String get cefrLevel; String? get gender;
+ String get lemma; String get partOfSpeech; String get meaningInContext; List<String> get otherMeanings; Example get example; String get cefrLevel; String? get gender; List<WordPart>? get parts; String? get sentenceTranslation; String? get tip;
 /// Create a copy of WordMeaning
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $WordMeaningCopyWith<WordMeaning> get copyWith => _$WordMeaningCopyWithImpl<Word
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WordMeaning&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.partOfSpeech, partOfSpeech) || other.partOfSpeech == partOfSpeech)&&(identical(other.meaningInContext, meaningInContext) || other.meaningInContext == meaningInContext)&&const DeepCollectionEquality().equals(other.otherMeanings, otherMeanings)&&(identical(other.example, example) || other.example == example)&&(identical(other.cefrLevel, cefrLevel) || other.cefrLevel == cefrLevel)&&(identical(other.gender, gender) || other.gender == gender));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WordMeaning&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.partOfSpeech, partOfSpeech) || other.partOfSpeech == partOfSpeech)&&(identical(other.meaningInContext, meaningInContext) || other.meaningInContext == meaningInContext)&&const DeepCollectionEquality().equals(other.otherMeanings, otherMeanings)&&(identical(other.example, example) || other.example == example)&&(identical(other.cefrLevel, cefrLevel) || other.cefrLevel == cefrLevel)&&(identical(other.gender, gender) || other.gender == gender)&&const DeepCollectionEquality().equals(other.parts, parts)&&(identical(other.sentenceTranslation, sentenceTranslation) || other.sentenceTranslation == sentenceTranslation)&&(identical(other.tip, tip) || other.tip == tip));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,lemma,partOfSpeech,meaningInContext,const DeepCollectionEquality().hash(otherMeanings),example,cefrLevel,gender);
+int get hashCode => Object.hash(runtimeType,lemma,partOfSpeech,meaningInContext,const DeepCollectionEquality().hash(otherMeanings),example,cefrLevel,gender,const DeepCollectionEquality().hash(parts),sentenceTranslation,tip);
 
 @override
 String toString() {
-  return 'WordMeaning(lemma: $lemma, partOfSpeech: $partOfSpeech, meaningInContext: $meaningInContext, otherMeanings: $otherMeanings, example: $example, cefrLevel: $cefrLevel, gender: $gender)';
+  return 'WordMeaning(lemma: $lemma, partOfSpeech: $partOfSpeech, meaningInContext: $meaningInContext, otherMeanings: $otherMeanings, example: $example, cefrLevel: $cefrLevel, gender: $gender, parts: $parts, sentenceTranslation: $sentenceTranslation, tip: $tip)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $WordMeaningCopyWith<$Res>  {
   factory $WordMeaningCopyWith(WordMeaning value, $Res Function(WordMeaning) _then) = _$WordMeaningCopyWithImpl;
 @useResult
 $Res call({
- String lemma, String partOfSpeech, String meaningInContext, List<String> otherMeanings, Example example, String cefrLevel, String? gender
+ String lemma, String partOfSpeech, String meaningInContext, List<String> otherMeanings, Example example, String cefrLevel, String? gender, List<WordPart>? parts, String? sentenceTranslation, String? tip
 });
 
 
@@ -65,7 +65,7 @@ class _$WordMeaningCopyWithImpl<$Res>
 
 /// Create a copy of WordMeaning
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? lemma = null,Object? partOfSpeech = null,Object? meaningInContext = null,Object? otherMeanings = null,Object? example = null,Object? cefrLevel = null,Object? gender = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? lemma = null,Object? partOfSpeech = null,Object? meaningInContext = null,Object? otherMeanings = null,Object? example = null,Object? cefrLevel = null,Object? gender = freezed,Object? parts = freezed,Object? sentenceTranslation = freezed,Object? tip = freezed,}) {
   return _then(_self.copyWith(
 lemma: null == lemma ? _self.lemma : lemma // ignore: cast_nullable_to_non_nullable
 as String,partOfSpeech: null == partOfSpeech ? _self.partOfSpeech : partOfSpeech // ignore: cast_nullable_to_non_nullable
@@ -74,6 +74,9 @@ as String,otherMeanings: null == otherMeanings ? _self.otherMeanings : otherMean
 as List<String>,example: null == example ? _self.example : example // ignore: cast_nullable_to_non_nullable
 as Example,cefrLevel: null == cefrLevel ? _self.cefrLevel : cefrLevel // ignore: cast_nullable_to_non_nullable
 as String,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
+as String?,parts: freezed == parts ? _self.parts : parts // ignore: cast_nullable_to_non_nullable
+as List<WordPart>?,sentenceTranslation: freezed == sentenceTranslation ? _self.sentenceTranslation : sentenceTranslation // ignore: cast_nullable_to_non_nullable
+as String?,tip: freezed == tip ? _self.tip : tip // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -168,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String lemma,  String partOfSpeech,  String meaningInContext,  List<String> otherMeanings,  Example example,  String cefrLevel,  String? gender)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String lemma,  String partOfSpeech,  String meaningInContext,  List<String> otherMeanings,  Example example,  String cefrLevel,  String? gender,  List<WordPart>? parts,  String? sentenceTranslation,  String? tip)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WordMeaning() when $default != null:
-return $default(_that.lemma,_that.partOfSpeech,_that.meaningInContext,_that.otherMeanings,_that.example,_that.cefrLevel,_that.gender);case _:
+return $default(_that.lemma,_that.partOfSpeech,_that.meaningInContext,_that.otherMeanings,_that.example,_that.cefrLevel,_that.gender,_that.parts,_that.sentenceTranslation,_that.tip);case _:
   return orElse();
 
 }
@@ -189,10 +192,10 @@ return $default(_that.lemma,_that.partOfSpeech,_that.meaningInContext,_that.othe
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String lemma,  String partOfSpeech,  String meaningInContext,  List<String> otherMeanings,  Example example,  String cefrLevel,  String? gender)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String lemma,  String partOfSpeech,  String meaningInContext,  List<String> otherMeanings,  Example example,  String cefrLevel,  String? gender,  List<WordPart>? parts,  String? sentenceTranslation,  String? tip)  $default,) {final _that = this;
 switch (_that) {
 case _WordMeaning():
-return $default(_that.lemma,_that.partOfSpeech,_that.meaningInContext,_that.otherMeanings,_that.example,_that.cefrLevel,_that.gender);case _:
+return $default(_that.lemma,_that.partOfSpeech,_that.meaningInContext,_that.otherMeanings,_that.example,_that.cefrLevel,_that.gender,_that.parts,_that.sentenceTranslation,_that.tip);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +212,10 @@ return $default(_that.lemma,_that.partOfSpeech,_that.meaningInContext,_that.othe
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String lemma,  String partOfSpeech,  String meaningInContext,  List<String> otherMeanings,  Example example,  String cefrLevel,  String? gender)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String lemma,  String partOfSpeech,  String meaningInContext,  List<String> otherMeanings,  Example example,  String cefrLevel,  String? gender,  List<WordPart>? parts,  String? sentenceTranslation,  String? tip)?  $default,) {final _that = this;
 switch (_that) {
 case _WordMeaning() when $default != null:
-return $default(_that.lemma,_that.partOfSpeech,_that.meaningInContext,_that.otherMeanings,_that.example,_that.cefrLevel,_that.gender);case _:
+return $default(_that.lemma,_that.partOfSpeech,_that.meaningInContext,_that.otherMeanings,_that.example,_that.cefrLevel,_that.gender,_that.parts,_that.sentenceTranslation,_that.tip);case _:
   return null;
 
 }
@@ -224,7 +227,7 @@ return $default(_that.lemma,_that.partOfSpeech,_that.meaningInContext,_that.othe
 @JsonSerializable()
 
 class _WordMeaning implements WordMeaning {
-  const _WordMeaning({required this.lemma, required this.partOfSpeech, required this.meaningInContext, required final  List<String> otherMeanings, required this.example, required this.cefrLevel, this.gender}): _otherMeanings = otherMeanings;
+  const _WordMeaning({required this.lemma, required this.partOfSpeech, required this.meaningInContext, required final  List<String> otherMeanings, required this.example, required this.cefrLevel, this.gender, final  List<WordPart>? parts, this.sentenceTranslation, this.tip}): _otherMeanings = otherMeanings,_parts = parts;
   factory _WordMeaning.fromJson(Map<String, dynamic> json) => _$WordMeaningFromJson(json);
 
 @override final  String lemma;
@@ -240,6 +243,17 @@ class _WordMeaning implements WordMeaning {
 @override final  Example example;
 @override final  String cefrLevel;
 @override final  String? gender;
+ final  List<WordPart>? _parts;
+@override List<WordPart>? get parts {
+  final value = _parts;
+  if (value == null) return null;
+  if (_parts is EqualUnmodifiableListView) return _parts;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+@override final  String? sentenceTranslation;
+@override final  String? tip;
 
 /// Create a copy of WordMeaning
 /// with the given fields replaced by the non-null parameter values.
@@ -254,16 +268,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WordMeaning&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.partOfSpeech, partOfSpeech) || other.partOfSpeech == partOfSpeech)&&(identical(other.meaningInContext, meaningInContext) || other.meaningInContext == meaningInContext)&&const DeepCollectionEquality().equals(other._otherMeanings, _otherMeanings)&&(identical(other.example, example) || other.example == example)&&(identical(other.cefrLevel, cefrLevel) || other.cefrLevel == cefrLevel)&&(identical(other.gender, gender) || other.gender == gender));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WordMeaning&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.partOfSpeech, partOfSpeech) || other.partOfSpeech == partOfSpeech)&&(identical(other.meaningInContext, meaningInContext) || other.meaningInContext == meaningInContext)&&const DeepCollectionEquality().equals(other._otherMeanings, _otherMeanings)&&(identical(other.example, example) || other.example == example)&&(identical(other.cefrLevel, cefrLevel) || other.cefrLevel == cefrLevel)&&(identical(other.gender, gender) || other.gender == gender)&&const DeepCollectionEquality().equals(other._parts, _parts)&&(identical(other.sentenceTranslation, sentenceTranslation) || other.sentenceTranslation == sentenceTranslation)&&(identical(other.tip, tip) || other.tip == tip));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,lemma,partOfSpeech,meaningInContext,const DeepCollectionEquality().hash(_otherMeanings),example,cefrLevel,gender);
+int get hashCode => Object.hash(runtimeType,lemma,partOfSpeech,meaningInContext,const DeepCollectionEquality().hash(_otherMeanings),example,cefrLevel,gender,const DeepCollectionEquality().hash(_parts),sentenceTranslation,tip);
 
 @override
 String toString() {
-  return 'WordMeaning(lemma: $lemma, partOfSpeech: $partOfSpeech, meaningInContext: $meaningInContext, otherMeanings: $otherMeanings, example: $example, cefrLevel: $cefrLevel, gender: $gender)';
+  return 'WordMeaning(lemma: $lemma, partOfSpeech: $partOfSpeech, meaningInContext: $meaningInContext, otherMeanings: $otherMeanings, example: $example, cefrLevel: $cefrLevel, gender: $gender, parts: $parts, sentenceTranslation: $sentenceTranslation, tip: $tip)';
 }
 
 
@@ -274,7 +288,7 @@ abstract mixin class _$WordMeaningCopyWith<$Res> implements $WordMeaningCopyWith
   factory _$WordMeaningCopyWith(_WordMeaning value, $Res Function(_WordMeaning) _then) = __$WordMeaningCopyWithImpl;
 @override @useResult
 $Res call({
- String lemma, String partOfSpeech, String meaningInContext, List<String> otherMeanings, Example example, String cefrLevel, String? gender
+ String lemma, String partOfSpeech, String meaningInContext, List<String> otherMeanings, Example example, String cefrLevel, String? gender, List<WordPart>? parts, String? sentenceTranslation, String? tip
 });
 
 
@@ -291,7 +305,7 @@ class __$WordMeaningCopyWithImpl<$Res>
 
 /// Create a copy of WordMeaning
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? lemma = null,Object? partOfSpeech = null,Object? meaningInContext = null,Object? otherMeanings = null,Object? example = null,Object? cefrLevel = null,Object? gender = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? lemma = null,Object? partOfSpeech = null,Object? meaningInContext = null,Object? otherMeanings = null,Object? example = null,Object? cefrLevel = null,Object? gender = freezed,Object? parts = freezed,Object? sentenceTranslation = freezed,Object? tip = freezed,}) {
   return _then(_WordMeaning(
 lemma: null == lemma ? _self.lemma : lemma // ignore: cast_nullable_to_non_nullable
 as String,partOfSpeech: null == partOfSpeech ? _self.partOfSpeech : partOfSpeech // ignore: cast_nullable_to_non_nullable
@@ -300,6 +314,9 @@ as String,otherMeanings: null == otherMeanings ? _self._otherMeanings : otherMea
 as List<String>,example: null == example ? _self.example : example // ignore: cast_nullable_to_non_nullable
 as Example,cefrLevel: null == cefrLevel ? _self.cefrLevel : cefrLevel // ignore: cast_nullable_to_non_nullable
 as String,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
+as String?,parts: freezed == parts ? _self._parts : parts // ignore: cast_nullable_to_non_nullable
+as List<WordPart>?,sentenceTranslation: freezed == sentenceTranslation ? _self.sentenceTranslation : sentenceTranslation // ignore: cast_nullable_to_non_nullable
+as String?,tip: freezed == tip ? _self.tip : tip // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

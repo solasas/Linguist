@@ -15,6 +15,7 @@ abstract class QuestionCheck with _$QuestionCheck {
     bool? correct,
     int? correctIndex,
     String? explanation,
+    String? evidence,
   }) = _QuestionCheck;
   
   factory QuestionCheck.fromJson(Map<String, Object?> json) => _$QuestionCheckFromJson(json);

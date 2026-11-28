@@ -7,6 +7,15 @@ class DayStat {
   final int count;
 }
 
+/// One of the last 7 days: minutes learned and whether anything was done.
+class WeekDay {
+  const WeekDay(this.date, this.minutes, this.active);
+
+  final DateTime date;
+  final int minutes;
+  final bool active;
+}
+
 class WeakAreaStat {
   const WeakAreaStat(this.category, this.count);
 
@@ -26,6 +35,7 @@ class Progress {
     required this.lessonsCompleted,
     required this.weakAreas,
     required this.articlesPerDay,
+    this.week = const [],
     this.cefrLevel,
     this.dailyGoalMinutes,
     this.averageLessonScore,
@@ -43,6 +53,9 @@ class Progress {
   final double? averageLessonScore; // 0–1, last 7 days
   final List<WeakAreaStat> weakAreas;
   final List<DayStat> articlesPerDay;
+  final List<WeekDay> week; // oldest first, today last
+
+  int get weekMinutes => week.fold(0, (n, d) => n + d.minutes);
 
   factory Progress.fromApi(ProgressView v) => Progress(
         cefrLevel: v.cefrLevel,
@@ -62,6 +75,10 @@ class Progress {
         articlesPerDay: [
           for (final d in v.articlesPerDay ?? const <DayCount>[])
             if (d.date != null) DayStat(d.date!, d.count ?? 0),
+        ],
+        week: [
+          for (final d in v.week ?? const <DayMinutes>[])
+            if (d.date != null) WeekDay(d.date!, d.minutes ?? 0, d.active ?? false),
         ],
       );
 }

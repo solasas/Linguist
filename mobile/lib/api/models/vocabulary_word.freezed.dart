@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$VocabularyWord {
 
- int? get id; int? get vocabularyItemId; String? get language; String? get lemma; String? get partOfSpeech; String? get surfaceForm; int? get sourceContentItemId; String? get sourceTitle; int? get sentenceId; String? get sentence; WordMeaning? get meaning; String? get meaningText; double? get ease; int? get intervalDays; int? get repetitions; DateTime? get dueAt; DateTime? get lastReviewedAt; bool? get due;
+ int? get id; int? get vocabularyItemId; String? get language; String? get lemma; String? get partOfSpeech; String? get surfaceForm; int? get sourceContentItemId; String? get sourceTitle; int? get sentenceId; String? get sentence; WordMeaning? get meaning; String? get meaningText; double? get ease; int? get intervalDays; int? get repetitions; DateTime? get dueAt; DateTime? get lastReviewedAt; bool? get due; DateTime? get savedAt; NextReview? get nextReview;
 /// Create a copy of VocabularyWord
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $VocabularyWordCopyWith<VocabularyWord> get copyWith => _$VocabularyWordCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VocabularyWord&&(identical(other.id, id) || other.id == id)&&(identical(other.vocabularyItemId, vocabularyItemId) || other.vocabularyItemId == vocabularyItemId)&&(identical(other.language, language) || other.language == language)&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.partOfSpeech, partOfSpeech) || other.partOfSpeech == partOfSpeech)&&(identical(other.surfaceForm, surfaceForm) || other.surfaceForm == surfaceForm)&&(identical(other.sourceContentItemId, sourceContentItemId) || other.sourceContentItemId == sourceContentItemId)&&(identical(other.sourceTitle, sourceTitle) || other.sourceTitle == sourceTitle)&&(identical(other.sentenceId, sentenceId) || other.sentenceId == sentenceId)&&(identical(other.sentence, sentence) || other.sentence == sentence)&&(identical(other.meaning, meaning) || other.meaning == meaning)&&(identical(other.meaningText, meaningText) || other.meaningText == meaningText)&&(identical(other.ease, ease) || other.ease == ease)&&(identical(other.intervalDays, intervalDays) || other.intervalDays == intervalDays)&&(identical(other.repetitions, repetitions) || other.repetitions == repetitions)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.lastReviewedAt, lastReviewedAt) || other.lastReviewedAt == lastReviewedAt)&&(identical(other.due, due) || other.due == due));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VocabularyWord&&(identical(other.id, id) || other.id == id)&&(identical(other.vocabularyItemId, vocabularyItemId) || other.vocabularyItemId == vocabularyItemId)&&(identical(other.language, language) || other.language == language)&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.partOfSpeech, partOfSpeech) || other.partOfSpeech == partOfSpeech)&&(identical(other.surfaceForm, surfaceForm) || other.surfaceForm == surfaceForm)&&(identical(other.sourceContentItemId, sourceContentItemId) || other.sourceContentItemId == sourceContentItemId)&&(identical(other.sourceTitle, sourceTitle) || other.sourceTitle == sourceTitle)&&(identical(other.sentenceId, sentenceId) || other.sentenceId == sentenceId)&&(identical(other.sentence, sentence) || other.sentence == sentence)&&(identical(other.meaning, meaning) || other.meaning == meaning)&&(identical(other.meaningText, meaningText) || other.meaningText == meaningText)&&(identical(other.ease, ease) || other.ease == ease)&&(identical(other.intervalDays, intervalDays) || other.intervalDays == intervalDays)&&(identical(other.repetitions, repetitions) || other.repetitions == repetitions)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.lastReviewedAt, lastReviewedAt) || other.lastReviewedAt == lastReviewedAt)&&(identical(other.due, due) || other.due == due)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt)&&(identical(other.nextReview, nextReview) || other.nextReview == nextReview));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,vocabularyItemId,language,lemma,partOfSpeech,surfaceForm,sourceContentItemId,sourceTitle,sentenceId,sentence,meaning,meaningText,ease,intervalDays,repetitions,dueAt,lastReviewedAt,due);
+int get hashCode => Object.hashAll([runtimeType,id,vocabularyItemId,language,lemma,partOfSpeech,surfaceForm,sourceContentItemId,sourceTitle,sentenceId,sentence,meaning,meaningText,ease,intervalDays,repetitions,dueAt,lastReviewedAt,due,savedAt,nextReview]);
 
 @override
 String toString() {
-  return 'VocabularyWord(id: $id, vocabularyItemId: $vocabularyItemId, language: $language, lemma: $lemma, partOfSpeech: $partOfSpeech, surfaceForm: $surfaceForm, sourceContentItemId: $sourceContentItemId, sourceTitle: $sourceTitle, sentenceId: $sentenceId, sentence: $sentence, meaning: $meaning, meaningText: $meaningText, ease: $ease, intervalDays: $intervalDays, repetitions: $repetitions, dueAt: $dueAt, lastReviewedAt: $lastReviewedAt, due: $due)';
+  return 'VocabularyWord(id: $id, vocabularyItemId: $vocabularyItemId, language: $language, lemma: $lemma, partOfSpeech: $partOfSpeech, surfaceForm: $surfaceForm, sourceContentItemId: $sourceContentItemId, sourceTitle: $sourceTitle, sentenceId: $sentenceId, sentence: $sentence, meaning: $meaning, meaningText: $meaningText, ease: $ease, intervalDays: $intervalDays, repetitions: $repetitions, dueAt: $dueAt, lastReviewedAt: $lastReviewedAt, due: $due, savedAt: $savedAt, nextReview: $nextReview)';
 }
 
 
@@ -48,11 +48,11 @@ abstract mixin class $VocabularyWordCopyWith<$Res>  {
   factory $VocabularyWordCopyWith(VocabularyWord value, $Res Function(VocabularyWord) _then) = _$VocabularyWordCopyWithImpl;
 @useResult
 $Res call({
- int? id, int? vocabularyItemId, String? language, String? lemma, String? partOfSpeech, String? surfaceForm, int? sourceContentItemId, String? sourceTitle, int? sentenceId, String? sentence, WordMeaning? meaning, String? meaningText, double? ease, int? intervalDays, int? repetitions, DateTime? dueAt, DateTime? lastReviewedAt, bool? due
+ int? id, int? vocabularyItemId, String? language, String? lemma, String? partOfSpeech, String? surfaceForm, int? sourceContentItemId, String? sourceTitle, int? sentenceId, String? sentence, WordMeaning? meaning, String? meaningText, double? ease, int? intervalDays, int? repetitions, DateTime? dueAt, DateTime? lastReviewedAt, bool? due, DateTime? savedAt, NextReview? nextReview
 });
 
 
-$WordMeaningCopyWith<$Res>? get meaning;
+$WordMeaningCopyWith<$Res>? get meaning;$NextReviewCopyWith<$Res>? get nextReview;
 
 }
 /// @nodoc
@@ -65,7 +65,7 @@ class _$VocabularyWordCopyWithImpl<$Res>
 
 /// Create a copy of VocabularyWord
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? vocabularyItemId = freezed,Object? language = freezed,Object? lemma = freezed,Object? partOfSpeech = freezed,Object? surfaceForm = freezed,Object? sourceContentItemId = freezed,Object? sourceTitle = freezed,Object? sentenceId = freezed,Object? sentence = freezed,Object? meaning = freezed,Object? meaningText = freezed,Object? ease = freezed,Object? intervalDays = freezed,Object? repetitions = freezed,Object? dueAt = freezed,Object? lastReviewedAt = freezed,Object? due = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? vocabularyItemId = freezed,Object? language = freezed,Object? lemma = freezed,Object? partOfSpeech = freezed,Object? surfaceForm = freezed,Object? sourceContentItemId = freezed,Object? sourceTitle = freezed,Object? sentenceId = freezed,Object? sentence = freezed,Object? meaning = freezed,Object? meaningText = freezed,Object? ease = freezed,Object? intervalDays = freezed,Object? repetitions = freezed,Object? dueAt = freezed,Object? lastReviewedAt = freezed,Object? due = freezed,Object? savedAt = freezed,Object? nextReview = freezed,}) {
   return _then(_self.copyWith(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,vocabularyItemId: freezed == vocabularyItemId ? _self.vocabularyItemId : vocabularyItemId // ignore: cast_nullable_to_non_nullable
@@ -85,7 +85,9 @@ as int?,repetitions: freezed == repetitions ? _self.repetitions : repetitions //
 as int?,dueAt: freezed == dueAt ? _self.dueAt : dueAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastReviewedAt: freezed == lastReviewedAt ? _self.lastReviewedAt : lastReviewedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,due: freezed == due ? _self.due : due // ignore: cast_nullable_to_non_nullable
-as bool?,
+as bool?,savedAt: freezed == savedAt ? _self.savedAt : savedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,nextReview: freezed == nextReview ? _self.nextReview : nextReview // ignore: cast_nullable_to_non_nullable
+as NextReview?,
   ));
 }
 /// Create a copy of VocabularyWord
@@ -99,6 +101,18 @@ $WordMeaningCopyWith<$Res>? get meaning {
 
   return $WordMeaningCopyWith<$Res>(_self.meaning!, (value) {
     return _then(_self.copyWith(meaning: value));
+  });
+}/// Create a copy of VocabularyWord
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$NextReviewCopyWith<$Res>? get nextReview {
+    if (_self.nextReview == null) {
+    return null;
+  }
+
+  return $NextReviewCopyWith<$Res>(_self.nextReview!, (value) {
+    return _then(_self.copyWith(nextReview: value));
   });
 }
 }
@@ -182,10 +196,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  int? vocabularyItemId,  String? language,  String? lemma,  String? partOfSpeech,  String? surfaceForm,  int? sourceContentItemId,  String? sourceTitle,  int? sentenceId,  String? sentence,  WordMeaning? meaning,  String? meaningText,  double? ease,  int? intervalDays,  int? repetitions,  DateTime? dueAt,  DateTime? lastReviewedAt,  bool? due)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  int? vocabularyItemId,  String? language,  String? lemma,  String? partOfSpeech,  String? surfaceForm,  int? sourceContentItemId,  String? sourceTitle,  int? sentenceId,  String? sentence,  WordMeaning? meaning,  String? meaningText,  double? ease,  int? intervalDays,  int? repetitions,  DateTime? dueAt,  DateTime? lastReviewedAt,  bool? due,  DateTime? savedAt,  NextReview? nextReview)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _VocabularyWord() when $default != null:
-return $default(_that.id,_that.vocabularyItemId,_that.language,_that.lemma,_that.partOfSpeech,_that.surfaceForm,_that.sourceContentItemId,_that.sourceTitle,_that.sentenceId,_that.sentence,_that.meaning,_that.meaningText,_that.ease,_that.intervalDays,_that.repetitions,_that.dueAt,_that.lastReviewedAt,_that.due);case _:
+return $default(_that.id,_that.vocabularyItemId,_that.language,_that.lemma,_that.partOfSpeech,_that.surfaceForm,_that.sourceContentItemId,_that.sourceTitle,_that.sentenceId,_that.sentence,_that.meaning,_that.meaningText,_that.ease,_that.intervalDays,_that.repetitions,_that.dueAt,_that.lastReviewedAt,_that.due,_that.savedAt,_that.nextReview);case _:
   return orElse();
 
 }
@@ -203,10 +217,10 @@ return $default(_that.id,_that.vocabularyItemId,_that.language,_that.lemma,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  int? vocabularyItemId,  String? language,  String? lemma,  String? partOfSpeech,  String? surfaceForm,  int? sourceContentItemId,  String? sourceTitle,  int? sentenceId,  String? sentence,  WordMeaning? meaning,  String? meaningText,  double? ease,  int? intervalDays,  int? repetitions,  DateTime? dueAt,  DateTime? lastReviewedAt,  bool? due)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  int? vocabularyItemId,  String? language,  String? lemma,  String? partOfSpeech,  String? surfaceForm,  int? sourceContentItemId,  String? sourceTitle,  int? sentenceId,  String? sentence,  WordMeaning? meaning,  String? meaningText,  double? ease,  int? intervalDays,  int? repetitions,  DateTime? dueAt,  DateTime? lastReviewedAt,  bool? due,  DateTime? savedAt,  NextReview? nextReview)  $default,) {final _that = this;
 switch (_that) {
 case _VocabularyWord():
-return $default(_that.id,_that.vocabularyItemId,_that.language,_that.lemma,_that.partOfSpeech,_that.surfaceForm,_that.sourceContentItemId,_that.sourceTitle,_that.sentenceId,_that.sentence,_that.meaning,_that.meaningText,_that.ease,_that.intervalDays,_that.repetitions,_that.dueAt,_that.lastReviewedAt,_that.due);case _:
+return $default(_that.id,_that.vocabularyItemId,_that.language,_that.lemma,_that.partOfSpeech,_that.surfaceForm,_that.sourceContentItemId,_that.sourceTitle,_that.sentenceId,_that.sentence,_that.meaning,_that.meaningText,_that.ease,_that.intervalDays,_that.repetitions,_that.dueAt,_that.lastReviewedAt,_that.due,_that.savedAt,_that.nextReview);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -223,10 +237,10 @@ return $default(_that.id,_that.vocabularyItemId,_that.language,_that.lemma,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  int? vocabularyItemId,  String? language,  String? lemma,  String? partOfSpeech,  String? surfaceForm,  int? sourceContentItemId,  String? sourceTitle,  int? sentenceId,  String? sentence,  WordMeaning? meaning,  String? meaningText,  double? ease,  int? intervalDays,  int? repetitions,  DateTime? dueAt,  DateTime? lastReviewedAt,  bool? due)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  int? vocabularyItemId,  String? language,  String? lemma,  String? partOfSpeech,  String? surfaceForm,  int? sourceContentItemId,  String? sourceTitle,  int? sentenceId,  String? sentence,  WordMeaning? meaning,  String? meaningText,  double? ease,  int? intervalDays,  int? repetitions,  DateTime? dueAt,  DateTime? lastReviewedAt,  bool? due,  DateTime? savedAt,  NextReview? nextReview)?  $default,) {final _that = this;
 switch (_that) {
 case _VocabularyWord() when $default != null:
-return $default(_that.id,_that.vocabularyItemId,_that.language,_that.lemma,_that.partOfSpeech,_that.surfaceForm,_that.sourceContentItemId,_that.sourceTitle,_that.sentenceId,_that.sentence,_that.meaning,_that.meaningText,_that.ease,_that.intervalDays,_that.repetitions,_that.dueAt,_that.lastReviewedAt,_that.due);case _:
+return $default(_that.id,_that.vocabularyItemId,_that.language,_that.lemma,_that.partOfSpeech,_that.surfaceForm,_that.sourceContentItemId,_that.sourceTitle,_that.sentenceId,_that.sentence,_that.meaning,_that.meaningText,_that.ease,_that.intervalDays,_that.repetitions,_that.dueAt,_that.lastReviewedAt,_that.due,_that.savedAt,_that.nextReview);case _:
   return null;
 
 }
@@ -238,7 +252,7 @@ return $default(_that.id,_that.vocabularyItemId,_that.language,_that.lemma,_that
 @JsonSerializable()
 
 class _VocabularyWord implements VocabularyWord {
-  const _VocabularyWord({this.id, this.vocabularyItemId, this.language, this.lemma, this.partOfSpeech, this.surfaceForm, this.sourceContentItemId, this.sourceTitle, this.sentenceId, this.sentence, this.meaning, this.meaningText, this.ease, this.intervalDays, this.repetitions, this.dueAt, this.lastReviewedAt, this.due});
+  const _VocabularyWord({this.id, this.vocabularyItemId, this.language, this.lemma, this.partOfSpeech, this.surfaceForm, this.sourceContentItemId, this.sourceTitle, this.sentenceId, this.sentence, this.meaning, this.meaningText, this.ease, this.intervalDays, this.repetitions, this.dueAt, this.lastReviewedAt, this.due, this.savedAt, this.nextReview});
   factory _VocabularyWord.fromJson(Map<String, dynamic> json) => _$VocabularyWordFromJson(json);
 
 @override final  int? id;
@@ -259,6 +273,8 @@ class _VocabularyWord implements VocabularyWord {
 @override final  DateTime? dueAt;
 @override final  DateTime? lastReviewedAt;
 @override final  bool? due;
+@override final  DateTime? savedAt;
+@override final  NextReview? nextReview;
 
 /// Create a copy of VocabularyWord
 /// with the given fields replaced by the non-null parameter values.
@@ -273,16 +289,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _VocabularyWord&&(identical(other.id, id) || other.id == id)&&(identical(other.vocabularyItemId, vocabularyItemId) || other.vocabularyItemId == vocabularyItemId)&&(identical(other.language, language) || other.language == language)&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.partOfSpeech, partOfSpeech) || other.partOfSpeech == partOfSpeech)&&(identical(other.surfaceForm, surfaceForm) || other.surfaceForm == surfaceForm)&&(identical(other.sourceContentItemId, sourceContentItemId) || other.sourceContentItemId == sourceContentItemId)&&(identical(other.sourceTitle, sourceTitle) || other.sourceTitle == sourceTitle)&&(identical(other.sentenceId, sentenceId) || other.sentenceId == sentenceId)&&(identical(other.sentence, sentence) || other.sentence == sentence)&&(identical(other.meaning, meaning) || other.meaning == meaning)&&(identical(other.meaningText, meaningText) || other.meaningText == meaningText)&&(identical(other.ease, ease) || other.ease == ease)&&(identical(other.intervalDays, intervalDays) || other.intervalDays == intervalDays)&&(identical(other.repetitions, repetitions) || other.repetitions == repetitions)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.lastReviewedAt, lastReviewedAt) || other.lastReviewedAt == lastReviewedAt)&&(identical(other.due, due) || other.due == due));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _VocabularyWord&&(identical(other.id, id) || other.id == id)&&(identical(other.vocabularyItemId, vocabularyItemId) || other.vocabularyItemId == vocabularyItemId)&&(identical(other.language, language) || other.language == language)&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.partOfSpeech, partOfSpeech) || other.partOfSpeech == partOfSpeech)&&(identical(other.surfaceForm, surfaceForm) || other.surfaceForm == surfaceForm)&&(identical(other.sourceContentItemId, sourceContentItemId) || other.sourceContentItemId == sourceContentItemId)&&(identical(other.sourceTitle, sourceTitle) || other.sourceTitle == sourceTitle)&&(identical(other.sentenceId, sentenceId) || other.sentenceId == sentenceId)&&(identical(other.sentence, sentence) || other.sentence == sentence)&&(identical(other.meaning, meaning) || other.meaning == meaning)&&(identical(other.meaningText, meaningText) || other.meaningText == meaningText)&&(identical(other.ease, ease) || other.ease == ease)&&(identical(other.intervalDays, intervalDays) || other.intervalDays == intervalDays)&&(identical(other.repetitions, repetitions) || other.repetitions == repetitions)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.lastReviewedAt, lastReviewedAt) || other.lastReviewedAt == lastReviewedAt)&&(identical(other.due, due) || other.due == due)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt)&&(identical(other.nextReview, nextReview) || other.nextReview == nextReview));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,vocabularyItemId,language,lemma,partOfSpeech,surfaceForm,sourceContentItemId,sourceTitle,sentenceId,sentence,meaning,meaningText,ease,intervalDays,repetitions,dueAt,lastReviewedAt,due);
+int get hashCode => Object.hashAll([runtimeType,id,vocabularyItemId,language,lemma,partOfSpeech,surfaceForm,sourceContentItemId,sourceTitle,sentenceId,sentence,meaning,meaningText,ease,intervalDays,repetitions,dueAt,lastReviewedAt,due,savedAt,nextReview]);
 
 @override
 String toString() {
-  return 'VocabularyWord(id: $id, vocabularyItemId: $vocabularyItemId, language: $language, lemma: $lemma, partOfSpeech: $partOfSpeech, surfaceForm: $surfaceForm, sourceContentItemId: $sourceContentItemId, sourceTitle: $sourceTitle, sentenceId: $sentenceId, sentence: $sentence, meaning: $meaning, meaningText: $meaningText, ease: $ease, intervalDays: $intervalDays, repetitions: $repetitions, dueAt: $dueAt, lastReviewedAt: $lastReviewedAt, due: $due)';
+  return 'VocabularyWord(id: $id, vocabularyItemId: $vocabularyItemId, language: $language, lemma: $lemma, partOfSpeech: $partOfSpeech, surfaceForm: $surfaceForm, sourceContentItemId: $sourceContentItemId, sourceTitle: $sourceTitle, sentenceId: $sentenceId, sentence: $sentence, meaning: $meaning, meaningText: $meaningText, ease: $ease, intervalDays: $intervalDays, repetitions: $repetitions, dueAt: $dueAt, lastReviewedAt: $lastReviewedAt, due: $due, savedAt: $savedAt, nextReview: $nextReview)';
 }
 
 
@@ -293,11 +309,11 @@ abstract mixin class _$VocabularyWordCopyWith<$Res> implements $VocabularyWordCo
   factory _$VocabularyWordCopyWith(_VocabularyWord value, $Res Function(_VocabularyWord) _then) = __$VocabularyWordCopyWithImpl;
 @override @useResult
 $Res call({
- int? id, int? vocabularyItemId, String? language, String? lemma, String? partOfSpeech, String? surfaceForm, int? sourceContentItemId, String? sourceTitle, int? sentenceId, String? sentence, WordMeaning? meaning, String? meaningText, double? ease, int? intervalDays, int? repetitions, DateTime? dueAt, DateTime? lastReviewedAt, bool? due
+ int? id, int? vocabularyItemId, String? language, String? lemma, String? partOfSpeech, String? surfaceForm, int? sourceContentItemId, String? sourceTitle, int? sentenceId, String? sentence, WordMeaning? meaning, String? meaningText, double? ease, int? intervalDays, int? repetitions, DateTime? dueAt, DateTime? lastReviewedAt, bool? due, DateTime? savedAt, NextReview? nextReview
 });
 
 
-@override $WordMeaningCopyWith<$Res>? get meaning;
+@override $WordMeaningCopyWith<$Res>? get meaning;@override $NextReviewCopyWith<$Res>? get nextReview;
 
 }
 /// @nodoc
@@ -310,7 +326,7 @@ class __$VocabularyWordCopyWithImpl<$Res>
 
 /// Create a copy of VocabularyWord
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? vocabularyItemId = freezed,Object? language = freezed,Object? lemma = freezed,Object? partOfSpeech = freezed,Object? surfaceForm = freezed,Object? sourceContentItemId = freezed,Object? sourceTitle = freezed,Object? sentenceId = freezed,Object? sentence = freezed,Object? meaning = freezed,Object? meaningText = freezed,Object? ease = freezed,Object? intervalDays = freezed,Object? repetitions = freezed,Object? dueAt = freezed,Object? lastReviewedAt = freezed,Object? due = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? vocabularyItemId = freezed,Object? language = freezed,Object? lemma = freezed,Object? partOfSpeech = freezed,Object? surfaceForm = freezed,Object? sourceContentItemId = freezed,Object? sourceTitle = freezed,Object? sentenceId = freezed,Object? sentence = freezed,Object? meaning = freezed,Object? meaningText = freezed,Object? ease = freezed,Object? intervalDays = freezed,Object? repetitions = freezed,Object? dueAt = freezed,Object? lastReviewedAt = freezed,Object? due = freezed,Object? savedAt = freezed,Object? nextReview = freezed,}) {
   return _then(_VocabularyWord(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,vocabularyItemId: freezed == vocabularyItemId ? _self.vocabularyItemId : vocabularyItemId // ignore: cast_nullable_to_non_nullable
@@ -330,7 +346,9 @@ as int?,repetitions: freezed == repetitions ? _self.repetitions : repetitions //
 as int?,dueAt: freezed == dueAt ? _self.dueAt : dueAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastReviewedAt: freezed == lastReviewedAt ? _self.lastReviewedAt : lastReviewedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,due: freezed == due ? _self.due : due // ignore: cast_nullable_to_non_nullable
-as bool?,
+as bool?,savedAt: freezed == savedAt ? _self.savedAt : savedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,nextReview: freezed == nextReview ? _self.nextReview : nextReview // ignore: cast_nullable_to_non_nullable
+as NextReview?,
   ));
 }
 
@@ -345,6 +363,18 @@ $WordMeaningCopyWith<$Res>? get meaning {
 
   return $WordMeaningCopyWith<$Res>(_self.meaning!, (value) {
     return _then(_self.copyWith(meaning: value));
+  });
+}/// Create a copy of VocabularyWord
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$NextReviewCopyWith<$Res>? get nextReview {
+    if (_self.nextReview == null) {
+    return null;
+  }
+
+  return $NextReviewCopyWith<$Res>(_self.nextReview!, (value) {
+    return _then(_self.copyWith(nextReview: value));
   });
 }
 }

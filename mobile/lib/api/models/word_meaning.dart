@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'example.dart';
+import 'word_part.dart';
 
 part 'word_meaning.freezed.dart';
 part 'word_meaning.g.dart';
@@ -19,6 +20,9 @@ abstract class WordMeaning with _$WordMeaning {
     required Example example,
     required String cefrLevel,
     String? gender,
+    List<WordPart>? parts,
+    String? sentenceTranslation,
+    String? tip,
   }) = _WordMeaning;
   
   factory WordMeaning.fromJson(Map<String, Object?> json) => _$WordMeaningFromJson(json);

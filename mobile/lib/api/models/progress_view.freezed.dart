@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProgressView {
 
- String? get language; String? get cefrLevel; String? get cefrLevelSource; int? get streakDays; bool? get activeToday; int? get todayMinutes; int? get dailyGoalMinutes; int? get wordsSaved; int? get wordsMastered; int? get wordsDue; int? get lessonsCompleted; double? get averageLessonScore; List<WeakArea>? get weakAreas; List<DayCount>? get articlesPerDay;
+ String? get language; String? get cefrLevel; String? get cefrLevelSource; int? get streakDays; bool? get activeToday; int? get todayMinutes; int? get dailyGoalMinutes; int? get wordsSaved; int? get wordsMastered; int? get wordsDue; int? get lessonsCompleted; double? get averageLessonScore; List<WeakArea>? get weakAreas; List<DayCount>? get articlesPerDay; List<DayMinutes>? get week;
 /// Create a copy of ProgressView
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $ProgressViewCopyWith<ProgressView> get copyWith => _$ProgressViewCopyWithImpl<P
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProgressView&&(identical(other.language, language) || other.language == language)&&(identical(other.cefrLevel, cefrLevel) || other.cefrLevel == cefrLevel)&&(identical(other.cefrLevelSource, cefrLevelSource) || other.cefrLevelSource == cefrLevelSource)&&(identical(other.streakDays, streakDays) || other.streakDays == streakDays)&&(identical(other.activeToday, activeToday) || other.activeToday == activeToday)&&(identical(other.todayMinutes, todayMinutes) || other.todayMinutes == todayMinutes)&&(identical(other.dailyGoalMinutes, dailyGoalMinutes) || other.dailyGoalMinutes == dailyGoalMinutes)&&(identical(other.wordsSaved, wordsSaved) || other.wordsSaved == wordsSaved)&&(identical(other.wordsMastered, wordsMastered) || other.wordsMastered == wordsMastered)&&(identical(other.wordsDue, wordsDue) || other.wordsDue == wordsDue)&&(identical(other.lessonsCompleted, lessonsCompleted) || other.lessonsCompleted == lessonsCompleted)&&(identical(other.averageLessonScore, averageLessonScore) || other.averageLessonScore == averageLessonScore)&&const DeepCollectionEquality().equals(other.weakAreas, weakAreas)&&const DeepCollectionEquality().equals(other.articlesPerDay, articlesPerDay));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProgressView&&(identical(other.language, language) || other.language == language)&&(identical(other.cefrLevel, cefrLevel) || other.cefrLevel == cefrLevel)&&(identical(other.cefrLevelSource, cefrLevelSource) || other.cefrLevelSource == cefrLevelSource)&&(identical(other.streakDays, streakDays) || other.streakDays == streakDays)&&(identical(other.activeToday, activeToday) || other.activeToday == activeToday)&&(identical(other.todayMinutes, todayMinutes) || other.todayMinutes == todayMinutes)&&(identical(other.dailyGoalMinutes, dailyGoalMinutes) || other.dailyGoalMinutes == dailyGoalMinutes)&&(identical(other.wordsSaved, wordsSaved) || other.wordsSaved == wordsSaved)&&(identical(other.wordsMastered, wordsMastered) || other.wordsMastered == wordsMastered)&&(identical(other.wordsDue, wordsDue) || other.wordsDue == wordsDue)&&(identical(other.lessonsCompleted, lessonsCompleted) || other.lessonsCompleted == lessonsCompleted)&&(identical(other.averageLessonScore, averageLessonScore) || other.averageLessonScore == averageLessonScore)&&const DeepCollectionEquality().equals(other.weakAreas, weakAreas)&&const DeepCollectionEquality().equals(other.articlesPerDay, articlesPerDay)&&const DeepCollectionEquality().equals(other.week, week));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,language,cefrLevel,cefrLevelSource,streakDays,activeToday,todayMinutes,dailyGoalMinutes,wordsSaved,wordsMastered,wordsDue,lessonsCompleted,averageLessonScore,const DeepCollectionEquality().hash(weakAreas),const DeepCollectionEquality().hash(articlesPerDay));
+int get hashCode => Object.hash(runtimeType,language,cefrLevel,cefrLevelSource,streakDays,activeToday,todayMinutes,dailyGoalMinutes,wordsSaved,wordsMastered,wordsDue,lessonsCompleted,averageLessonScore,const DeepCollectionEquality().hash(weakAreas),const DeepCollectionEquality().hash(articlesPerDay),const DeepCollectionEquality().hash(week));
 
 @override
 String toString() {
-  return 'ProgressView(language: $language, cefrLevel: $cefrLevel, cefrLevelSource: $cefrLevelSource, streakDays: $streakDays, activeToday: $activeToday, todayMinutes: $todayMinutes, dailyGoalMinutes: $dailyGoalMinutes, wordsSaved: $wordsSaved, wordsMastered: $wordsMastered, wordsDue: $wordsDue, lessonsCompleted: $lessonsCompleted, averageLessonScore: $averageLessonScore, weakAreas: $weakAreas, articlesPerDay: $articlesPerDay)';
+  return 'ProgressView(language: $language, cefrLevel: $cefrLevel, cefrLevelSource: $cefrLevelSource, streakDays: $streakDays, activeToday: $activeToday, todayMinutes: $todayMinutes, dailyGoalMinutes: $dailyGoalMinutes, wordsSaved: $wordsSaved, wordsMastered: $wordsMastered, wordsDue: $wordsDue, lessonsCompleted: $lessonsCompleted, averageLessonScore: $averageLessonScore, weakAreas: $weakAreas, articlesPerDay: $articlesPerDay, week: $week)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $ProgressViewCopyWith<$Res>  {
   factory $ProgressViewCopyWith(ProgressView value, $Res Function(ProgressView) _then) = _$ProgressViewCopyWithImpl;
 @useResult
 $Res call({
- String? language, String? cefrLevel, String? cefrLevelSource, int? streakDays, bool? activeToday, int? todayMinutes, int? dailyGoalMinutes, int? wordsSaved, int? wordsMastered, int? wordsDue, int? lessonsCompleted, double? averageLessonScore, List<WeakArea>? weakAreas, List<DayCount>? articlesPerDay
+ String? language, String? cefrLevel, String? cefrLevelSource, int? streakDays, bool? activeToday, int? todayMinutes, int? dailyGoalMinutes, int? wordsSaved, int? wordsMastered, int? wordsDue, int? lessonsCompleted, double? averageLessonScore, List<WeakArea>? weakAreas, List<DayCount>? articlesPerDay, List<DayMinutes>? week
 });
 
 
@@ -65,7 +65,7 @@ class _$ProgressViewCopyWithImpl<$Res>
 
 /// Create a copy of ProgressView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? language = freezed,Object? cefrLevel = freezed,Object? cefrLevelSource = freezed,Object? streakDays = freezed,Object? activeToday = freezed,Object? todayMinutes = freezed,Object? dailyGoalMinutes = freezed,Object? wordsSaved = freezed,Object? wordsMastered = freezed,Object? wordsDue = freezed,Object? lessonsCompleted = freezed,Object? averageLessonScore = freezed,Object? weakAreas = freezed,Object? articlesPerDay = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? language = freezed,Object? cefrLevel = freezed,Object? cefrLevelSource = freezed,Object? streakDays = freezed,Object? activeToday = freezed,Object? todayMinutes = freezed,Object? dailyGoalMinutes = freezed,Object? wordsSaved = freezed,Object? wordsMastered = freezed,Object? wordsDue = freezed,Object? lessonsCompleted = freezed,Object? averageLessonScore = freezed,Object? weakAreas = freezed,Object? articlesPerDay = freezed,Object? week = freezed,}) {
   return _then(_self.copyWith(
 language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String?,cefrLevel: freezed == cefrLevel ? _self.cefrLevel : cefrLevel // ignore: cast_nullable_to_non_nullable
@@ -81,7 +81,8 @@ as int?,lessonsCompleted: freezed == lessonsCompleted ? _self.lessonsCompleted :
 as int?,averageLessonScore: freezed == averageLessonScore ? _self.averageLessonScore : averageLessonScore // ignore: cast_nullable_to_non_nullable
 as double?,weakAreas: freezed == weakAreas ? _self.weakAreas : weakAreas // ignore: cast_nullable_to_non_nullable
 as List<WeakArea>?,articlesPerDay: freezed == articlesPerDay ? _self.articlesPerDay : articlesPerDay // ignore: cast_nullable_to_non_nullable
-as List<DayCount>?,
+as List<DayCount>?,week: freezed == week ? _self.week : week // ignore: cast_nullable_to_non_nullable
+as List<DayMinutes>?,
   ));
 }
 
@@ -166,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? language,  String? cefrLevel,  String? cefrLevelSource,  int? streakDays,  bool? activeToday,  int? todayMinutes,  int? dailyGoalMinutes,  int? wordsSaved,  int? wordsMastered,  int? wordsDue,  int? lessonsCompleted,  double? averageLessonScore,  List<WeakArea>? weakAreas,  List<DayCount>? articlesPerDay)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? language,  String? cefrLevel,  String? cefrLevelSource,  int? streakDays,  bool? activeToday,  int? todayMinutes,  int? dailyGoalMinutes,  int? wordsSaved,  int? wordsMastered,  int? wordsDue,  int? lessonsCompleted,  double? averageLessonScore,  List<WeakArea>? weakAreas,  List<DayCount>? articlesPerDay,  List<DayMinutes>? week)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProgressView() when $default != null:
-return $default(_that.language,_that.cefrLevel,_that.cefrLevelSource,_that.streakDays,_that.activeToday,_that.todayMinutes,_that.dailyGoalMinutes,_that.wordsSaved,_that.wordsMastered,_that.wordsDue,_that.lessonsCompleted,_that.averageLessonScore,_that.weakAreas,_that.articlesPerDay);case _:
+return $default(_that.language,_that.cefrLevel,_that.cefrLevelSource,_that.streakDays,_that.activeToday,_that.todayMinutes,_that.dailyGoalMinutes,_that.wordsSaved,_that.wordsMastered,_that.wordsDue,_that.lessonsCompleted,_that.averageLessonScore,_that.weakAreas,_that.articlesPerDay,_that.week);case _:
   return orElse();
 
 }
@@ -187,10 +188,10 @@ return $default(_that.language,_that.cefrLevel,_that.cefrLevelSource,_that.strea
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? language,  String? cefrLevel,  String? cefrLevelSource,  int? streakDays,  bool? activeToday,  int? todayMinutes,  int? dailyGoalMinutes,  int? wordsSaved,  int? wordsMastered,  int? wordsDue,  int? lessonsCompleted,  double? averageLessonScore,  List<WeakArea>? weakAreas,  List<DayCount>? articlesPerDay)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? language,  String? cefrLevel,  String? cefrLevelSource,  int? streakDays,  bool? activeToday,  int? todayMinutes,  int? dailyGoalMinutes,  int? wordsSaved,  int? wordsMastered,  int? wordsDue,  int? lessonsCompleted,  double? averageLessonScore,  List<WeakArea>? weakAreas,  List<DayCount>? articlesPerDay,  List<DayMinutes>? week)  $default,) {final _that = this;
 switch (_that) {
 case _ProgressView():
-return $default(_that.language,_that.cefrLevel,_that.cefrLevelSource,_that.streakDays,_that.activeToday,_that.todayMinutes,_that.dailyGoalMinutes,_that.wordsSaved,_that.wordsMastered,_that.wordsDue,_that.lessonsCompleted,_that.averageLessonScore,_that.weakAreas,_that.articlesPerDay);case _:
+return $default(_that.language,_that.cefrLevel,_that.cefrLevelSource,_that.streakDays,_that.activeToday,_that.todayMinutes,_that.dailyGoalMinutes,_that.wordsSaved,_that.wordsMastered,_that.wordsDue,_that.lessonsCompleted,_that.averageLessonScore,_that.weakAreas,_that.articlesPerDay,_that.week);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +208,10 @@ return $default(_that.language,_that.cefrLevel,_that.cefrLevelSource,_that.strea
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? language,  String? cefrLevel,  String? cefrLevelSource,  int? streakDays,  bool? activeToday,  int? todayMinutes,  int? dailyGoalMinutes,  int? wordsSaved,  int? wordsMastered,  int? wordsDue,  int? lessonsCompleted,  double? averageLessonScore,  List<WeakArea>? weakAreas,  List<DayCount>? articlesPerDay)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? language,  String? cefrLevel,  String? cefrLevelSource,  int? streakDays,  bool? activeToday,  int? todayMinutes,  int? dailyGoalMinutes,  int? wordsSaved,  int? wordsMastered,  int? wordsDue,  int? lessonsCompleted,  double? averageLessonScore,  List<WeakArea>? weakAreas,  List<DayCount>? articlesPerDay,  List<DayMinutes>? week)?  $default,) {final _that = this;
 switch (_that) {
 case _ProgressView() when $default != null:
-return $default(_that.language,_that.cefrLevel,_that.cefrLevelSource,_that.streakDays,_that.activeToday,_that.todayMinutes,_that.dailyGoalMinutes,_that.wordsSaved,_that.wordsMastered,_that.wordsDue,_that.lessonsCompleted,_that.averageLessonScore,_that.weakAreas,_that.articlesPerDay);case _:
+return $default(_that.language,_that.cefrLevel,_that.cefrLevelSource,_that.streakDays,_that.activeToday,_that.todayMinutes,_that.dailyGoalMinutes,_that.wordsSaved,_that.wordsMastered,_that.wordsDue,_that.lessonsCompleted,_that.averageLessonScore,_that.weakAreas,_that.articlesPerDay,_that.week);case _:
   return null;
 
 }
@@ -222,7 +223,7 @@ return $default(_that.language,_that.cefrLevel,_that.cefrLevelSource,_that.strea
 @JsonSerializable()
 
 class _ProgressView implements ProgressView {
-  const _ProgressView({this.language, this.cefrLevel, this.cefrLevelSource, this.streakDays, this.activeToday, this.todayMinutes, this.dailyGoalMinutes, this.wordsSaved, this.wordsMastered, this.wordsDue, this.lessonsCompleted, this.averageLessonScore, final  List<WeakArea>? weakAreas, final  List<DayCount>? articlesPerDay}): _weakAreas = weakAreas,_articlesPerDay = articlesPerDay;
+  const _ProgressView({this.language, this.cefrLevel, this.cefrLevelSource, this.streakDays, this.activeToday, this.todayMinutes, this.dailyGoalMinutes, this.wordsSaved, this.wordsMastered, this.wordsDue, this.lessonsCompleted, this.averageLessonScore, final  List<WeakArea>? weakAreas, final  List<DayCount>? articlesPerDay, final  List<DayMinutes>? week}): _weakAreas = weakAreas,_articlesPerDay = articlesPerDay,_week = week;
   factory _ProgressView.fromJson(Map<String, dynamic> json) => _$ProgressViewFromJson(json);
 
 @override final  String? language;
@@ -255,6 +256,15 @@ class _ProgressView implements ProgressView {
   return EqualUnmodifiableListView(value);
 }
 
+ final  List<DayMinutes>? _week;
+@override List<DayMinutes>? get week {
+  final value = _week;
+  if (value == null) return null;
+  if (_week is EqualUnmodifiableListView) return _week;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
 
 /// Create a copy of ProgressView
 /// with the given fields replaced by the non-null parameter values.
@@ -269,16 +279,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProgressView&&(identical(other.language, language) || other.language == language)&&(identical(other.cefrLevel, cefrLevel) || other.cefrLevel == cefrLevel)&&(identical(other.cefrLevelSource, cefrLevelSource) || other.cefrLevelSource == cefrLevelSource)&&(identical(other.streakDays, streakDays) || other.streakDays == streakDays)&&(identical(other.activeToday, activeToday) || other.activeToday == activeToday)&&(identical(other.todayMinutes, todayMinutes) || other.todayMinutes == todayMinutes)&&(identical(other.dailyGoalMinutes, dailyGoalMinutes) || other.dailyGoalMinutes == dailyGoalMinutes)&&(identical(other.wordsSaved, wordsSaved) || other.wordsSaved == wordsSaved)&&(identical(other.wordsMastered, wordsMastered) || other.wordsMastered == wordsMastered)&&(identical(other.wordsDue, wordsDue) || other.wordsDue == wordsDue)&&(identical(other.lessonsCompleted, lessonsCompleted) || other.lessonsCompleted == lessonsCompleted)&&(identical(other.averageLessonScore, averageLessonScore) || other.averageLessonScore == averageLessonScore)&&const DeepCollectionEquality().equals(other._weakAreas, _weakAreas)&&const DeepCollectionEquality().equals(other._articlesPerDay, _articlesPerDay));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProgressView&&(identical(other.language, language) || other.language == language)&&(identical(other.cefrLevel, cefrLevel) || other.cefrLevel == cefrLevel)&&(identical(other.cefrLevelSource, cefrLevelSource) || other.cefrLevelSource == cefrLevelSource)&&(identical(other.streakDays, streakDays) || other.streakDays == streakDays)&&(identical(other.activeToday, activeToday) || other.activeToday == activeToday)&&(identical(other.todayMinutes, todayMinutes) || other.todayMinutes == todayMinutes)&&(identical(other.dailyGoalMinutes, dailyGoalMinutes) || other.dailyGoalMinutes == dailyGoalMinutes)&&(identical(other.wordsSaved, wordsSaved) || other.wordsSaved == wordsSaved)&&(identical(other.wordsMastered, wordsMastered) || other.wordsMastered == wordsMastered)&&(identical(other.wordsDue, wordsDue) || other.wordsDue == wordsDue)&&(identical(other.lessonsCompleted, lessonsCompleted) || other.lessonsCompleted == lessonsCompleted)&&(identical(other.averageLessonScore, averageLessonScore) || other.averageLessonScore == averageLessonScore)&&const DeepCollectionEquality().equals(other._weakAreas, _weakAreas)&&const DeepCollectionEquality().equals(other._articlesPerDay, _articlesPerDay)&&const DeepCollectionEquality().equals(other._week, _week));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,language,cefrLevel,cefrLevelSource,streakDays,activeToday,todayMinutes,dailyGoalMinutes,wordsSaved,wordsMastered,wordsDue,lessonsCompleted,averageLessonScore,const DeepCollectionEquality().hash(_weakAreas),const DeepCollectionEquality().hash(_articlesPerDay));
+int get hashCode => Object.hash(runtimeType,language,cefrLevel,cefrLevelSource,streakDays,activeToday,todayMinutes,dailyGoalMinutes,wordsSaved,wordsMastered,wordsDue,lessonsCompleted,averageLessonScore,const DeepCollectionEquality().hash(_weakAreas),const DeepCollectionEquality().hash(_articlesPerDay),const DeepCollectionEquality().hash(_week));
 
 @override
 String toString() {
-  return 'ProgressView(language: $language, cefrLevel: $cefrLevel, cefrLevelSource: $cefrLevelSource, streakDays: $streakDays, activeToday: $activeToday, todayMinutes: $todayMinutes, dailyGoalMinutes: $dailyGoalMinutes, wordsSaved: $wordsSaved, wordsMastered: $wordsMastered, wordsDue: $wordsDue, lessonsCompleted: $lessonsCompleted, averageLessonScore: $averageLessonScore, weakAreas: $weakAreas, articlesPerDay: $articlesPerDay)';
+  return 'ProgressView(language: $language, cefrLevel: $cefrLevel, cefrLevelSource: $cefrLevelSource, streakDays: $streakDays, activeToday: $activeToday, todayMinutes: $todayMinutes, dailyGoalMinutes: $dailyGoalMinutes, wordsSaved: $wordsSaved, wordsMastered: $wordsMastered, wordsDue: $wordsDue, lessonsCompleted: $lessonsCompleted, averageLessonScore: $averageLessonScore, weakAreas: $weakAreas, articlesPerDay: $articlesPerDay, week: $week)';
 }
 
 
@@ -289,7 +299,7 @@ abstract mixin class _$ProgressViewCopyWith<$Res> implements $ProgressViewCopyWi
   factory _$ProgressViewCopyWith(_ProgressView value, $Res Function(_ProgressView) _then) = __$ProgressViewCopyWithImpl;
 @override @useResult
 $Res call({
- String? language, String? cefrLevel, String? cefrLevelSource, int? streakDays, bool? activeToday, int? todayMinutes, int? dailyGoalMinutes, int? wordsSaved, int? wordsMastered, int? wordsDue, int? lessonsCompleted, double? averageLessonScore, List<WeakArea>? weakAreas, List<DayCount>? articlesPerDay
+ String? language, String? cefrLevel, String? cefrLevelSource, int? streakDays, bool? activeToday, int? todayMinutes, int? dailyGoalMinutes, int? wordsSaved, int? wordsMastered, int? wordsDue, int? lessonsCompleted, double? averageLessonScore, List<WeakArea>? weakAreas, List<DayCount>? articlesPerDay, List<DayMinutes>? week
 });
 
 
@@ -306,7 +316,7 @@ class __$ProgressViewCopyWithImpl<$Res>
 
 /// Create a copy of ProgressView
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? language = freezed,Object? cefrLevel = freezed,Object? cefrLevelSource = freezed,Object? streakDays = freezed,Object? activeToday = freezed,Object? todayMinutes = freezed,Object? dailyGoalMinutes = freezed,Object? wordsSaved = freezed,Object? wordsMastered = freezed,Object? wordsDue = freezed,Object? lessonsCompleted = freezed,Object? averageLessonScore = freezed,Object? weakAreas = freezed,Object? articlesPerDay = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? language = freezed,Object? cefrLevel = freezed,Object? cefrLevelSource = freezed,Object? streakDays = freezed,Object? activeToday = freezed,Object? todayMinutes = freezed,Object? dailyGoalMinutes = freezed,Object? wordsSaved = freezed,Object? wordsMastered = freezed,Object? wordsDue = freezed,Object? lessonsCompleted = freezed,Object? averageLessonScore = freezed,Object? weakAreas = freezed,Object? articlesPerDay = freezed,Object? week = freezed,}) {
   return _then(_ProgressView(
 language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String?,cefrLevel: freezed == cefrLevel ? _self.cefrLevel : cefrLevel // ignore: cast_nullable_to_non_nullable
@@ -322,7 +332,8 @@ as int?,lessonsCompleted: freezed == lessonsCompleted ? _self.lessonsCompleted :
 as int?,averageLessonScore: freezed == averageLessonScore ? _self.averageLessonScore : averageLessonScore // ignore: cast_nullable_to_non_nullable
 as double?,weakAreas: freezed == weakAreas ? _self._weakAreas : weakAreas // ignore: cast_nullable_to_non_nullable
 as List<WeakArea>?,articlesPerDay: freezed == articlesPerDay ? _self._articlesPerDay : articlesPerDay // ignore: cast_nullable_to_non_nullable
-as List<DayCount>?,
+as List<DayCount>?,week: freezed == week ? _self._week : week // ignore: cast_nullable_to_non_nullable
+as List<DayMinutes>?,
   ));
 }
 

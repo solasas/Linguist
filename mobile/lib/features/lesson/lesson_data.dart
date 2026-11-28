@@ -1,10 +1,11 @@
 import '../../api/export.dart';
 
 class LessonQuestion {
-  const LessonQuestion({required this.index, required this.question, required this.options});
+  const LessonQuestion({required this.index, required this.question, required this.options, this.translation});
 
   final int index;
-  final String question;
+  final String question; // in the language being learned
+  final String? translation; // in the explanation language (older lessons have none)
   final List<String> options;
 }
 
@@ -42,7 +43,8 @@ class LessonData {
         questions: [
           for (final q in view.questions ?? const <QuestionView>[])
             if (q.index != null && q.question != null && (q.options?.isNotEmpty ?? false))
-              LessonQuestion(index: q.index!, question: q.question!, options: q.options!),
+              LessonQuestion(index: q.index!, question: q.question!, options: q.options!,
+                  translation: q.questionTranslation),
         ],
         blanks: [
           for (final b in view.fillInBlank ?? const <FillBlankView>[])

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$QuestionView {
 
- int? get index; String? get question; List<String>? get options;
+ int? get index; String? get question; String? get questionTranslation; List<String>? get options;
 /// Create a copy of QuestionView
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $QuestionViewCopyWith<QuestionView> get copyWith => _$QuestionViewCopyWithImpl<Q
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuestionView&&(identical(other.index, index) || other.index == index)&&(identical(other.question, question) || other.question == question)&&const DeepCollectionEquality().equals(other.options, options));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuestionView&&(identical(other.index, index) || other.index == index)&&(identical(other.question, question) || other.question == question)&&(identical(other.questionTranslation, questionTranslation) || other.questionTranslation == questionTranslation)&&const DeepCollectionEquality().equals(other.options, options));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,index,question,const DeepCollectionEquality().hash(options));
+int get hashCode => Object.hash(runtimeType,index,question,questionTranslation,const DeepCollectionEquality().hash(options));
 
 @override
 String toString() {
-  return 'QuestionView(index: $index, question: $question, options: $options)';
+  return 'QuestionView(index: $index, question: $question, questionTranslation: $questionTranslation, options: $options)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $QuestionViewCopyWith<$Res>  {
   factory $QuestionViewCopyWith(QuestionView value, $Res Function(QuestionView) _then) = _$QuestionViewCopyWithImpl;
 @useResult
 $Res call({
- int? index, String? question, List<String>? options
+ int? index, String? question, String? questionTranslation, List<String>? options
 });
 
 
@@ -65,10 +65,11 @@ class _$QuestionViewCopyWithImpl<$Res>
 
 /// Create a copy of QuestionView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? index = freezed,Object? question = freezed,Object? options = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? index = freezed,Object? question = freezed,Object? questionTranslation = freezed,Object? options = freezed,}) {
   return _then(_self.copyWith(
 index: freezed == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
 as int?,question: freezed == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
+as String?,questionTranslation: freezed == questionTranslation ? _self.questionTranslation : questionTranslation // ignore: cast_nullable_to_non_nullable
 as String?,options: freezed == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as List<String>?,
   ));
@@ -155,10 +156,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? index,  String? question,  List<String>? options)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? index,  String? question,  String? questionTranslation,  List<String>? options)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _QuestionView() when $default != null:
-return $default(_that.index,_that.question,_that.options);case _:
+return $default(_that.index,_that.question,_that.questionTranslation,_that.options);case _:
   return orElse();
 
 }
@@ -176,10 +177,10 @@ return $default(_that.index,_that.question,_that.options);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? index,  String? question,  List<String>? options)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? index,  String? question,  String? questionTranslation,  List<String>? options)  $default,) {final _that = this;
 switch (_that) {
 case _QuestionView():
-return $default(_that.index,_that.question,_that.options);case _:
+return $default(_that.index,_that.question,_that.questionTranslation,_that.options);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +197,10 @@ return $default(_that.index,_that.question,_that.options);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? index,  String? question,  List<String>? options)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? index,  String? question,  String? questionTranslation,  List<String>? options)?  $default,) {final _that = this;
 switch (_that) {
 case _QuestionView() when $default != null:
-return $default(_that.index,_that.question,_that.options);case _:
+return $default(_that.index,_that.question,_that.questionTranslation,_that.options);case _:
   return null;
 
 }
@@ -211,11 +212,12 @@ return $default(_that.index,_that.question,_that.options);case _:
 @JsonSerializable()
 
 class _QuestionView implements QuestionView {
-  const _QuestionView({this.index, this.question, final  List<String>? options}): _options = options;
+  const _QuestionView({this.index, this.question, this.questionTranslation, final  List<String>? options}): _options = options;
   factory _QuestionView.fromJson(Map<String, dynamic> json) => _$QuestionViewFromJson(json);
 
 @override final  int? index;
 @override final  String? question;
+@override final  String? questionTranslation;
  final  List<String>? _options;
 @override List<String>? get options {
   final value = _options;
@@ -239,16 +241,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QuestionView&&(identical(other.index, index) || other.index == index)&&(identical(other.question, question) || other.question == question)&&const DeepCollectionEquality().equals(other._options, _options));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QuestionView&&(identical(other.index, index) || other.index == index)&&(identical(other.question, question) || other.question == question)&&(identical(other.questionTranslation, questionTranslation) || other.questionTranslation == questionTranslation)&&const DeepCollectionEquality().equals(other._options, _options));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,index,question,const DeepCollectionEquality().hash(_options));
+int get hashCode => Object.hash(runtimeType,index,question,questionTranslation,const DeepCollectionEquality().hash(_options));
 
 @override
 String toString() {
-  return 'QuestionView(index: $index, question: $question, options: $options)';
+  return 'QuestionView(index: $index, question: $question, questionTranslation: $questionTranslation, options: $options)';
 }
 
 
@@ -259,7 +261,7 @@ abstract mixin class _$QuestionViewCopyWith<$Res> implements $QuestionViewCopyWi
   factory _$QuestionViewCopyWith(_QuestionView value, $Res Function(_QuestionView) _then) = __$QuestionViewCopyWithImpl;
 @override @useResult
 $Res call({
- int? index, String? question, List<String>? options
+ int? index, String? question, String? questionTranslation, List<String>? options
 });
 
 
@@ -276,10 +278,11 @@ class __$QuestionViewCopyWithImpl<$Res>
 
 /// Create a copy of QuestionView
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? index = freezed,Object? question = freezed,Object? options = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? index = freezed,Object? question = freezed,Object? questionTranslation = freezed,Object? options = freezed,}) {
   return _then(_QuestionView(
 index: freezed == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
 as int?,question: freezed == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
+as String?,questionTranslation: freezed == questionTranslation ? _self.questionTranslation : questionTranslation // ignore: cast_nullable_to_non_nullable
 as String?,options: freezed == options ? _self._options : options // ignore: cast_nullable_to_non_nullable
 as List<String>?,
   ));

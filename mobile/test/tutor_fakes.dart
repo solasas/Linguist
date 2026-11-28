@@ -32,7 +32,7 @@ class FakeTutorRepository implements TutorRepository {
           : articleId == null
           ? const []
           : const [ChatMessage(id: 1, fromLearner: false, text: 'Hallo! Wir sprechen über die Bahn.',
-              followUp: 'Fährst du oft Zug?')],
+              followUp: 'Fährst du oft Zug?', translation: "Hi! We're talking about the railway. Do you often take the train?")],
     );
   }
 
@@ -51,5 +51,20 @@ class FakeTutorRepository implements TutorRepository {
       ChatMessage(id: _id++, fromLearner: true, text: text, corrections: corrections),
       ChatMessage(id: _id++, fromLearner: false, text: 'Toll!', followUp: 'Wohin?'),
     );
+  }
+
+  int helps = 0;
+  int simplers = 0;
+
+  @override
+  Future<TextWithTranslation> help(int conversationId) async {
+    helps++;
+    return const TextWithTranslation('Ja, jeden Tag.', 'Yes, every day.');
+  }
+
+  @override
+  Future<TextWithTranslation> simpler(int conversationId) async {
+    simplers++;
+    return const TextWithTranslation('Fährst du Zug?', 'Do you take the train?');
   }
 }

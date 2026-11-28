@@ -17,6 +17,7 @@ abstract class MessageView with _$MessageView {
     String? text,
     List<Correction>? corrections,
     String? followUp,
+    String? translation,
     DateTime? createdAt,
   }) = _MessageView;
   

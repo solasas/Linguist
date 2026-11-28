@@ -13,6 +13,7 @@ _QuestionCheck _$QuestionCheckFromJson(Map<String, dynamic> json) =>
       correct: json['correct'] as bool?,
       correctIndex: (json['correctIndex'] as num?)?.toInt(),
       explanation: json['explanation'] as String?,
+      evidence: json['evidence'] as String?,
     );
 
 Map<String, dynamic> _$QuestionCheckToJson(_QuestionCheck instance) =>
@@ -22,4 +23,5 @@ Map<String, dynamic> _$QuestionCheckToJson(_QuestionCheck instance) =>
       'correct': instance.correct,
       'correctIndex': instance.correctIndex,
       'explanation': instance.explanation,
+      'evidence': instance.evidence,
     };

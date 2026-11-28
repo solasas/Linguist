@@ -17,6 +17,9 @@ abstract class FeedItem with _$FeedItem {
     String? cefrEstimate,
     int? readingMinutes,
     String? teaser,
+    String? topic,
+    int? knownPercent,
+    int? newWordCount,
   }) = _FeedItem;
   
   factory FeedItem.fromJson(Map<String, Object?> json) => _$FeedItemFromJson(json);

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$QuestionResult {
 
- int? get index; int? get chosenIndex; int? get correctIndex; bool? get correct; String? get explanation;
+ int? get index; int? get chosenIndex; int? get correctIndex; bool? get correct; String? get explanation; String? get evidence;
 /// Create a copy of QuestionResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $QuestionResultCopyWith<QuestionResult> get copyWith => _$QuestionResultCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuestionResult&&(identical(other.index, index) || other.index == index)&&(identical(other.chosenIndex, chosenIndex) || other.chosenIndex == chosenIndex)&&(identical(other.correctIndex, correctIndex) || other.correctIndex == correctIndex)&&(identical(other.correct, correct) || other.correct == correct)&&(identical(other.explanation, explanation) || other.explanation == explanation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuestionResult&&(identical(other.index, index) || other.index == index)&&(identical(other.chosenIndex, chosenIndex) || other.chosenIndex == chosenIndex)&&(identical(other.correctIndex, correctIndex) || other.correctIndex == correctIndex)&&(identical(other.correct, correct) || other.correct == correct)&&(identical(other.explanation, explanation) || other.explanation == explanation)&&(identical(other.evidence, evidence) || other.evidence == evidence));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,index,chosenIndex,correctIndex,correct,explanation);
+int get hashCode => Object.hash(runtimeType,index,chosenIndex,correctIndex,correct,explanation,evidence);
 
 @override
 String toString() {
-  return 'QuestionResult(index: $index, chosenIndex: $chosenIndex, correctIndex: $correctIndex, correct: $correct, explanation: $explanation)';
+  return 'QuestionResult(index: $index, chosenIndex: $chosenIndex, correctIndex: $correctIndex, correct: $correct, explanation: $explanation, evidence: $evidence)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $QuestionResultCopyWith<$Res>  {
   factory $QuestionResultCopyWith(QuestionResult value, $Res Function(QuestionResult) _then) = _$QuestionResultCopyWithImpl;
 @useResult
 $Res call({
- int? index, int? chosenIndex, int? correctIndex, bool? correct, String? explanation
+ int? index, int? chosenIndex, int? correctIndex, bool? correct, String? explanation, String? evidence
 });
 
 
@@ -65,13 +65,14 @@ class _$QuestionResultCopyWithImpl<$Res>
 
 /// Create a copy of QuestionResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? index = freezed,Object? chosenIndex = freezed,Object? correctIndex = freezed,Object? correct = freezed,Object? explanation = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? index = freezed,Object? chosenIndex = freezed,Object? correctIndex = freezed,Object? correct = freezed,Object? explanation = freezed,Object? evidence = freezed,}) {
   return _then(_self.copyWith(
 index: freezed == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
 as int?,chosenIndex: freezed == chosenIndex ? _self.chosenIndex : chosenIndex // ignore: cast_nullable_to_non_nullable
 as int?,correctIndex: freezed == correctIndex ? _self.correctIndex : correctIndex // ignore: cast_nullable_to_non_nullable
 as int?,correct: freezed == correct ? _self.correct : correct // ignore: cast_nullable_to_non_nullable
 as bool?,explanation: freezed == explanation ? _self.explanation : explanation // ignore: cast_nullable_to_non_nullable
+as String?,evidence: freezed == evidence ? _self.evidence : evidence // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -157,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? index,  int? chosenIndex,  int? correctIndex,  bool? correct,  String? explanation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? index,  int? chosenIndex,  int? correctIndex,  bool? correct,  String? explanation,  String? evidence)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _QuestionResult() when $default != null:
-return $default(_that.index,_that.chosenIndex,_that.correctIndex,_that.correct,_that.explanation);case _:
+return $default(_that.index,_that.chosenIndex,_that.correctIndex,_that.correct,_that.explanation,_that.evidence);case _:
   return orElse();
 
 }
@@ -178,10 +179,10 @@ return $default(_that.index,_that.chosenIndex,_that.correctIndex,_that.correct,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? index,  int? chosenIndex,  int? correctIndex,  bool? correct,  String? explanation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? index,  int? chosenIndex,  int? correctIndex,  bool? correct,  String? explanation,  String? evidence)  $default,) {final _that = this;
 switch (_that) {
 case _QuestionResult():
-return $default(_that.index,_that.chosenIndex,_that.correctIndex,_that.correct,_that.explanation);case _:
+return $default(_that.index,_that.chosenIndex,_that.correctIndex,_that.correct,_that.explanation,_that.evidence);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +199,10 @@ return $default(_that.index,_that.chosenIndex,_that.correctIndex,_that.correct,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? index,  int? chosenIndex,  int? correctIndex,  bool? correct,  String? explanation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? index,  int? chosenIndex,  int? correctIndex,  bool? correct,  String? explanation,  String? evidence)?  $default,) {final _that = this;
 switch (_that) {
 case _QuestionResult() when $default != null:
-return $default(_that.index,_that.chosenIndex,_that.correctIndex,_that.correct,_that.explanation);case _:
+return $default(_that.index,_that.chosenIndex,_that.correctIndex,_that.correct,_that.explanation,_that.evidence);case _:
   return null;
 
 }
@@ -213,7 +214,7 @@ return $default(_that.index,_that.chosenIndex,_that.correctIndex,_that.correct,_
 @JsonSerializable()
 
 class _QuestionResult implements QuestionResult {
-  const _QuestionResult({this.index, this.chosenIndex, this.correctIndex, this.correct, this.explanation});
+  const _QuestionResult({this.index, this.chosenIndex, this.correctIndex, this.correct, this.explanation, this.evidence});
   factory _QuestionResult.fromJson(Map<String, dynamic> json) => _$QuestionResultFromJson(json);
 
 @override final  int? index;
@@ -221,6 +222,7 @@ class _QuestionResult implements QuestionResult {
 @override final  int? correctIndex;
 @override final  bool? correct;
 @override final  String? explanation;
+@override final  String? evidence;
 
 /// Create a copy of QuestionResult
 /// with the given fields replaced by the non-null parameter values.
@@ -235,16 +237,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QuestionResult&&(identical(other.index, index) || other.index == index)&&(identical(other.chosenIndex, chosenIndex) || other.chosenIndex == chosenIndex)&&(identical(other.correctIndex, correctIndex) || other.correctIndex == correctIndex)&&(identical(other.correct, correct) || other.correct == correct)&&(identical(other.explanation, explanation) || other.explanation == explanation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QuestionResult&&(identical(other.index, index) || other.index == index)&&(identical(other.chosenIndex, chosenIndex) || other.chosenIndex == chosenIndex)&&(identical(other.correctIndex, correctIndex) || other.correctIndex == correctIndex)&&(identical(other.correct, correct) || other.correct == correct)&&(identical(other.explanation, explanation) || other.explanation == explanation)&&(identical(other.evidence, evidence) || other.evidence == evidence));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,index,chosenIndex,correctIndex,correct,explanation);
+int get hashCode => Object.hash(runtimeType,index,chosenIndex,correctIndex,correct,explanation,evidence);
 
 @override
 String toString() {
-  return 'QuestionResult(index: $index, chosenIndex: $chosenIndex, correctIndex: $correctIndex, correct: $correct, explanation: $explanation)';
+  return 'QuestionResult(index: $index, chosenIndex: $chosenIndex, correctIndex: $correctIndex, correct: $correct, explanation: $explanation, evidence: $evidence)';
 }
 
 
@@ -255,7 +257,7 @@ abstract mixin class _$QuestionResultCopyWith<$Res> implements $QuestionResultCo
   factory _$QuestionResultCopyWith(_QuestionResult value, $Res Function(_QuestionResult) _then) = __$QuestionResultCopyWithImpl;
 @override @useResult
 $Res call({
- int? index, int? chosenIndex, int? correctIndex, bool? correct, String? explanation
+ int? index, int? chosenIndex, int? correctIndex, bool? correct, String? explanation, String? evidence
 });
 
 
@@ -272,13 +274,14 @@ class __$QuestionResultCopyWithImpl<$Res>
 
 /// Create a copy of QuestionResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? index = freezed,Object? chosenIndex = freezed,Object? correctIndex = freezed,Object? correct = freezed,Object? explanation = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? index = freezed,Object? chosenIndex = freezed,Object? correctIndex = freezed,Object? correct = freezed,Object? explanation = freezed,Object? evidence = freezed,}) {
   return _then(_QuestionResult(
 index: freezed == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
 as int?,chosenIndex: freezed == chosenIndex ? _self.chosenIndex : chosenIndex // ignore: cast_nullable_to_non_nullable
 as int?,correctIndex: freezed == correctIndex ? _self.correctIndex : correctIndex // ignore: cast_nullable_to_non_nullable
 as int?,correct: freezed == correct ? _self.correct : correct // ignore: cast_nullable_to_non_nullable
 as bool?,explanation: freezed == explanation ? _self.explanation : explanation // ignore: cast_nullable_to_non_nullable
+as String?,evidence: freezed == evidence ? _self.evidence : evidence // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
