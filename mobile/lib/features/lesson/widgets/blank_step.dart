@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../design/design.dart';
 import '../lesson_data.dart';
 
 /// Fill in the blank. Graded at the end; case and surrounding spaces don't matter.
@@ -29,14 +30,15 @@ class _BlankStepViewState extends State<BlankStepView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Fill in the blank', style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 8),
-        Text(widget.blank.sentenceWithBlank, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 16),
+        const Label('Fill the gap'),
+        const SizedBox(height: 12),
+        Text(widget.blank.sentenceWithBlank, style: Typo.question),
+        const SizedBox(height: 22),
         TextField(
           key: const Key('blank-input'),
           controller: _controller,
           autocorrect: false,
+          enableSuggestions: false,
           decoration: InputDecoration(labelText: 'Missing word', helperText: hint == null ? null : 'Hint: $hint'),
           onChanged: widget.onChanged,
         ),

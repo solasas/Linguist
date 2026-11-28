@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../api/export.dart';
+import '../../../design/design.dart';
 import '../lesson_data.dart';
 
 /// Score, what was missed, and where to go next.
@@ -13,32 +14,31 @@ class LessonResultView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final missedQuestions = (result.questions ?? const <QuestionResult>[]).where((q) => q.correct != true).toList();
     final missedBlanks = (result.fillInBlank ?? const <FillBlankResult>[]).where((b) => b.correct != true).toList();
     final percent = ((result.score ?? 0) * 100).round();
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(Space.screen, 8, Space.screen, 24),
       children: [
-        Text('$percent%', key: const Key('lesson-score'), style: text.displayMedium, textAlign: TextAlign.center),
-        Text('${result.correct ?? 0} of ${result.total ?? 0} correct', textAlign: TextAlign.center),
+        const Label('Lesson done'),
+        const SizedBox(height: 8),
+        Text('$percent%', key: const Key('lesson-score'), style: Typo.streakNumber),
+        Text('${result.correct ?? 0} of ${result.total ?? 0} correct', style: Typo.sectionTitle),
         const SizedBox(height: 16),
         if (missedQuestions.isEmpty && missedBlanks.isEmpty)
-          const Text('Nothing missed — great work!', textAlign: TextAlign.center)
+          Text('Nothing missed — great work!', style: Typo.bodyText)
         else
-          Text('What you missed', style: text.titleMedium),
+          const Label('What you missed'),
         for (final q in missedQuestions) _missedQuestion(q),
         for (final b in missedBlanks) _missedBlank(b),
         const SizedBox(height: 24),
-        FilledButton.icon(
+        KeyedSubtree(
           key: const Key('review-words'),
-          onPressed: () => context.push('/review'),
-          icon: const Icon(Icons.style),
-          label: const Text('Review words'),
+          child: PrimaryButton(label: 'Practise your words', onPressed: () => context.push('/review')),
         ),
         const SizedBox(height: 8),
         OutlinedButton(key: const Key('back-to-feed'), onPressed: () => context.go('/home'),
-            child: const Text('Back to feed')),
+            child: const Text('Back to Today')),
       ],
     );
   }

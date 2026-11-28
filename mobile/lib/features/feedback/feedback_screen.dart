@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/errors.dart';
+import '../../design/design.dart';
 import 'feedback_repository.dart';
 
 /// "Send feedback": a kind and a message, posted to POST /api/feedback with the app version and platform.
@@ -60,7 +61,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       appBar: AppBar(title: const Text('Send feedback')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Space.screen),
           children: [
             const Text('What would you like to tell us? Bugs, ideas and wrong explanations all help.'),
             const SizedBox(height: 16),
@@ -81,20 +82,17 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
               maxLines: 10,
               maxLength: FeedbackScreen.maxLength,
               decoration: const InputDecoration(
-                border: OutlineInputBorder(),
                 hintText: 'What happened, or what would you change?',
               ),
             ),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                child: Text(_error!, style: Typo.body(14, color: Signal.error)),
               ),
-            FilledButton.icon(
+            KeyedSubtree(
               key: const Key('feedback-send'),
-              onPressed: canSend ? _send : null,
-              icon: const Icon(Icons.send),
-              label: Text(_sending ? 'Sending…' : 'Send'),
+              child: PrimaryButton(label: _sending ? 'Sending…' : 'Send', onPressed: canSend ? _send : null),
             ),
           ],
         ),

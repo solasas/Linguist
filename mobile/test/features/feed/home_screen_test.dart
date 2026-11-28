@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguist/core/api_client.dart';
 import 'package:linguist/features/feed/feed_article.dart';
-import 'package:linguist/features/feed/widgets/cefr_badge.dart';
 
 import '../../app_harness.dart';
 import '../../fakes.dart';
@@ -40,12 +39,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('cards show title, source, CEFR badge, reading minutes and teaser', (tester) async {
-    await start(tester, FakeFeedRepository(total: 1));
+  testWidgets('the lead story shows its label, level, headline, teaser and how many words the learner knows', (tester) async {
+    await start(tester, FakeFeedRepository(total: 3));
+    expect(find.text('01 · POLITICS · 3 MIN'), findsOneWidget);
+    expect(find.text('B1'), findsOneWidget);
     expect(find.text('Article 1'), findsOneWidget);
-    expect(find.text('Tagesschau · 3 min read'), findsOneWidget);
-    expect(find.widgetWithText(CefrBadge, 'B1'), findsOneWidget);
-    expect(find.text('First sentence of article 1.'), findsOneWidget);
+    expect(find.byKey(const Key('lead-teaser')), findsOneWidget);
+    expect(find.text('You know 94% of the words · 6 new'), findsOneWidget);
+    expect(find.byKey(const Key('read-lead')), findsOneWidget);
+    // the other stories are numbered rows with their topic, minutes and new words
+    expect(find.text('02'), findsOneWidget);
+    expect(find.text('Politics · 3 min · 6 new words'), findsWidgets);
+    expect(find.text('94%'), findsWidgets);
+  });
+
+  testWidgets('the header greets the learner and shows today, words to practise and the streak', (tester) async {
+    await start(tester, FakeFeedRepository(total: 1));
+    expect(find.byKey(const Key('greeting')), findsOneWidget);
+    expect(find.byKey(const Key('home-review-now')), findsOneWidget);
+    expect(find.byKey(const Key('home-streak')), findsOneWidget);
+    expect(find.byKey(const Key('open-profile')), findsOneWidget);
   });
 
   testWidgets('shows a spinner while loading', (tester) async {

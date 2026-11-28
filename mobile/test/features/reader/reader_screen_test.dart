@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:linguist/design/design.dart';
 
 import '../../app_harness.dart';
 import '../../fakes.dart';
@@ -62,11 +63,10 @@ void main() {
 
     reader.hold!.complete();
     await tester.pumpAndSettle();
-    expect(find.text('Preis'), findsOneWidget);
-    expect(find.text('noun · masculine'), findsOneWidget);
+    expect(find.text('der  Preis', findRichText: true), findsOneWidget);
+    expect(find.text('NEW WORD · A2'), findsOneWidget);
     expect(find.text('price'), findsOneWidget);
-    expect(find.text('Der Preis ist hoch.'), findsOneWidget);
-    expect(find.text('The price is high.'), findsOneWidget);
+    expect(find.text('Goes with der.'), findsOneWidget);
 
     await closeSheet(tester);
     reader.hold = Completer<void>(); // would block a second request
@@ -97,14 +97,14 @@ void main() {
     await tester.tap(find.byKey(const Key('save-word')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Saved to vocabulary'), findsOneWidget);
+    expect(find.text('✓ Saved to my words'), findsOneWidget);
     final request = reader.saved.single;
     expect((request.sourceContentItemId, request.sentenceId, request.surfaceForm, request.lemma), (1, 11, 'Preise', 'Preis'));
 
     await closeSheet(tester);
     await tapWord(tester, 'Preise');
     await tester.pumpAndSettle();
-    expect(find.text('Saved to vocabulary'), findsOneWidget);
+    expect(find.text('✓ Saved to my words'), findsOneWidget);
   });
 
   testWidgets('saving explains words that are already saved or cannot be saved', (tester) async {
@@ -119,26 +119,26 @@ void main() {
     reader.saveStatus = 409;
     await tester.tap(find.byKey(const Key('save-word')));
     await tester.pumpAndSettle();
-    expect(find.text('Saved to vocabulary'), findsOneWidget);
+    expect(find.text('✓ Saved to my words'), findsOneWidget);
   });
 
   testWidgets('long-press highlights the sentence and explains it', (tester) async {
     await openReader(tester);
-    final colors = Theme.of(tester.element(find.byKey(const Key('reader-list')))).colorScheme;
     BoxDecoration decorationOf(int id) => tester
-        .widget<AnimatedContainer>(
-            find.descendant(of: find.byKey(Key('sentence-$id')), matching: find.byType(AnimatedContainer)))
-        .decoration! as BoxDecoration;
+            .widget<AnimatedContainer>(
+                find.descendant(of: find.byKey(Key('sentence-$id')), matching: find.byType(AnimatedContainer)))
+            .decoration as BoxDecoration? ??
+        const BoxDecoration();
 
     await tester.longPress(find.byKey(const Key('sentence-12')));
     await tester.pumpAndSettle();
 
-    expect(decorationOf(12).color, colors.primaryContainer);
+    expect(decorationOf(12).color, Signal.inkRaised);
     expect(decorationOf(11).color, isNull);
     expect(find.text('Translation of 12'), findsOneWidget);
     expect(find.text('Explanation of 12'), findsOneWidget);
     expect(find.text('Kunden (Kunde)'), findsOneWidget);
-    expect(find.text('Grammar: Plural nouns'), findsOneWidget);
+    expect(find.text('Pattern: Plural nouns'), findsOneWidget);
 
     await closeSheet(tester);
     expect(decorationOf(12).color, isNull);
@@ -147,11 +147,11 @@ void main() {
   testWidgets('translation mode loads translations lazily and reuses them', (tester) async {
     await openReader(tester);
     expect(reader.calls.where((c) => c.startsWith('explain')), isEmpty);
-    expect(find.text('German only'), findsOneWidget);
-
+    await tester.tap(find.byKey(const Key('text-size'))); // the Aa sheet
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('translation-mode')));
     await tester.pumpAndSettle();
-    expect(find.text('With translation'), findsOneWidget);
+    await closeSheet(tester);
     for (final id in [11, 12, 13]) {
       expect(find.text('Translation of $id'), findsOneWidget);
     }
@@ -164,6 +164,8 @@ void main() {
 
   testWidgets('summary opens in a sheet', (tester) async {
     await openReader(tester);
+    await tester.scrollUntilVisible(find.byKey(const Key('summary')), 300,
+        scrollable: find.descendant(of: find.byKey(const Key('reader-list')), matching: find.byType(Scrollable)));
     await tester.tap(find.byKey(const Key('summary')));
     await tester.pumpAndSettle();
     expect(find.text('Rail fares go up.'), findsOneWidget);
@@ -191,10 +193,13 @@ void main() {
     await tapWord(tester, 'Kunden'); // makes sentence 2 the current one
     await tester.pumpAndSettle();
     await closeSheet(tester);
-    expect(find.text('Sentence 2 of 3'), findsOneWidget);
+    expect(find.byTooltip('Listen to sentence 2 of 3'), findsOneWidget);
 
+    await tester.tap(find.byKey(const Key('text-size')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('speed-0.75')));
     await tester.pumpAndSettle();
+    await closeSheet(tester);
     await tester.tap(find.byKey(const Key('play')));
     await tester.pumpAndSettle();
     expect(speech.spoken.last, (text: 'Viele Kunden sind verärgert.', language: 'de', speed: 0.75));
@@ -206,7 +211,7 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const Key('start-lesson')), 300, scrollable: list);
     await tester.tap(find.byKey(const Key('start-lesson')));
     await tester.pumpAndSettle();
-    expect(find.text('New word'), findsOneWidget);
+    expect(find.text('NEW WORD'), findsOneWidget);
   });
 
   testWidgets('an article that fails to load can be retried', (tester) async {

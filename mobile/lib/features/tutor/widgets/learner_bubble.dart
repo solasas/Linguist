@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../design/design.dart';
 import '../chat_message.dart';
 import 'correction_tile.dart';
 
-/// The learner's message (right), with the tutor's corrections underneath.
+/// The learner's message on paper (right), with the tutor's corrections in an ink card underneath.
 class LearnerBubble extends StatelessWidget {
   const LearnerBubble({super.key, required this.message, this.pending = false});
 
@@ -12,39 +13,31 @@ class LearnerBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Align(
-      alignment: Alignment.centerRight,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Opacity(
-              opacity: pending ? 0.6 : 1,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(16)),
-                child: Text(message.text, style: TextStyle(color: colors.onPrimaryContainer)),
-              ),
-            ),
-            if (message.corrections.isNotEmpty)
-              Container(
-                key: Key('corrections-${message.id}'),
-                margin: const EdgeInsets.only(top: 4),
-                padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
-                decoration: BoxDecoration(
-                  border: Border.all(color: colors.outlineVariant),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [for (final c in message.corrections) CorrectionTile(correction: c)],
-                ),
-              ),
-          ],
+    return Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+      Opacity(
+        opacity: pending ? 0.6 : 1,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 280),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          color: Signal.paper,
+          child: Text(message.text, style: Typo.body(17, color: Signal.textOnPaper)),
         ),
       ),
-    );
+      if (message.corrections.isNotEmpty)
+        Container(
+          key: Key('corrections-${message.id}'),
+          margin: const EdgeInsets.only(top: 10, left: 40),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+          decoration: const BoxDecoration(
+            color: Signal.inkRaised,
+            border: Border(left: BorderSide(color: Signal.signal, width: 3)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Label(message.corrections.length == 1 ? 'One small fix' : '${message.corrections.length} small fixes',
+                color: Signal.signal),
+            for (final c in message.corrections) CorrectionTile(correction: c, sentence: message.text),
+          ]),
+        ),
+    ]);
   }
 }

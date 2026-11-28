@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../design/design.dart';
+
+/// "Practise N words" (signal) when words are due; otherwise a quiet note.
 class ReviewNowButton extends StatelessWidget {
   const ReviewNowButton({super.key, required this.dueCount});
 
@@ -8,11 +11,20 @@ class ReviewNowButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton.icon(
+    if (dueCount == 0) {
+      return Container(
+        key: const Key('nothing-due'),
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: const BoxDecoration(border: Border(top: BorderSide(color: Signal.rule), bottom: BorderSide(color: Signal.rule))),
+        child: Text('Nothing to practise right now. Well done.', style: Typo.body(15, color: Signal.textMuted)),
+      );
+    }
+    return KeyedSubtree(
       key: const Key('review-now'),
-      onPressed: dueCount == 0 ? null : () => context.push('/review'),
-      icon: const Icon(Icons.style),
-      label: Text(dueCount == 0 ? 'Nothing due — well done' : 'Review now ($dueCount due)'),
+      child: PrimaryButton(
+        label: 'Practise $dueCount ${dueCount == 1 ? 'word' : 'words'}',
+        onPressed: () => context.push('/review'),
+      ),
     );
   }
 }

@@ -36,18 +36,30 @@ void main() {
   testWidgets('"Discuss this article" opens the chat with the tutor\'s question', (tester) async {
     await pumpApp(tester);
     await tap(tester, 'article-1');
-    await tap(tester, 'discuss-article-action');
+    await tap(tester, 'discuss-article');
 
     expect(tutor.starts, [1]);
-    expect(find.text('Discuss: Bahn wird teurer'), findsOneWidget);
+    expect(find.text('Lena'), findsOneWidget);
+    expect(find.text('ABOUT: BAHN WIRD TEURER'), findsOneWidget);
     expect(find.text('Hallo! Wir sprechen über die Bahn.'), findsOneWidget);
+    expect(find.text("Hi! We're talking about the railway. Do you often take the train?"), findsOneWidget);
+
+    // EN hides the translations; "Say it simpler" adds an easier version; "Help me answer" offers an answer
+    await tap(tester, 'toggle-translations');
+    expect(find.text("Hi! We're talking about the railway. Do you often take the train?"), findsNothing);
+    await tap(tester, 'say-simpler');
+    expect(find.byKey(const Key('simpler-1')), findsOneWidget);
+    await tap(tester, 'help-answer');
+    expect(find.text('Ja, jeden Tag.'), findsOneWidget);
+    await tap(tester, 'use-hint');
+    expect(find.widgetWithText(TextField, 'Ja, jeden Tag.'), findsOneWidget);
     expect(find.text('Fährst du oft Zug?'), findsOneWidget);
   });
 
   testWidgets('learner messages show corrections with the corrected words highlighted', (tester) async {
     await pumpApp(tester);
     await tap(tester, 'article-1');
-    await tap(tester, 'discuss-article-action');
+    await tap(tester, 'discuss-article');
     await say(tester, 'Ich habe gefahren mit dem Zug.');
 
     expect(tutor.sent, ['Ich habe gefahren mit dem Zug.']);
@@ -55,8 +67,9 @@ void main() {
     expect(find.text('fahren uses sein.'), findsOneWidget);
     final rich = tester.widget<Text>(find.byKey(const Key('correction-text')));
     final spans = (rich.textSpan! as TextSpan).children!.cast<TextSpan>();
-    expect(spans.first.text, 'habe gefahren');
-    expect(spans.first.style!.decoration, TextDecoration.lineThrough);
+    expect(find.text('ONE SMALL FIX'), findsOneWidget);
+    final struck = spans.firstWhere((s) => s.style?.decoration == TextDecoration.lineThrough);
+    expect(struck.text, 'habe gefahren');
     expect(spans.where((s) => s.style?.fontWeight == FontWeight.bold).map((s) => s.text), ['bin']);
     expect(find.text('Toll!'), findsOneWidget);
 
@@ -67,17 +80,17 @@ void main() {
   testWidgets('tutor messages have a play button that reads them in the article language', (tester) async {
     await pumpApp(tester);
     await tap(tester, 'article-1');
-    await tap(tester, 'discuss-article-action');
+    await tap(tester, 'discuss-article');
     await tap(tester, 'play-1');
     expect(speech.spoken.single,
         (text: 'Hallo! Wir sprechen über die Bahn. Fährst du oft Zug?', language: 'de', speed: 1.0));
   });
 
-  testWidgets('Home opens a free conversation where the learner speaks first', (tester) async {
+  testWidgets('The Tutor tab opens a free conversation where the learner speaks first', (tester) async {
     await pumpApp(tester);
-    await tap(tester, 'open-tutor');
+    await tap(tester, 'nav-tutor');
     expect(tutor.starts, [null]);
-    expect(find.text('Tutor'), findsOneWidget);
+    expect(find.text('Free conversation'), findsOneWidget);
     expect(find.text('Say hello in German to start.'), findsOneWidget);
     await say(tester, 'Hallo!');
     expect(find.text('Wohin?'), findsOneWidget);
@@ -85,7 +98,7 @@ void main() {
 
   testWidgets('a failed message can be retried; a failed start shows Retry', (tester) async {
     await pumpApp(tester, repo: FakeTutorRepository()..failNextSend = true..failStart = true);
-    await tap(tester, 'open-tutor');
+    await tap(tester, 'nav-tutor');
     expect(find.text('The AI service returned an invalid result.'), findsOneWidget);
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();

@@ -32,14 +32,14 @@ void main() {
     feedback = FakeFeedbackRepository();
     await tester.pumpWidget(app(profiles: FakeProfileRepository(stored: learner), feedback: feedback));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
+    await tester.tap(find.byKey(const Key('open-profile')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('send-feedback')));
     await tester.pumpAndSettle();
   }
 
   bool sendEnabled(WidgetTester tester) =>
-      tester.widget<ButtonStyleButton>(find.byKey(const Key('feedback-send'))).onPressed != null;
+      tester.widget<FilledButton>(find.descendant(of: find.byKey(const Key('feedback-send')), matching: find.byType(FilledButton))).onPressed != null;
 
   testWidgets('feedback is sent from the Profile tab with its kind and where it came from', (tester) async {
     await openForm(tester);

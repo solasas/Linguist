@@ -18,6 +18,9 @@ final testProgress = Progress(
   articlesPerDay: [
     for (var i = 13; i >= 0; i--) DayStat(DateTime(2026, 11, 27).subtract(Duration(days: i)), i == 0 ? 3 : i % 3),
   ],
+  week: [
+    for (var i = 6; i >= 0; i--) WeekDay(DateTime(2026, 11, 27).subtract(Duration(days: i)), i == 5 ? 0 : 10 - i, i != 5),
+  ],
 );
 
 class FakeProgressRepository implements ProgressRepository {
@@ -25,13 +28,13 @@ class FakeProgressRepository implements ProgressRepository {
 
   Progress progress;
   final loads = <(String, int)>[];
-  bool failNext = false;
+  int failures = 0; // the next this many loads fail
 
   @override
   Future<Progress> load({required String language, required int tzOffsetMinutes}) async {
     loads.add((language, tzOffsetMinutes));
-    if (failNext) {
-      failNext = false;
+    if (failures > 0) {
+      failures--;
       throw ApiException(status: 500, title: 'Error', detail: 'Progress is unavailable');
     }
     return progress;

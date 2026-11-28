@@ -1,50 +1,56 @@
 import 'package:flutter/material.dart';
 
+import '../../../design/design.dart';
 import '../chat_message.dart';
 
-/// The tutor's message (left): reply, follow-up question and a play button.
+/// The tutor's message (left, ink bubble): reply and follow-up, the translation under a rule, and listen.
 class TutorBubble extends StatelessWidget {
-  const TutorBubble({super.key, required this.message, required this.onPlay});
+  const TutorBubble({super.key, required this.message, required this.onPlay, this.showTranslation = true,
+      this.simpler});
 
   final ChatMessage message;
   final VoidCallback onPlay;
+  final bool showTranslation;
+  final ({String text, String translation})? simpler; // "Say it simpler" for this message
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final followUp = message.followUp;
+    final translation = message.translation;
     return Align(
       alignment: Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.85),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
-          decoration: BoxDecoration(color: colors.surfaceContainerHigh, borderRadius: BorderRadius.circular(16)),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(message.text),
-                    if (followUp != null && followUp.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(followUp, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    ],
-                  ],
-                ),
-              ),
-              IconButton(
-                key: Key('play-${message.id}'),
-                tooltip: 'Read aloud',
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.volume_up_outlined),
-                onPressed: onPlay,
-              ),
-            ],
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 310),
+        padding: const EdgeInsets.fromLTRB(16, 14, 6, 14),
+        color: Signal.inkBubble,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(message.text, style: Typo.body(17, height: 1.45)),
+              if (followUp != null && followUp.isNotEmpty) Text(followUp, style: Typo.body(17, height: 1.45)),
+              if (showTranslation && translation != null && translation.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                const Hairline(color: Signal.emptyBar),
+                const SizedBox(height: 10),
+                Text(translation, style: Typo.body(14, height: 1.45, color: Signal.textMuted)),
+              ],
+              if (simpler != null) ...[
+                const SizedBox(height: 12),
+                const Label('Simpler', color: Signal.signal),
+                const SizedBox(height: 4),
+                Text(simpler!.text, key: Key('simpler-${message.id}'), style: Typo.body(16, height: 1.45)),
+                if (showTranslation) Text(simpler!.translation, style: Typo.body(14, color: Signal.textMuted)),
+              ],
+            ]),
           ),
-        ),
+          IconButton(
+            key: Key('play-${message.id}'),
+            tooltip: 'Listen',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.volume_up_outlined, size: 20, color: Signal.textMuted),
+            onPressed: onPlay,
+          ),
+        ]),
       ),
     );
   }

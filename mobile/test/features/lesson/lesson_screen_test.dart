@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:linguist/design/design.dart';
 
 import '../../app_harness.dart';
 import '../../fakes.dart';
@@ -35,14 +36,15 @@ void main() {
   bool nextEnabled(WidgetTester tester) =>
       tester.widget<FilledButton>(find.byKey(const Key('lesson-next'))).onPressed != null;
 
-  double progress(WidgetTester tester) =>
-      tester.widget<LinearProgressIndicator>(find.byKey(const Key('lesson-progress'))).value!;
+  SegmentBar progress(WidgetTester tester) =>
+      tester.widget<SegmentBar>(find.descendant(of: find.byKey(const Key('lesson-progress')), matching: find.byType(SegmentBar)));
 
   testWidgets('steps go vocabulary, grammar, questions, blanks with a progress bar', (tester) async {
     await openLesson(tester);
     expect(lessons.calls, ['start 1']);
-    expect(find.text('Step 1 of 6'), findsOneWidget);
-    expect(progress(tester), closeTo(1 / 6, 1e-9));
+    expect(find.text('1/6'), findsOneWidget);
+    expect(progress(tester).total, 6);
+    expect(progress(tester).done, 1);
     expect(find.text('erhöhen'), findsOneWidget);
     expect(find.text('to raise'), findsOneWidget);
 
@@ -79,7 +81,7 @@ void main() {
       await tap(tester, 'lesson-next');
     }
     await tap(tester, 'option-0');
-    expect(find.text('Correct!'), findsOneWidget);
+    expect(find.text('Right.'), findsOneWidget);
     expect(find.text('Because of sentence 1.'), findsOneWidget);
     await tap(tester, 'option-2'); // locked after the first answer
     expect(lessons.calls.where((c) => c.startsWith('check')), ['check 0 0']);
@@ -89,7 +91,7 @@ void main() {
     await tap(tester, 'option-3');
     expect(find.text('Server error'), findsOneWidget);
     await tap(tester, 'option-3');
-    expect(find.text('Not quite.'), findsOneWidget);
+    expect(find.text("Close. Here's the clue."), findsOneWidget);
     expect(find.text('Because of sentence 2.'), findsOneWidget);
   });
 
@@ -119,7 +121,7 @@ void main() {
     expect(find.byKey(const Key('missed-blank-0')), findsNothing);
 
     await tap(tester, 'review-words');
-    expect(find.text('Card 1 of 2'), findsOneWidget);
+    expect(find.text('PRACTISE · 1 OF 2'), findsOneWidget);
   });
 
   testWidgets('"Back to feed" returns home', (tester) async {
@@ -136,7 +138,7 @@ void main() {
     expect(find.textContaining('Your answer: —'), findsOneWidget);
 
     await tap(tester, 'back-to-feed');
-    expect(find.text('Your German feed'), findsOneWidget);
+    expect(find.byKey(const Key('greeting')), findsOneWidget);
   });
 
   testWidgets('a lesson that fails to generate can be retried', (tester) async {
@@ -144,6 +146,6 @@ void main() {
     expect(find.text('The AI service returned an invalid result.'), findsOneWidget);
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.text('New word'), findsOneWidget);
+    expect(find.text('NEW WORD'), findsOneWidget);
   });
 }

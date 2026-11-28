@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../design/design.dart';
+
 class VocabularyEmptyView extends StatelessWidget {
   const VocabularyEmptyView({super.key, required this.searching});
 
@@ -8,17 +10,10 @@ class VocabularyEmptyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        children: [
-          Icon(searching ? Icons.search_off : Icons.bookmark_border,
-              size: 48, color: Theme.of(context).colorScheme.outline),
-          const SizedBox(height: 12),
-          Text(
-            searching ? 'No saved word matches.' : 'No saved words yet.\nTap a word while reading and choose "Save word".',
-            textAlign: TextAlign.center,
-          ),
-        ],
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Text(
+        searching ? 'No saved word matches.' : 'No saved words yet.\nTap a yellow-lined word while reading and choose "Save to my words".',
+        style: Typo.body(15, color: Signal.textMuted),
       ),
     );
   }

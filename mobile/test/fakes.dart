@@ -94,6 +94,9 @@ FeedArticle testArticle(int id, {String cefr = 'B1'}) => FeedArticle(
       cefrEstimate: cefr,
       readingMinutes: 3,
       teaser: 'First sentence of article $id.',
+      topic: 'politics',
+      knownPercent: 94,
+      newWordCount: 6,
     );
 
 /// Serves [total] articles in pages; [failPages] answer with an error once.

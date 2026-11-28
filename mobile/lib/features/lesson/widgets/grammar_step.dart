@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../api/export.dart';
+import '../../../design/design.dart';
 
 class GrammarStepView extends StatelessWidget {
   const GrammarStepView({super.key, required this.note});
@@ -9,23 +10,18 @@ class GrammarStepView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Grammar', style: text.labelLarge),
-            const SizedBox(height: 8),
-            Text(note.pattern, style: text.headlineSmall),
-            const SizedBox(height: 12),
-            Text(note.explanation),
-            const SizedBox(height: 16),
-            Text(note.exampleFromSentence, style: const TextStyle(fontStyle: FontStyle.italic)),
-          ],
-        ),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Label('A pattern from your story'),
+      const SizedBox(height: 12),
+      Text(note.pattern, style: Typo.question),
+      const SizedBox(height: 14),
+      Text(note.explanation, style: Typo.bodyText),
+      const SizedBox(height: 18),
+      Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        decoration: const BoxDecoration(color: Signal.inkRaised, border: Border(left: BorderSide(color: Signal.signal, width: 3))),
+        child: Text(note.exampleFromSentence, style: Typo.articleBody),
       ),
-    );
+    ]);
   }
 }

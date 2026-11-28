@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../api/export.dart';
+import '../../../design/design.dart';
 import '../lesson_data.dart';
 import 'option_tile.dart';
 
-/// Multiple choice: the answer is checked right away and the explanation shown.
+/// Multiple choice about the story: the question in the language being learned with its translation under it.
+/// The answer is checked right away; the clue sheet is shown by the lesson screen.
 class QuestionStepView extends StatelessWidget {
   const QuestionStepView({
     super.key,
@@ -31,32 +33,63 @@ class QuestionStepView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final c = check;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(question.question, style: text.titleLarge),
-        const SizedBox(height: 16),
+        const Label('Question about your story'),
+        const SizedBox(height: 12),
+        Text(question.question, style: Typo.question),
+        if (question.translation != null) ...[
+          const SizedBox(height: 10),
+          Text(question.translation!, style: Typo.body(16, color: Signal.textMuted)),
+        ],
+        const SizedBox(height: 22),
+        const Hairline(),
         for (var i = 0; i < question.options.length; i++)
           OptionTile(
             key: Key('option-$i'),
+            letter: String.fromCharCode(65 + i),
             label: question.options[i],
             state: _state(i),
             onTap: c == null && !checking ? () => onAnswer(i) : null,
           ),
         if (checking) const Padding(padding: EdgeInsets.all(16), child: LinearProgressIndicator()),
         if (error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ),
-        if (c != null) ...[
-          const SizedBox(height: 12),
-          Text(c.correct == true ? 'Correct!' : 'Not quite.', key: const Key('feedback'), style: text.titleMedium),
-          if (c.explanation != null) Text(c.explanation!),
-        ],
+          Padding(padding: const EdgeInsets.only(top: 8), child: Text(error!, style: Typo.body(14, color: Signal.error))),
       ],
+    );
+  }
+}
+
+/// Paper sheet after an answer: "Right." or "Close. Here's the clue.", the explanation and the story's sentence.
+class ClueSheet extends StatelessWidget {
+  const ClueSheet({super.key, required this.check, required this.child});
+
+  final QuestionCheck check;
+  final Widget child; // the next button
+
+  @override
+  Widget build(BuildContext context) {
+    final right = check.correct == true;
+    return Container(
+      color: Signal.paper,
+      padding: const EdgeInsets.fromLTRB(Space.screen, 22, Space.screen, 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        Text(right ? 'Right.' : "Close. Here's the clue.", key: const Key('feedback'),
+            style: Typo.sectionTitle.copyWith(fontSize: 26, color: Signal.textOnPaper)),
+        if (check.explanation != null) ...[
+          const SizedBox(height: 8),
+          Text(check.explanation!, style: Typo.body(16, height: 1.45, color: Signal.textOnPaperSoft)),
+        ],
+        if (check.evidence != null) ...[
+          const SizedBox(height: 8),
+          Text('The story says “${check.evidence}”', key: const Key('evidence'),
+              style: Typo.body(15, height: 1.45, color: Signal.textOnPaper).copyWith(fontStyle: FontStyle.italic)),
+        ],
+        const SizedBox(height: 16),
+        child,
+      ]),
     );
   }
 }
