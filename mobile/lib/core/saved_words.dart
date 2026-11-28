@@ -22,7 +22,7 @@ TextSpan markSavedWords(String text, Set<String> saved, {TextStyle? style}) {
   for (final m in _wordPattern.allMatches(text)) {
     if (!saved.contains(m.group(0)!.toLowerCase())) continue;
     if (m.start > last) spans.add(TextSpan(text: text.substring(last, m.start)));
-    spans.add(TextSpan(text: m.group(0), style: const TextStyle(backgroundColor: Palette.highlightA)));
+    spans.add(TextSpan(text: m.group(0), style: const TextStyle(decoration: TextDecoration.underline, decorationColor: Signal.signal, decorationThickness: 2)));
     last = m.end;
   }
   if (spans.isEmpty) return TextSpan(text: text, style: style);

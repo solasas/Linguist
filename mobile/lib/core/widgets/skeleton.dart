@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../design/tokens.dart';
+
 /// Grey placeholder lines that pulse while content (e.g. an AI answer) is loading.
 class Skeleton extends StatefulWidget {
-  const Skeleton({super.key, this.lines = 4, this.lineHeight = 14});
+  const Skeleton({super.key, this.lines = 4, this.lineHeight = 14, this.color});
 
   final int lines;
   final double lineHeight;
+  final Color? color; // default: a rule on ink
 
   @override
   State<Skeleton> createState() => _SkeletonState();
@@ -23,7 +26,7 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.surfaceContainerHighest;
+    final color = widget.color ?? Signal.rule;
     return FadeTransition(
       key: const Key('skeleton'),
       opacity: Tween(begin: 0.4, end: 1.0).animate(_pulse),
@@ -37,7 +40,7 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
                 widthFactor: i == widget.lines - 1 && widget.lines > 1 ? 0.6 : 1,
                 child: Container(
                   height: widget.lineHeight,
-                  decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
+                  decoration: BoxDecoration(color: color),
                 ),
               ),
             ),

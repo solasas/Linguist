@@ -41,7 +41,6 @@ dependencies:
   freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
   flutter_tts: ^4.2.5
-  fl_chart: ^1.3.1
 
 dev_dependencies:
   flutter_test:
@@ -68,6 +67,16 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # "Signal" design: Archivo (variable width and weight) for display text, Inter for body text.
+  # Both are SIL Open Font License 1.1 (assets/fonts/*-OFL.txt).
+  fonts:
+    - family: Archivo
+      fonts:
+        - asset: assets/fonts/Archivo.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:
