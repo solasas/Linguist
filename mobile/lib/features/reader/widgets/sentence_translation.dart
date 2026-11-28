@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/skeleton.dart';
+import '../../../design/design.dart';
 import '../reader_providers.dart';
 
-/// Translation under a sentence in translation mode. Loaded only when the sentence is built (scrolled into
-/// view), from explain-sentence, so a later long-press on the sentence is instant.
+/// The English (or Telugu) line under a sentence when translations are on. Loaded only when the sentence is
+/// built (scrolled into view), from explain-sentence, so a later long-press on the sentence is instant.
 class SentenceTranslation extends ConsumerWidget {
   const SentenceTranslation({super.key, required this.sentence});
 
@@ -13,12 +14,10 @@ class SentenceTranslation extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
       child: switch (ref.watch(sentenceExplanationProvider(sentence))) {
-        AsyncData(:final value) => Text(value.translation, style: style),
+        AsyncData(:final value) => Text(value.translation, style: Typo.body(14, height: 1.45, color: Signal.textMuted)),
         AsyncError() => TextButton.icon(
             onPressed: () => ref.invalidate(sentenceExplanationProvider(sentence)),
             icon: const Icon(Icons.refresh, size: 18),

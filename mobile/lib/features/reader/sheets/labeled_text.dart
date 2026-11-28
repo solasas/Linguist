@@ -1,24 +1,30 @@
 import 'package:flutter/material.dart';
 
-/// A small heading with text under it, used in the explanation sheets.
+import '../../../design/design.dart';
+
+/// A small muted heading ("It means") with text under it, on paper.
 class LabeledText extends StatelessWidget {
-  const LabeledText({super.key, required this.label, required this.text, this.italic = false});
+  const LabeledText({super.key, required this.label, required this.text, this.strong = false});
 
   final String label;
   final String text;
-  final bool italic;
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
-          const SizedBox(height: 2),
-          Text(text, style: italic ? const TextStyle(fontStyle: FontStyle.italic) : null),
+          Text(label, style: Typo.body(14, color: Signal.textOnPaperMuted)),
+          if (text.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(text,
+                style: strong
+                    ? Typo.body(22, weight: 700, height: 1.25, color: Signal.textOnPaper)
+                    : Typo.body(16, height: 1.5, color: Signal.textOnPaper)),
+          ],
         ],
       ),
     );

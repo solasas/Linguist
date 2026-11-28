@@ -5,6 +5,7 @@ import '../../../api/export.dart';
 import '../reader_providers.dart';
 import 'async_section.dart';
 import 'labeled_text.dart';
+import 'reader_sheet.dart';
 
 class SummarySheet extends ConsumerWidget {
   const SummarySheet({super.key, required this.articleId});
@@ -16,7 +17,7 @@ class SummarySheet extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Summary', style: Theme.of(context).textTheme.headlineSmall),
+        const SheetHeader('Summary'),
         AsyncSection<ArticleSummary>(
           value: ref.watch(summaryProvider(articleId)),
           onRetry: () => ref.invalidate(summaryProvider(articleId)),
@@ -24,8 +25,8 @@ class SummarySheet extends ConsumerWidget {
           data: (s) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              LabeledText(label: 'In short', text: s.summary),
-              LabeledText(label: 'Simplified', text: s.simplifiedVersion),
+              LabeledText(label: 'In short', text: s.summary, strong: true),
+              LabeledText(label: 'In simple words', text: s.simplifiedVersion),
             ],
           ),
         ),

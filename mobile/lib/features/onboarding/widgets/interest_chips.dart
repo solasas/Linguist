@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/labels.dart';
+import '../../../design/design.dart';
 
 class InterestChips extends StatelessWidget {
   const InterestChips({super.key, required this.suggestions, required this.selected, required this.onToggle});
@@ -16,11 +17,11 @@ class InterestChips extends StatelessWidget {
       runSpacing: 8,
       children: [
         for (final interest in suggestions)
-          FilterChip(
+          OutlineChip(
             key: Key('interest-$interest'),
-            label: Text(capitalize(interest)),
+            label: capitalize(interest),
             selected: selected.contains(interest),
-            onSelected: (_) => onToggle(interest),
+            onPressed: () => onToggle(interest),
           ),
       ],
     );

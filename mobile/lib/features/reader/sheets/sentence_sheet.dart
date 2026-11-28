@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../api/export.dart';
+import '../../../design/design.dart';
 import '../reader_providers.dart';
 import 'async_section.dart';
 import 'labeled_text.dart';
+import 'reader_sheet.dart';
 
-/// Long-pressed sentence: translation, explanation, key words and grammar note.
+/// Long-pressed sentence: what it means, a plain explanation, its key words and a pattern worth knowing.
 class SentenceSheet extends ConsumerWidget {
   const SentenceSheet({super.key, required this.sentence, required this.text});
 
@@ -18,8 +20,8 @@ class SentenceSheet extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(text, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 8),
+        const SheetHeader('The sentence'),
+        Text(text, style: Typo.display(22, color: Signal.textOnPaper, height: 1.2)),
         AsyncSection<SentenceExplanation>(
           value: ref.watch(sentenceExplanationProvider(sentence)),
           onRetry: () => ref.invalidate(sentenceExplanationProvider(sentence)),
@@ -42,21 +44,32 @@ class _Explanation extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LabeledText(label: 'Translation', text: explanation.translation),
-        LabeledText(label: 'Explanation', text: explanation.explanation),
+        LabeledText(label: 'It means', text: explanation.translation, strong: true),
+        LabeledText(label: 'Why', text: explanation.explanation),
         if (explanation.keyWords.isNotEmpty) ...[
-          const LabeledText(label: 'Key words', text: ''),
+          const SizedBox(height: 16),
+          Text('Words in it', style: Typo.body(14, color: Signal.textOnPaperMuted)),
           for (final k in explanation.keyWords)
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: Text('${k.word} (${k.lemma})'),
-              subtitle: Text([k.meaning, ?k.note].join(' — ')),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Signal.paperRule))),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  flex: 2,
+                  child: Text('${k.word} (${k.lemma})', style: Typo.body(15, weight: 700, color: Signal.textOnPaper)),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Text([k.meaning, ?k.note].join(' — '), style: Typo.body(15, color: Signal.textOnPaperSoft)),
+                ),
+              ]),
             ),
         ],
         if (grammar != null) ...[
-          LabeledText(label: 'Grammar: ${grammar.pattern}', text: grammar.explanation),
-          Text(grammar.exampleFromSentence, style: const TextStyle(fontStyle: FontStyle.italic)),
+          LabeledText(label: 'Pattern: ${grammar.pattern}', text: grammar.explanation),
+          const SizedBox(height: 6),
+          Text(grammar.exampleFromSentence,
+              style: Typo.body(15, color: Signal.textOnPaperSoft).copyWith(fontStyle: FontStyle.italic)),
         ],
       ],
     );

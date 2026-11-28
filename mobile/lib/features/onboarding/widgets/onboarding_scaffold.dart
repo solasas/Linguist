@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
-/// Shared frame of the onboarding screens: progress, title, content and the continue button.
+import '../../../design/design.dart';
+
+/// Shared frame of the onboarding screens: back, "STEP n OF 4" with segments, title, content and continue.
 class OnboardingScaffold extends StatelessWidget {
   const OnboardingScaffold({
     super.key,
@@ -11,6 +14,7 @@ class OnboardingScaffold extends StatelessWidget {
     this.subtitle,
     this.continueLabel = 'Continue',
     this.error,
+    this.footer,
   });
 
   static const stepCount = 4;
@@ -24,47 +28,106 @@ class OnboardingScaffold extends StatelessWidget {
   final VoidCallback? onContinue;
   final String continueLabel;
   final String? error;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Step $step of $stepCount'),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(4),
-          child: LinearProgressIndicator(value: step / stepCount),
-        ),
-      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.screen, 12, Space.screen, 0),
+              child: Row(children: [
+                if (context.canPop()) ...[
+                  SquareIconButton(icon: Icons.arrow_back, tooltip: 'Back', onPressed: () => context.pop()),
+                  const SizedBox(width: 16),
+                ],
+                Expanded(child: SegmentBar(total: stepCount, done: step)),
+                const SizedBox(width: 14),
+                Text('STEP $step OF $stepCount', semanticsLabel: 'Step $step of $stepCount', style: Typo.label),
+              ]),
+            ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(Space.screen, 28, Space.screen, 16),
                 children: [
-                  Text(title, style: theme.textTheme.headlineSmall),
-                  if (subtitle != null) ...[const SizedBox(height: 4), Text(subtitle!)],
-                  const SizedBox(height: 16),
+                  Text(title, style: Typo.question),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 10),
+                    Text(subtitle!, style: Typo.body(15, color: Signal.textMuted)),
+                  ],
+                  const SizedBox(height: 24),
                   child,
                 ],
               ),
             ),
             if (error != null)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(error!, style: TextStyle(color: theme.colorScheme.error)),
+                padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                child: Text(error!, style: Typo.body(14, color: Signal.error)),
               ),
             Padding(
-              padding: const EdgeInsets.all(16),
-              child: FilledButton(
+              padding: EdgeInsets.fromLTRB(Space.screen, 12, Space.screen, footer == null ? 16 : 4),
+              child: KeyedSubtree(
                 key: const Key('onboarding-next'),
-                onPressed: onContinue,
-                child: Text(continueLabel),
+                child: PrimaryButton(label: continueLabel, onPressed: onContinue),
               ),
             ),
+            if (footer != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Center(child: footer)),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A selectable row between hairlines: a 32px square box (checked = signal), a lead text and an optional note.
+class ChoiceRow extends StatelessWidget {
+  const ChoiceRow({super.key, required this.lead, required this.selected, required this.onTap, this.note,
+      this.semanticsLabel});
+
+  final String lead;
+  final String? note;
+  final bool selected;
+  final VoidCallback onTap;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semanticsLabel ?? [lead, ?note].join('. '),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Signal.rule))),
+          child: Row(children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: selected ? Signal.signal : null,
+                border: selected ? null : Border.all(color: Signal.ruleStrong),
+              ),
+              child: selected ? const Icon(Icons.check, size: 20, color: Signal.ink) : null,
+            ),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(lead, style: Typo.rowHeadline.copyWith(color: selected ? Signal.signal : Signal.text)),
+                if (note != null) ...[
+                  const SizedBox(height: 2),
+                  Text(note!, style: Typo.body(14, color: Signal.textMuted)),
+                ],
+              ]),
+            ),
+          ]),
         ),
       ),
     );

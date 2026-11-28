@@ -1,9 +1,11 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../../design/design.dart';
 import '../tokenizer.dart';
 
-/// One sentence: every word is tappable; a long press selects the whole sentence.
+/// One sentence: every word is tappable; a long press selects the whole sentence. Words probably new to the
+/// learner ([newWords], offsets into [text]) get a 2px signal underline; the tapped word is filled signal.
 class SentenceText extends StatefulWidget {
   const SentenceText({
     super.key,
@@ -11,12 +13,16 @@ class SentenceText extends StatefulWidget {
     required this.highlighted,
     required this.onWordTap,
     required this.onLongPress,
+    this.newWords = const [],
+    this.tappedWord,
   });
 
   final String text;
   final bool highlighted;
   final ValueChanged<String> onWordTap;
   final VoidCallback onLongPress;
+  final List<(int, int)> newWords;
+  final String? tappedWord;
 
   @override
   State<SentenceText> createState() => _SentenceTextState();
@@ -61,26 +67,43 @@ class _SentenceTextState extends State<SentenceText> {
     super.dispose();
   }
 
+  bool _isNew(int start, int end) => widget.newWords.any((w) => start < w.$2 && end > w.$1);
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     var word = 0;
+    var offset = 0;
+    final spans = <InlineSpan>[];
+    for (final token in _tokens) {
+      final start = offset;
+      offset += token.text.length;
+      if (!token.isWord) {
+        spans.add(TextSpan(text: token.text));
+        continue;
+      }
+      final recognizer = _recognizers[word++];
+      final TextStyle? style;
+      if (token.text == widget.tappedWord) {
+        style = const TextStyle(backgroundColor: Signal.signal, color: Signal.ink);
+      } else if (_isNew(start, offset)) {
+        style = const TextStyle(
+          color: Signal.text,
+          decoration: TextDecoration.underline,
+          decorationColor: Signal.signal,
+          decorationThickness: 2,
+        );
+      } else {
+        style = null;
+      }
+      spans.add(TextSpan(text: token.text, recognizer: recognizer, style: style));
+    }
     return GestureDetector(
       onLongPress: widget.onLongPress,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        decoration: BoxDecoration(
-          color: widget.highlighted ? colors.primaryContainer : null,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Text.rich(
-          TextSpan(children: [
-            for (final token in _tokens)
-              TextSpan(text: token.text, recognizer: token.isWord ? _recognizers[word++] : null),
-          ]),
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.5),
-        ),
+        color: widget.highlighted ? Signal.inkRaised : null,
+        child: Text.rich(TextSpan(children: spans), style: Typo.articleBody),
       ),
     );
   }

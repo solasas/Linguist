@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 
-/// Shown when there are no unread articles. Scrollable so pull to refresh still works.
+import '../../../design/design.dart';
+
+/// Shown when there are no unread stories.
 class FeedEmptyView extends StatelessWidget {
   const FeedEmptyView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(32),
-      children: [
-        const SizedBox(height: 80),
-        Icon(Icons.newspaper, size: 48, color: Theme.of(context).colorScheme.outline),
-        const SizedBox(height: 12),
-        const Text('No new articles right now.\nPull down to check again.', textAlign: TextAlign.center),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 36),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text("You've read everything.", style: Typo.sectionTitle),
+        const SizedBox(height: 8),
+        Text('No new articles right now.\nPull down to check again.', style: Typo.body(15, color: Signal.textMuted)),
+      ]),
     );
   }
 }

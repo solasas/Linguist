@@ -13,8 +13,8 @@ class FeedFooter extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Center(
         child: failed
-            ? TextButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: const Text('Load more'))
-            : const CircularProgressIndicator(),
+            ? OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: const Text('Load more'))
+            : const CircularProgressIndicator(strokeWidth: 2),
       ),
     );
   }

@@ -68,6 +68,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => FeedbackScreen(screen: state.uri.queryParameters['from']),
       ),
       GoRoute(path: '/review', builder: (_, _) => const ReviewScreen()),
+      GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
       GoRoute(
         path: '/articles/:id/lesson',
         builder: (_, state) => LessonScreen(articleId: int.parse(state.pathParameters['id']!)),
@@ -77,8 +78,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/vocabulary', builder: (_, _) => const VocabularyScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/tutor', builder: (_, _) => const ChatScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/progress', builder: (_, _) => const ProgressScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen())]),
         ],
       ),
     ],

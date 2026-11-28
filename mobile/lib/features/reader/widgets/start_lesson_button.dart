@@ -1,32 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// End of the article: the lesson (generated on first open) and a chat with the tutor about the article.
+import '../../../design/design.dart';
+
+/// End of the story: the lesson (generated on first open), the summary and a chat with the tutor.
 class StartLessonButton extends StatelessWidget {
-  const StartLessonButton({super.key, required this.articleId});
+  const StartLessonButton({super.key, required this.articleId, required this.onSummary});
 
   final int articleId;
+  final VoidCallback onSummary;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
+      padding: const EdgeInsets.symmetric(vertical: 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FilledButton.icon(
+          const Hairline(),
+          const SizedBox(height: 16),
+          const Label('End of the story'),
+          const SizedBox(height: 14),
+          KeyedSubtree(
             key: const Key('start-lesson'),
-            onPressed: () => context.push('/articles/$articleId/lesson'),
-            icon: const Icon(Icons.school_outlined),
-            label: const Text('Start lesson'),
+            child: PrimaryButton(label: '5 questions about this story', onPressed: () => context.push('/articles/$articleId/lesson')),
           ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            key: const Key('discuss-article'),
-            onPressed: () => context.push('/chat?article=$articleId'),
-            icon: const Icon(Icons.forum_outlined),
-            label: const Text('Discuss this article'),
-          ),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+              child: OutlinedButton(key: const Key('summary'), onPressed: onSummary, child: const Text('Summary')),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton(
+                key: const Key('discuss-article'),
+                onPressed: () => context.push('/chat?article=$articleId'),
+                child: const Text('Talk about it'),
+              ),
+            ),
+          ]),
         ],
       ),
     );
