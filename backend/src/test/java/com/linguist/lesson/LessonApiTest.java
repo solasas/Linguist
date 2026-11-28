@@ -126,6 +126,7 @@ class LessonApiTest {
                 .andExpect(jsonPath("$.grammar.pattern").value("Modal verb + infinitive"))
                 .andExpect(jsonPath("$.questions.length()").value(5))
                 .andExpect(jsonPath("$.questions[0].options.length()").value(4))
+                .andExpect(jsonPath("$.questions[0].questionTranslation").value("What is the railway raising?"))
                 .andExpect(jsonPath("$.fillInBlank[0].sentenceWithBlank").value("Viele ___ sind verärgert."));
 
         assertThat(modelCalls).hasValue(1);
@@ -196,7 +197,8 @@ class LessonApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.correct").value(true))
                 .andExpect(jsonPath("$.correctIndex").value(1))
-                .andExpect(jsonPath("$.explanation").value("Im ersten Satz steht: Die Bahn erhöht die Preise."));
+                .andExpect(jsonPath("$.explanation").value("The first sentence says the railway is raising prices."))
+                .andExpect(jsonPath("$.evidence").value("Die Bahn erhöht im Januar die Preise."));
         as(userId, "/api/lessons/" + id + "/questions/2/check", "{\"chosenIndex\":0}")
                 .andExpect(jsonPath("$.correct").value(false))
                 .andExpect(jsonPath("$.chosenIndex").value(0))

@@ -18,8 +18,10 @@ public final class LessonFixtures {
             + "Ein neues Ticket soll günstiger werden.";
 
     public static Question question(int correctIndex) {
-        return new Question("Was erhöht die Bahn?", List.of("Die Preise", "Die Löhne", "Die Steuern", "Die Mieten"),
-                correctIndex, "Im ersten Satz steht: Die Bahn erhöht die Preise.");
+        return new Question("Was erhöht die Bahn?", "What is the railway raising?",
+                List.of("Die Preise", "Die Löhne", "Die Steuern", "Die Mieten"),
+                correctIndex, "The first sentence says the railway is raising prices.",
+                "Die Bahn erhöht im Januar die Preise.");
     }
 
     public static Lesson valid() {

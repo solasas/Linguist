@@ -37,6 +37,8 @@ public final class LessonValidator {
             Question q = questions.get(i);
             if (q == null || q.correctIndex() < 0 || q.correctIndex() >= OPTIONS) {
                 problems.add("questions[" + i + "].correctIndex is not 0-3");
+            } else if (!appearsIn(q.evidence(), articleText)) {
+                problems.add("questions[" + i + "].evidence is not in the article");
             }
         }
         List<FillBlank> blanks = nullSafe(lesson.fillInBlank());
@@ -48,7 +50,10 @@ public final class LessonValidator {
         return problems;
     }
 
-    /** Keeps only the items that pass every check (structure and article checks); grammar becomes null if bad. */
+    /**
+     * Keeps only the items that pass every check (structure and article checks); grammar becomes null if bad,
+     * and a question's evidence becomes null when it is not in the article.
+     */
     public static Lesson dropBadItems(Lesson lesson, String articleText) {
         List<VocabItem> vocabulary = nullSafe(lesson.vocabulary()).stream()
                 .filter(v -> v != null && !blank(v.lemma()) && !blank(v.meaning())
@@ -58,7 +63,8 @@ public final class LessonValidator {
         GrammarNote grammar = g != null && !blank(g.pattern()) && !blank(g.explanation())
                 && appearsIn(g.exampleFromSentence(), articleText) ? g : null;
         List<Question> questions = nullSafe(lesson.questions()).stream()
-                .filter(LessonValidator::usable).limit(5).toList();
+                .filter(LessonValidator::usable).limit(5)
+                .map(q -> appearsIn(q.evidence(), articleText) ? q : withoutEvidence(q)).toList();
         List<FillBlank> blanks = nullSafe(lesson.fillInBlank()).stream()
                 .filter(LessonValidator::usable).limit(2).toList();
         return new Lesson(vocabulary, grammar, questions, blanks);
@@ -88,6 +94,11 @@ public final class LessonValidator {
                 .replaceAll("\\s+", " ")
                 .strip()
                 .toLowerCase(Locale.ROOT);
+    }
+
+    /** A question whose evidence is not in the article keeps everything else; the app then shows no quote. */
+    private static Question withoutEvidence(Question q) {
+        return new Question(q.question(), q.questionTranslation(), q.options(), q.correctIndex(), q.explanation(), null);
     }
 
     private static boolean usable(Question q) {

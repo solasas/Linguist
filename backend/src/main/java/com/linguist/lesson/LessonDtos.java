@@ -21,7 +21,8 @@ public final class LessonDtos {
                              List<VocabItem> vocabulary, GrammarNote grammar, List<QuestionView> questions,
                              List<FillBlankView> fillInBlank, String model, Instant createdAt) {}
 
-    public record QuestionView(int index, String question, List<String> options) {}
+    /** questionTranslation is null for lessons generated before it existed. */
+    public record QuestionView(int index, String question, String questionTranslation, List<String> options) {}
 
     public record FillBlankView(int index, String sentenceWithBlank, String hint) {}
 
@@ -39,14 +40,16 @@ public final class LessonDtos {
     public record CheckRequest(@NotNull @Min(0) @Max(3) Integer chosenIndex) {}
 
     /** Instant feedback for one multiple-choice answer (graded in plain Java, nothing stored). */
-    public record QuestionCheck(int index, int chosenIndex, boolean correct, int correctIndex, String explanation) {}
+    /** evidence: the article sentence that contains the answer (null if unknown). */
+    public record QuestionCheck(int index, int chosenIndex, boolean correct, int correctIndex, String explanation,
+                                String evidence) {}
 
     public record AttemptResult(long attemptId, long lessonId, double score, int correct, int total,
                                 List<QuestionResult> questions, List<FillBlankResult> fillInBlank,
                                 Instant completedAt) {}
 
     public record QuestionResult(int index, Integer chosenIndex, int correctIndex, boolean correct,
-                                 String explanation) {}
+                                 String explanation, String evidence) {}
 
     public record FillBlankResult(int index, String given, String answer, boolean correct) {}
 }

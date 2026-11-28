@@ -56,7 +56,8 @@ class ExplainServiceTest {
             List.of(new KeyWord("erhöht", "erhöhen", "raises", "regular verb")),
             new GrammarNote("Present tense", "erhöht is the 3rd person singular.", "Die Bahn erhöht"));
     static final WordMeaning VALID_WORD = new WordMeaning("Preis", "noun", "masculine", "price", List.of("prize"),
-            new Example("Der Preis ist hoch.", "The price is high."), "A2");
+            new Example("Der Preis ist hoch.", "The price is high."), "A2",
+            List.of(), "The railway is raising prices.", "Preis sounds like price.");
 
     final ChatClient chatClient = mock(ChatClient.class);
     final ChatClientRequestSpec request = mock(ChatClientRequestSpec.class);
@@ -171,7 +172,8 @@ class ExplainServiceTest {
     @Test
     void wordMeaningIsValidatedIncludingTheCefrLevel() {
         WordMeaning badLevel = new WordMeaning("Preis", "noun", "masculine", "price", List.of(),
-                new Example("Der Preis ist hoch.", "The price is high."), "Z9");
+                new Example("Der Preis ist hoch.", "The price is high."), "Z9",
+                List.of(), "The railway is raising prices.", null);
         when(response.entity(WordMeaning.class)).thenReturn(badLevel, VALID_WORD);
 
         WordMeaning result = service.wordMeaning(
@@ -180,6 +182,17 @@ class ExplainServiceTest {
         assertThat(result).isEqualTo(VALID_WORD);
         assertThat(sentParams(2)).containsEntry("surface_form", "Preise").containsEntry("target_language", "German");
         verify(search, never()).searchArticleChunks(anyString(), anyLong(), anyInt());
+    }
+
+    @Test
+    void aNewWordMeaningNeedsItsPartsAndSentenceTranslation() {
+        WordMeaning withoutTranslation = new WordMeaning("Preis", "noun", "masculine", "price", List.of(),
+                new Example("Der Preis ist hoch.", "The price is high."), "A2", null, " ", null);
+        when(response.entity(WordMeaning.class)).thenReturn(withoutTranslation, VALID_WORD);
+
+        assertThat(service.wordMeaning(new WordInput(1, "de", 10, "Die Bahn erhöht die Preise.", "Preise"), LEARNER))
+                .isEqualTo(VALID_WORD);
+        verify(response, times(2)).entity(WordMeaning.class);
     }
 
     @Test

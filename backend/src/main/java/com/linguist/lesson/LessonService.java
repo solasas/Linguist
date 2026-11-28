@@ -109,7 +109,8 @@ public class LessonService {
             throw new ResourceNotFoundException("Question " + index + " not found in lesson " + lessonId);
         }
         Question q = lesson.questions().get(index);
-        return new QuestionCheck(index, chosenIndex, q.correctIndex() == chosenIndex, q.correctIndex(), q.explanation());
+        return new QuestionCheck(index, chosenIndex, q.correctIndex() == chosenIndex, q.correctIndex(), q.explanation(),
+                q.evidence());
     }
 
     /** Saves the vocabulary card at index to the learner's review deck (with the card's meaning). */
@@ -134,7 +135,8 @@ public class LessonService {
         return new LessonView(e.getId(), e.getContentItemId(), e.getTargetLang(), e.getCefrLevel(),
                 l.vocabulary(), l.grammar(),
                 IntStream.range(0, l.questions().size())
-                        .mapToObj(i -> new QuestionView(i, l.questions().get(i).question(), l.questions().get(i).options()))
+                        .mapToObj(i -> new QuestionView(i, l.questions().get(i).question(),
+                                l.questions().get(i).questionTranslation(), l.questions().get(i).options()))
                         .toList(),
                 IntStream.range(0, l.fillInBlank().size())
                         .mapToObj(i -> new FillBlankView(i, l.fillInBlank().get(i).sentenceWithBlank(),

@@ -61,7 +61,7 @@ class LessonValidatorTest {
 
     @Test
     void dropBadItemsKeepsOnlyCheckedItems() {
-        Question threeOptions = new Question("?", List.of("a", "b", "c"), 0, "e");
+        Question threeOptions = new Question("?", "?", List.of("a", "b", "c"), 0, "e", null);
         Lesson messy = new Lesson(
                 List.of(valid().vocabulary().get(0), new VocabItem("Zug", "train", "Erfunden."),
                         new VocabItem("", "x", "Viele Kunden sind verärgert.")),
@@ -85,5 +85,18 @@ class LessonValidatorTest {
         Lesson noExercises = new Lesson(valid().vocabulary(), null, List.of(), List.of());
         assertThat(LessonValidator.isUsable(noVocabulary)).isFalse();
         assertThat(LessonValidator.isUsable(noExercises)).isFalse();
+    }
+
+    @Test
+    void evidenceMustComeFromTheArticle() {
+        Question invented = new Question("Was erhöht die Bahn?", "What is the railway raising?",
+                List.of("a", "b", "c", "d"), 0, "e", "Das steht nicht im Text.");
+        Lesson lesson = new Lesson(valid().vocabulary(), valid().grammar(), List.of(invented, question(1)),
+                valid().fillInBlank());
+        assertThat(LessonValidator.problems(lesson, ARTICLE)).containsExactly("questions[0].evidence is not in the article");
+        Lesson kept = LessonValidator.dropBadItems(lesson, ARTICLE);
+        assertThat(kept.questions()).hasSize(2);
+        assertThat(kept.questions().get(0).evidence()).isNull();
+        assertThat(kept.questions().get(1).evidence()).isEqualTo("Die Bahn erhöht im Januar die Preise.");
     }
 }

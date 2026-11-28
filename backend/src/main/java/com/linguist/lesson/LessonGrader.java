@@ -35,7 +35,7 @@ public final class LessonGrader {
             Integer chosen = answers.questions().get(i);
             boolean right = chosen != null && chosen == q.correctIndex();
             correct += right ? 1 : 0;
-            questions.add(new QuestionResult(i, chosen, q.correctIndex(), right, q.explanation()));
+            questions.add(new QuestionResult(i, chosen, q.correctIndex(), right, q.explanation(), q.evidence()));
         }
         List<FillBlankResult> blanks = new ArrayList<>();
         for (int i = 0; i < lesson.fillInBlank().size(); i++) {
