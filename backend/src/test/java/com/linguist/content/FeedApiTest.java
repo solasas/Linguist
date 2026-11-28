@@ -146,6 +146,28 @@ class FeedApiTest {
     }
 
     @Test
+    void eachStorySaysHowManyOfItsWordsTheLearnerProbablyKnows() throws Exception {
+        // "Die Bahn kauft neue Züge. Sie fahren ab März." = 9 words. At B1 (top 4000 known): kaufen and Zug are
+        // known, März (rank 9000) and fahren (unranked) are new → 7 of 9 known.
+        TestData.word(jdbc, interesting, 0, "kaufen", "VERB", 500, "kauft");
+        TestData.word(jdbc, interesting, 0, "Zug", "NOUN", 3000, "Züge");
+        long maerz = TestData.word(jdbc, interesting, 1, "März", "NOUN", 9000, "März");
+        TestData.word(jdbc, interesting, 1, "fahren", "VERB", null, "fahren");
+        feed(userId, "?lang=de")
+                .andExpect(jsonPath("$.items[0].knownPercent").value(78))
+                .andExpect(jsonPath("$.items[0].newWordCount").value(2))
+                .andExpect(jsonPath("$.items[1].knownPercent").value(100))
+                .andExpect(jsonPath("$.items[1].newWordCount").value(0));
+
+        // A word learned in spaced repetition (interval >= 21 days) counts as known.
+        jdbc.update("INSERT INTO vocabulary_progress (user_id, vocabulary_item_id, interval_days) VALUES (?, ?, 30)",
+                userId, maerz);
+        feed(userId, "?lang=de")
+                .andExpect(jsonPath("$.items[0].knownPercent").value(89))
+                .andExpect(jsonPath("$.items[0].newWordCount").value(1));
+    }
+
+    @Test
     void invalidRequestsGet400And401() throws Exception {
         isProblem(feed(userId, "?lang=en"), 400);
         isProblem(feed(userId, ""), 400);

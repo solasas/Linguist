@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import com.linguist.ai.InterestMatcher;
+import com.linguist.ai.TopicClassifier;
 import com.linguist.config.InvalidRequestException;
 import com.linguist.config.LinguistProperties;
 import com.linguist.content.FeedDtos.FeedItem;
@@ -19,6 +20,7 @@ import com.linguist.content.FeedRanker.Ranked;
 import com.linguist.content.FeedRepository.FeedRow;
 import com.linguist.profile.CefrLevel;
 import com.linguist.profile.ProfileService;
+import com.linguist.vocab.KnownWords;
 
 /** The personalized feed: loads candidates, gets interest similarities, ranks with FeedRanker, pages. */
 @Service
@@ -34,15 +36,20 @@ public class FeedService {
     private final ProfileService profiles;
     private final LinguistProperties languages;
     private final FeedProperties properties;
+    private final TopicClassifier topics;
+    private final KnownWords knownWords;
 
     FeedService(FeedRepository repository, FeedRanker ranker, InterestMatcher interests, ProfileService profiles,
-                LinguistProperties languages, FeedProperties properties) {
+                LinguistProperties languages, FeedProperties properties, TopicClassifier topics,
+                KnownWords knownWords) {
         this.repository = repository;
         this.ranker = ranker;
         this.interests = interests;
         this.profiles = profiles;
         this.languages = languages;
         this.properties = properties;
+        this.topics = topics;
+        this.knownWords = knownWords;
     }
 
     public FeedPage feed(UUID userId, String lang, int limit, int page) {
@@ -71,14 +78,21 @@ public class FeedService {
                 level != null ? level : DEFAULT_LEVEL, similarities, Instant.now());
 
         long from = (long) page * limit;
-        List<FeedItem> items = ranked.stream().skip(from).limit(limit)
-                .map(r -> item(byId.get(r.candidate().id()))).toList();
+        List<FeedRow> pageRows = ranked.stream().skip(from).limit(limit).map(r -> byId.get(r.candidate().id())).toList();
+        List<Long> ids = pageRows.stream().map(FeedRow::id).toList();
+        CefrLevel readingLevel = level != null ? level : DEFAULT_LEVEL;
+        Map<Long, KnownWords.Unknown> unknown = knownWords.unknown(userId, readingLevel, ids);
+        Map<Long, String> topicById = topics.topics(lang, ids);
+        List<FeedItem> items = pageRows.stream()
+                .map(row -> item(row, topicById.get(row.id()), unknown.get(row.id()))).toList();
         return new FeedPage(items, page, limit, from + limit < ranked.size());
     }
 
-    private FeedItem item(FeedRow row) {
+    private FeedItem item(FeedRow row, String topic, KnownWords.Unknown unknown) {
+        int unknownOccurrences = unknown == null ? 0 : unknown.occurrences();
         return new FeedItem(row.id(), row.title(), row.source(), row.publishedAt(), row.cefrEstimate(),
-                readingMinutes(row.words(), properties.readingWordsPerMinute()), teaser(row.firstSentence()));
+                readingMinutes(row.words(), properties.readingWordsPerMinute()), teaser(row.firstSentence()), topic,
+                KnownWords.knownPercent(row.words(), unknownOccurrences), unknown == null ? 0 : unknown.distinctWords());
     }
 
     static int readingMinutes(int words, int wordsPerMinute) {

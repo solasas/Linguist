@@ -115,4 +115,23 @@ public class ProgressRepository {
         }, offsetMinutes, userId, lang);
         return counts;
     }
+
+    /**
+     * Whole minutes of sessions per local day of their start (last 8 days; days without sessions are missing).
+     * Unended sessions count for at most MAX_SESSION_MINUTES, like todayMinutes.
+     */
+    public Map<LocalDate, Integer> minutesPerDay(UUID userId, int offsetMinutes) {
+        Map<LocalDate, Integer> minutes = new HashMap<>();
+        jdbc.query("SELECT " + LOCAL_DATE.formatted("s.started_at") + """
+                 AS day, floor(SUM(GREATEST(0, EXTRACT(EPOCH FROM
+                     LEAST(COALESCE(s.ended_at, now()), s.started_at + make_interval(mins => ?), now()) - s.started_at)))
+                     / 60) AS minutes
+                FROM learning_sessions s
+                WHERE s.user_id = ? AND s.started_at > now() - interval '8 days'
+                GROUP BY day
+                """, rs -> {
+            minutes.put(rs.getObject("day", LocalDate.class), rs.getInt("minutes"));
+        }, offsetMinutes, MAX_SESSION_MINUTES, userId);
+        return minutes;
+    }
 }

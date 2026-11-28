@@ -62,4 +62,25 @@ public final class TestData {
         Arrays.fill(v, value);
         return v;
     }
+
+    /**
+     * Stores a word occurrence like the pipeline does: the vocabulary item (lemma, pos, frequency rank; null =
+     * unranked) and where surfaceForm first occurs in the article's sentence at position. Returns the item id.
+     */
+    public static long word(JdbcTemplate jdbc, long articleId, int position, String lemma, String pos, Integer rank,
+                            String surfaceForm) {
+        Long item = jdbc.queryForObject("""
+                INSERT INTO vocabulary_items (lang, lemma, pos, frequency_rank)
+                SELECT original_lang, ?, ?, ? FROM content_items WHERE id = ?
+                ON CONFLICT (lang, lemma, pos) DO UPDATE SET frequency_rank = EXCLUDED.frequency_rank
+                RETURNING id""", Long.class, lemma, pos, rank, articleId);
+        var sentence = jdbc.queryForMap("SELECT id, text FROM content_sentences WHERE content_item_id = ? AND position = ?",
+                articleId, position);
+        int start = ((String) sentence.get("text")).indexOf(surfaceForm);
+        jdbc.update("""
+                INSERT INTO content_vocabulary (content_item_id, vocabulary_item_id, sentence_id, surface_form, char_start, char_end)
+                VALUES (?, ?, ?, ?, ?, ?)""", articleId, item, sentence.get("id"), surfaceForm, start,
+                start + surfaceForm.length());
+        return item;
+    }
 }

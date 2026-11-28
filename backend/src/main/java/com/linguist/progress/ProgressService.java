@@ -17,6 +17,7 @@ import com.linguist.config.LinguistProperties;
 import com.linguist.config.ResourceNotFoundException;
 import com.linguist.profile.ProfileService;
 import com.linguist.progress.ProgressDtos.DayCount;
+import com.linguist.progress.ProgressDtos.DayMinutes;
 import com.linguist.progress.ProgressDtos.ProgressView;
 import com.linguist.progress.ProgressDtos.SessionView;
 import com.linguist.progress.ProgressDtos.WeakArea;
@@ -26,6 +27,7 @@ import com.linguist.progress.ProgressDtos.WeakArea;
 public class ProgressService {
 
     static final int CHART_DAYS = 14;
+    static final int WEEK_DAYS = 7;
     static final int MAX_OFFSET_MINUTES = 14 * 60;
 
     private final ProgressRepository progress;
@@ -63,12 +65,18 @@ public class ProgressService {
             LocalDate day = today.minusDays(i);
             chart.add(new DayCount(day, perDay.getOrDefault(day, 0)));
         }
+        Map<LocalDate, Integer> minutes = progress.minutesPerDay(userId, tzOffsetMinutes);
+        List<DayMinutes> week = new ArrayList<>();
+        for (int i = WEEK_DAYS - 1; i >= 0; i--) {
+            LocalDate day = today.minusDays(i);
+            week.add(new DayMinutes(day, minutes.getOrDefault(day, 0), active.contains(day)));
+        }
         return new ProgressView(lang, level == null ? null : level.name(), ProgressDtos.SELF_REPORTED,
                 StreakCalculator.streak(active, today), active.contains(today),
                 progress.todayMinutes(userId, tzOffsetMinutes), profiles.dailyGoalMinutes(userId).orElse(null),
                 words.saved(), words.mastered(), words.due(), lessons.completed(), lessons.averageScore(),
                 progress.topMistakes(userId, lang).stream().map(m -> new WeakArea(m.category(), m.count())).toList(),
-                chart);
+                chart, week);
     }
 
     @Transactional

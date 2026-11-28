@@ -17,11 +17,15 @@ public final class ProgressDtos {
      * GET /api/progress. streakDays: consecutive local days with any activity, ending today (or yesterday while
      * today has none yet). Lesson figures cover the last 7 days, weak areas the last 14, articlesPerDay the last
      * 14 local days (oldest first, zeros included). averageLessonScore: 0–1, null without attempts.
+     * week: the last 7 local days with minutes learned and activity (for the week strip and chart).
      */
     public record ProgressView(String language, String cefrLevel, String cefrLevelSource, int streakDays,
                                boolean activeToday, int todayMinutes, Integer dailyGoalMinutes, int wordsSaved,
                                int wordsMastered, int wordsDue, int lessonsCompleted, Double averageLessonScore,
-                               List<WeakArea> weakAreas, List<DayCount> articlesPerDay) {}
+                               List<WeakArea> weakAreas, List<DayCount> articlesPerDay, List<DayMinutes> week) {}
+
+    /** One of the last 7 local days (oldest first, today last): minutes of sessions and whether anything was done. */
+    public record DayMinutes(LocalDate date, int minutes, boolean active) {}
 
     public record WeakArea(String category, int count) {}
 

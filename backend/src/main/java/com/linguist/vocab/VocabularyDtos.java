@@ -39,13 +39,21 @@ public final class VocabularyDtos {
     /**
      * A saved word. sourceTitle: the title of the article it was saved from; sentence: the source sentence (null if the article was re-processed since); meaning:
      * the WordMeaning shown when it was saved from the reader (null if not cached); meaningText: the short
-     * meaning of a word saved from a lesson card.
+     * meaning of a word saved from a lesson card. savedAt: when it was saved; nextReview: the interval each review
+     * button would give.
      */
     public record VocabularyWord(long id, long vocabularyItemId, String language, String lemma, String partOfSpeech,
                                  String surfaceForm, Long sourceContentItemId, String sourceTitle, Long sentenceId,
                                  String sentence,
                                  WordMeaning meaning, String meaningText, double ease, int intervalDays, int repetitions,
-                                 Instant dueAt, Instant lastReviewedAt, boolean due) {}
+                                 Instant dueAt, Instant lastReviewedAt, boolean due, Instant savedAt,
+                                 NextReview nextReview) {}
+
+    /**
+     * Days until the word comes back for each review button, as computed by Sm2Scheduler:
+     * again = grade 1, hard = 3, good = 4, easy = 5.
+     */
+    public record NextReview(int againDays, int hardDays, int goodDays, int easyDays) {}
 
     /** The new schedule after a review. */
     public record ReviewResult(long id, int grade, double ease, int intervalDays, int repetitions, Instant dueAt,

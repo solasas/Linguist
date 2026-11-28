@@ -25,7 +25,7 @@ public interface VocabularyProgressRepository extends JpaRepository<VocabularyPr
                    p.source_sentence_id AS "sentenceId",
                    s.text AS "sentence", p.meaning_cache_key AS "meaningCacheKey", p.meaning AS "meaningText", p.ease AS "ease",
                    p.interval_days AS "intervalDays", p.repetitions AS "repetitions", p.due_at AS "dueAt",
-                   p.last_reviewed_at AS "lastReviewedAt"
+                   p.last_reviewed_at AS "lastReviewedAt", p.created_at AS "savedAt"
             FROM vocabulary_progress p
             JOIN vocabulary_items v ON v.id = p.vocabulary_item_id
             LEFT JOIN content_sentences s ON s.id = p.source_sentence_id
@@ -58,5 +58,6 @@ public interface VocabularyProgressRepository extends JpaRepository<VocabularyPr
         Integer getRepetitions();
         Instant getDueAt();
         Instant getLastReviewedAt();
+        Instant getSavedAt();
     }
 }

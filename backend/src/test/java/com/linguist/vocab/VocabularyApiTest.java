@@ -53,7 +53,8 @@ class VocabularyApiTest {
     @MockitoBean EmbeddingModel embeddingModel;
 
     static final WordMeaning MEANING = new WordMeaning("Preis", "noun", "masculine", "price", List.of("prize"),
-            new Example("Der Preis ist hoch.", "The price is high."), "A2");
+            new Example("Der Preis ist hoch.", "The price is high."), "A2",
+            List.of(), "The railway is raising prices.", "Preis sounds like price.");
 
     MockMvc mvc;
     UUID userId = UUID.randomUUID();
@@ -132,7 +133,10 @@ class VocabularyApiTest {
                 .andExpect(jsonPath("$.sentence").value("Die Preise steigen weiter."))
                 .andExpect(jsonPath("$.sourceTitle").value("Bahn"))
                 .andExpect(jsonPath("$.due").value(true))
-                .andExpect(jsonPath("$.dueAt").isNotEmpty());
+                .andExpect(jsonPath("$.dueAt").isNotEmpty())
+                .andExpect(jsonPath("$.savedAt").isNotEmpty())
+                .andExpect(jsonPath("$.nextReview.againDays").value(1))
+                .andExpect(jsonPath("$.nextReview.goodDays").value(1));
         // due_at comes from the app's clock; compare with it (the database clock may drift a little)
         assertThat(jdbc.queryForObject("SELECT count(*) FROM vocabulary_progress WHERE user_id = ? "
                 + "AND due_at <= ? AND repetitions = 0", Integer.class, userId,
@@ -206,6 +210,12 @@ class VocabularyApiTest {
                 .andExpect(jsonPath("$.repetitions").value(1))
                 .andExpect(jsonPath("$.intervalDays").value(1))
                 .andExpect(jsonPath("$.ease").value(2.6));
+        // after one good review, each button shows the interval SM-2 would give next
+        list("ALL").andExpect(jsonPath("$.words[0].nextReview.againDays").value(1))
+                .andExpect(jsonPath("$.words[0].nextReview.hardDays").value(6))
+                .andExpect(jsonPath("$.words[0].nextReview.goodDays").value(6))
+                .andExpect(jsonPath("$.words[0].nextReview.easyDays").value(6))
+                .andExpect(jsonPath("$.words[0].savedAt").isNotEmpty());
         review(userId, id, "{\"grade\":4}").andExpect(jsonPath("$.intervalDays").value(6))
                 .andExpect(jsonPath("$.repetitions").value(2));
         review(userId, id, "{\"grade\":1}").andExpect(jsonPath("$.repetitions").value(0))

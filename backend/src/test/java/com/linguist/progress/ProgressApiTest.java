@@ -197,6 +197,24 @@ class ProgressApiTest {
     }
 
     @Test
+    void theWeekShowsMinutesAndActivityForTheLastSevenDays() throws Exception {
+        session("10 minutes", 12);
+        jdbc.update("INSERT INTO learning_sessions (user_id, kind, started_at, ended_at) VALUES "
+                + "(?, 'REVIEW', now() - interval '2 days', now() - interval '2 days' + interval '5 minutes')", userId);
+        view(article("de", "Vor vier Tagen"), "4 days");
+
+        String body = progress("?lang=de").andExpect(jsonPath("$.week.length()").value(7))
+                .andReturn().getResponse().getContentAsString();
+        LocalDate today = LocalDate.ofInstant(Instant.now(), ZoneOffset.UTC);
+        assertThat((String) JsonPath.read(body, "$.week[6].date")).isEqualTo(today.toString());
+        assertThat((Integer) JsonPath.read(body, "$.week[6].minutes")).isEqualTo(12);
+        assertThat((Integer) JsonPath.read(body, "$.week[4].minutes")).isEqualTo(5);
+        assertThat((Boolean) JsonPath.read(body, "$.week[2].active")).isTrue(); // read an article, no session
+        assertThat((Integer) JsonPath.read(body, "$.week[2].minutes")).isZero();
+        assertThat((Boolean) JsonPath.read(body, "$.week[5].active")).isFalse();
+    }
+
+    @Test
     void localDaysFollowTheAppsUtcOffset() throws Exception {
         // 23:30 UTC yesterday is already "today" 05:00 in India (+05:30) but still yesterday in UTC.
         jdbc.update("INSERT INTO article_views (user_id, content_item_id, opened_at) VALUES "

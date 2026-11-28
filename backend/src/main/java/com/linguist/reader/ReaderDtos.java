@@ -18,7 +18,11 @@ public final class ReaderDtos {
 
     public record SourceView(long id, String name) {}
 
-    public record SentenceView(long id, int position, String text) {}
+    /** newWords: words probably new to the learner, as character ranges into text (in text order). */
+    public record SentenceView(long id, int position, String text, List<WordSpan> newWords) {}
+
+    /** [start, end) character offsets into the sentence text. */
+    public record WordSpan(int start, int end) {}
 
     /** POST /api/articles/{id}/explain-sentence */
     public record ExplainSentenceRequest(@NotNull @Positive Long sentenceId) {}

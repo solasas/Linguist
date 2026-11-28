@@ -26,6 +26,7 @@ import com.linguist.vocab.VocabularyDtos.ReviewResult;
 import com.linguist.vocab.VocabularyDtos.SaveWordRequest;
 import com.linguist.vocab.VocabularyDtos.Status;
 import com.linguist.vocab.VocabularyDtos.VocabularyList;
+import com.linguist.vocab.VocabularyDtos.NextReview;
 import com.linguist.vocab.VocabularyDtos.VocabularyWord;
 import com.linguist.vocab.VocabularyProgressRepository.SavedWordRow;
 
@@ -83,7 +84,8 @@ public class VocabularyService {
             return new VocabularyWord(saved.getId(), item.getId(), item.getLang(), item.getLemma(), item.getPos(),
                     surfaceForm, article.getId(), article.getTitle(), sentence.getId(), sentence.getText(), meaning, null,
                     saved.getEase(),
-                    saved.getIntervalDays(), saved.getRepetitions(), saved.getDueAt(), null, true);
+                    saved.getIntervalDays(), saved.getRepetitions(), saved.getDueAt(), null, true, Instant.now(),
+                    nextReview(saved.getEase(), saved.getIntervalDays(), saved.getRepetitions()));
         } catch (DataIntegrityViolationException ex) { // saved by a parallel request
             throw conflict(item);
         }
@@ -120,7 +122,8 @@ public class VocabularyService {
             return new VocabularyWord(saved.getId(), item.getId(), item.getLang(), item.getLemma(), item.getPos(),
                     surfaceForm, articleId, article.getTitle(), sentence == null ? null : sentence.getId(),
                     sentence == null ? null : sentence.getText(), null, meaning, saved.getEase(),
-                    saved.getIntervalDays(), saved.getRepetitions(), saved.getDueAt(), null, true);
+                    saved.getIntervalDays(), saved.getRepetitions(), saved.getDueAt(), null, true, Instant.now(),
+                    nextReview(saved.getEase(), saved.getIntervalDays(), saved.getRepetitions()));
         } catch (DataIntegrityViolationException ex) {
             throw conflict(item);
         }
@@ -164,7 +167,18 @@ public class VocabularyService {
                 r.getSentenceId(),
                 r.getSentence(), r.getMeaningCacheKey() == null ? null : meanings.get(r.getMeaningCacheKey()),
                 r.getMeaningText(), r.getEase(), r.getIntervalDays(), r.getRepetitions(), r.getDueAt(), r.getLastReviewedAt(),
-                !r.getDueAt().isAfter(now))).toList();
+                !r.getDueAt().isAfter(now), r.getSavedAt(), nextReview(r.getEase(), r.getIntervalDays(), r.getRepetitions())))
+                .toList();
+    }
+
+    /** What each review button would schedule from this state (plain SM-2, nothing stored). */
+    NextReview nextReview(double ease, int intervalDays, int repetitions) {
+        Sm2Scheduler.State state = new Sm2Scheduler.State(ease, intervalDays, repetitions);
+        Instant now = Instant.now();
+        return new NextReview(scheduler.review(state, 1, now).state().intervalDays(),
+                scheduler.review(state, 3, now).state().intervalDays(),
+                scheduler.review(state, 4, now).state().intervalDays(),
+                scheduler.review(state, 5, now).state().intervalDays());
     }
 
     private VocabularyItem item(SaveWordRequest request, ContentItem article, String surfaceForm) {

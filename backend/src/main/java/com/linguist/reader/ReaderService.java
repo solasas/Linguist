@@ -1,6 +1,7 @@
 package com.linguist.reader;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -23,10 +24,13 @@ import com.linguist.content.ContentItemRepository;
 import com.linguist.content.ContentSentence;
 import com.linguist.content.ContentSentenceRepository;
 import com.linguist.content.ContentStatus;
+import com.linguist.profile.CefrLevel;
 import com.linguist.profile.ProfileService;
+import com.linguist.vocab.KnownWords;
 import com.linguist.profile.ProfileService.ReadingPreferences;
 import com.linguist.reader.ReaderDtos.ArticleView;
 import com.linguist.reader.ReaderDtos.SentenceView;
+import com.linguist.reader.ReaderDtos.WordSpan;
 import com.linguist.reader.ReaderDtos.SourceView;
 import com.linguist.reader.ReaderDtos.WordRequest;
 
@@ -43,26 +47,37 @@ public class ReaderService {
     private final ProfileService profiles;
     private final ExplainService explain;
     private final ArticleViewRepository views;
+    private final KnownWords knownWords;
 
     public ReaderService(ContentItemRepository items, ContentSentenceRepository sentences,
-                         ProfileService profiles, ExplainService explain, ArticleViewRepository views) {
+                         ProfileService profiles, ExplainService explain, ArticleViewRepository views,
+                         KnownWords knownWords) {
         this.views = views;
+        this.knownWords = knownWords;
         this.items = items;
         this.sentences = sentences;
         this.profiles = profiles;
         this.explain = explain;
     }
 
-    /** Loads the article and records that the learner opened it (the feed then leaves it out). */
+    /**
+     * Loads the article and records that the learner opened it (the feed then leaves it out). Each sentence lists
+     * the words that are probably new to the learner (KnownWords).
+     */
     @Transactional
     public ArticleView article(UUID userId, long id) {
         ContentItem item = readable(id);
         views.record(userId, id);
+        Map<Long, List<KnownWords.Span>> newWords =
+                knownWords.newWordSpans(userId, CefrLevel.valueOf(learner(userId, item).level()), id);
         return new ArticleView(item.getId(), item.getTitle(), item.getUrl(), item.getOriginalLang(),
                 new SourceView(item.getSource().getId(), item.getSource().getName()),
                 item.getPublishedAt(), item.getCefrEstimate(),
                 sentences.findByContentItemIdOrderByPositionAsc(id).stream()
-                        .map(s -> new SentenceView(s.getId(), s.getPosition(), s.getText())).toList());
+                        .map(s -> new SentenceView(s.getId(), s.getPosition(), s.getText(),
+                                newWords.getOrDefault(s.getId(), List.of()).stream()
+                                        .map(w -> new WordSpan(w.start(), w.end())).toList()))
+                        .toList());
     }
 
     public SentenceExplanation explainSentence(UUID userId, long articleId, long sentenceId) {

@@ -38,6 +38,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import com.linguist.TestcontainersConfiguration;
 import com.linguist.ai.ReaderAiDtos.ArticleSummary;
+import com.linguist.TestData;
 import com.linguist.ai.ReaderAiDtos.Example;
 import com.linguist.ai.ReaderAiDtos.KeyWord;
 import com.linguist.ai.ReaderAiDtos.SentenceExplanation;
@@ -52,7 +53,8 @@ class ArticleApiTest {
     static final SentenceExplanation EXPLANATION = new SentenceExplanation("The railway raises prices.",
             "Simple main clause.", List.of(new KeyWord("erhöht", "erhöhen", "raises", null)), null);
     static final WordMeaning WORD = new WordMeaning("Preis", "noun", "masculine", "price", List.of("prize"),
-            new Example("Der Preis ist hoch.", "The price is high."), "A2");
+            new Example("Der Preis ist hoch.", "The price is high."), "A2",
+            List.of(), "The railway is raising prices.", "Preis sounds like price.");
 
     @Autowired WebApplicationContext context;
     @Autowired JdbcTemplate jdbc;
@@ -149,6 +151,18 @@ class ArticleApiTest {
                 .andExpect(jsonPath("$.sentences[1].id").value(sentenceIds[1]))
                 .andExpect(jsonPath("$.sentences[1].position").value(1))
                 .andExpect(jsonPath("$.sentences[1].text").value("Die Bahn erhöht die Preise."));
+    }
+
+    @Test
+    void marksTheWordsThatAreProbablyNewToTheLearner() throws Exception {
+        // No profile: level B1 by default, so the 4000 most frequent words count as known.
+        TestData.word(jdbc, articleId, 1, "erhöhen", "VERB", 3000, "erhöht");
+        TestData.word(jdbc, articleId, 1, "Preis", "NOUN", 9000, "Preise");
+        mvc.perform(as(userId, get("/api/articles/" + articleId)))
+                .andExpect(jsonPath("$.sentences[0].newWords.length()").value(0))
+                .andExpect(jsonPath("$.sentences[1].newWords.length()").value(1))
+                .andExpect(jsonPath("$.sentences[1].newWords[0].start").value(20))
+                .andExpect(jsonPath("$.sentences[1].newWords[0].end").value(26));
     }
 
     @Test
