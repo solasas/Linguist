@@ -6,6 +6,7 @@ from sqlalchemy import select, text
 
 from pipeline.db import content_items, content_sentences
 from pipeline.embed import (
+    ProviderUnavailableError,
     CHUNK_METADATA_KEYS, MAX_CHUNK_CHARS, Sentence, chunk_sentences, embed, embed_in_batches, embed_with_retry,
     validate_vectors,
 )
@@ -186,3 +187,18 @@ def test_article_without_sentences_fails(db):
     item_id = make_enriched_item(db, [])
     assert embed(db, FakeEmbedder(), batch_size=10) == (0, 1)
     assert status(db, item_id) == "FAILED"
+
+
+class DownEmbedder(FakeEmbedder):
+    def embed_passages(self, texts):
+        raise ConnectionError("DEGRADED function cannot be invoked")
+
+
+def test_an_outage_stops_the_stage_and_keeps_articles_queued(db):
+    items = [make_enriched_item(db, SEVEN), make_enriched_item(db, SEVEN, url="https://news.example.fr/b")]
+
+    with pytest.raises(ProviderUnavailableError):
+        embed(db, DownEmbedder(), batch_size=10)
+    assert [status(db, i) for i in items] == ["ENRICHED", "ENRICHED"]
+
+    assert embed(db, FakeEmbedder(), batch_size=10) == (2, 0)  # the next run finishes them

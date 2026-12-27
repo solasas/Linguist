@@ -8,7 +8,10 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/** Feed candidates: READY articles in one language that the learner has not opened, newest first. */
+/**
+ * Feed candidates: readable articles in one language that the learner has not opened, newest first. ENRICHED ones
+ * are included: they only lack embeddings, so they have no topic and no interest score until those exist.
+ */
 @Repository
 class FeedRepository {
 
@@ -19,7 +22,7 @@ class FeedRepository {
                     WHERE cs.content_item_id = c.id ORDER BY cs.position LIMIT 1) AS first_sentence
             FROM content_items c
             JOIN sources s ON s.id = c.source_id
-            WHERE c.status = 'READY' AND c.original_lang = ?
+            WHERE c.status IN ('ENRICHED', 'READY') AND c.original_lang = ?
               AND NOT EXISTS (SELECT 1 FROM article_views v WHERE v.user_id = ? AND v.content_item_id = c.id)
             ORDER BY coalesce(c.published_at, c.created_at) DESC, c.id DESC
             LIMIT ?

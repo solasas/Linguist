@@ -11,7 +11,7 @@ from sqlalchemy.engine import Engine
 
 from .config import Settings
 from .db import SchemaNotReadyError, check_schema, make_engine
-from .embed import Embedder, NvidiaEmbedder, embed
+from .embed import Embedder, NvidiaEmbedder, ProviderUnavailableError, embed
 from .enrich import enrich
 from .ingest import Fetcher, ingest, make_http_client
 
@@ -53,10 +53,14 @@ def run(stages: list[str], settings: Settings, engine: Engine, embedder: Embedde
     if "embed" in stages:
         embedder = embedder or NvidiaEmbedder(settings.nvidia_api_key, settings.nvidia_base_url,
                                               settings.embedding_model, settings.embedding_dimensions)
-        done, failed = drain(lambda: embed(engine, embedder, batch_size=settings.batch_size,
-                                           embedding_batch_size=settings.embedding_batch_size))
-        log.info("embed: %d ready, %d failed", done, failed)
-        exit_code |= 1 if failed else 0
+        try:
+            done, failed = drain(lambda: embed(engine, embedder, batch_size=settings.batch_size,
+                                               embedding_batch_size=settings.embedding_batch_size))
+            log.info("embed: %d ready, %d failed", done, failed)
+            exit_code |= 1 if failed else 0
+        except ProviderUnavailableError as exc:
+            log.error("embed: the embedding provider is down, articles stay queued for the next run: %s", exc)
+            exit_code = 1
 
     return exit_code
 

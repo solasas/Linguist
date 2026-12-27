@@ -5,7 +5,8 @@ embedded in batches with the provider's SDK, using EMBEDDING_MODEL / EMBEDDING_D
 variables the backend's Spring AI config reads), and stored in the Spring AI PgVectorStore layout:
 id = new uuid, content = chunk text, metadata = CHUNK_METADATA_KEYS, embedding = the vector.
 
-Each article is stored in its own transaction; reruns replace the article's earlier chunks.
+Each article is stored in its own transaction; reruns replace the article's earlier chunks. When the provider
+itself is down the stage stops and the articles stay ENRICHED for the next run (the feed shows them meanwhile).
 """
 
 import json
@@ -139,6 +140,19 @@ def _vector_literal(vector: list[float]) -> str:
     return "[" + ",".join(repr(float(x)) for x in vector) + "]"
 
 
+class ProviderUnavailableError(Exception):
+    """The embedding provider answers nothing at all, not just this article."""
+
+
+def _provider_works(embedder: Embedder) -> bool:
+    """A one-word request tells an outage from an article the provider rejects."""
+    try:
+        embedder.embed_passages(["ok"])
+        return True
+    except Exception:
+        return False
+
+
 INSERT_CHUNK = text(
     "INSERT INTO vector_store (id, content, metadata, embedding) "
     "VALUES (:id, :content, CAST(:metadata AS json), CAST(:embedding AS vector))"
@@ -147,7 +161,9 @@ DELETE_CHUNKS = text("DELETE FROM vector_store WHERE (metadata->>'content_item_i
 
 
 def embed(engine: Engine, embedder: Embedder, *, batch_size: int, embedding_batch_size: int = 32) -> tuple[int, int]:
-    """Embed up to batch_size ENRICHED articles. Returns (ready, failed)."""
+    """Embed up to batch_size ENRICHED articles. Returns (ready, failed).
+
+    Raises ProviderUnavailableError, leaving the rest ENRICHED, when the provider is down."""
     with engine.connect() as conn:
         items = conn.execute(
             select(content_items.c.id, content_items.c.original_lang, content_items.c.cefr_estimate)
@@ -181,7 +197,9 @@ def embed(engine: Engine, embedder: Embedder, *, batch_size: int, embedding_batc
                 conn.execute(update(content_items).where(content_items.c.id == item.id)
                              .values(status=ContentStatus.READY))
             ready += 1
-        except Exception:  # one bad article must not stop the batch
+        except Exception as exc:  # one bad article must not stop the batch
+            if not isinstance(exc, ValueError) and not _provider_works(embedder):
+                raise ProviderUnavailableError(str(exc)) from exc
             log.exception("Embed failed for content item %s", item.id)
             with engine.begin() as conn:
                 conn.execute(update(content_items).where(content_items.c.id == item.id)

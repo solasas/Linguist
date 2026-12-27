@@ -65,7 +65,7 @@ class FeedApiTest {
                 "Der Hund ist groß. Er spielt im Park.");
         old = TestData.article(jdbc, de, "de", "Alte Nachricht", "B1", "READY", "10 days",
                 "Das ist alt. Niemand liest es.");
-        long notReady = TestData.article(jdbc, de, "de", "Noch nicht fertig", "B1", "ENRICHED", "1 hour",
+        long notReady = TestData.article(jdbc, de, "de", "Noch nicht fertig", "B1", "INGESTED", "1 hour",
                 "Noch kein Embedding.");
         long french = TestData.article(jdbc, fr, "fr", "Les trains", "B1", "READY", "1 hour",
                 "Les trains sont en retard.");
@@ -111,6 +111,17 @@ class FeedApiTest {
                 .andExpect(jsonPath("$.items[0].cefrEstimate").value("B1"))
                 .andExpect(jsonPath("$.items[0].readingMinutes").value(1))
                 .andExpect(jsonPath("$.items[0].teaser").value("Die Bahn kauft neue Züge."));
+    }
+
+    @Test
+    void articlesWaitingForEmbeddingsAreShownWithoutATopic() throws Exception {
+        long hi = TestData.source(jdbc, "hi");
+        long waiting = TestData.article(jdbc, hi, "hi", "किसानों की योजना", "B1", "ENRICHED", "1 hour", "सरकार ने कहा।");
+        TestData.article(jdbc, hi, "hi", "अभी नहीं", "B1", "FAILED", "1 hour", "सरकार ने कहा।");
+        feed(userId, "?lang=hi")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[*].id").value(contains((int) waiting)))
+                .andExpect(jsonPath("$.items[0].topic").isEmpty());
     }
 
     @Test

@@ -16,7 +16,7 @@ class FeedController {
         this.feed = feed;
     }
 
-    /** GET /api/feed?lang=de&limit=20&page=0: ranked READY articles the learner has not opened. */
+    /** GET /api/feed?lang=de&limit=20&page=0: ranked readable articles the learner has not opened. */
     @GetMapping("/api/feed")
     FeedPage feed(CurrentUser user, @RequestParam String lang,
                   @RequestParam(defaultValue = "20") int limit, @RequestParam(defaultValue = "0") int page) {
