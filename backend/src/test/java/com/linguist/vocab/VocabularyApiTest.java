@@ -203,6 +203,21 @@ class VocabularyApiTest {
     }
 
     @Test
+    void theListAndDueCountCanBeLimitedToOneLanguage() throws Exception {
+        saveId(body(article, first, "Preise", null)); // German
+        for (String lang : List.of("de", "fr")) {
+            int expected = lang.equals("de") ? 1 : 0;
+            for (String status : List.of("ALL", "DUE")) {
+                mvc.perform(as(userId, get("/api/vocabulary?status=" + status + "&lang=" + lang)))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.words.length()").value(expected))
+                        .andExpect(jsonPath("$.dueCount").value(expected));
+            }
+        }
+        list("ALL").andExpect(jsonPath("$.words.length()").value(1));
+    }
+
+    @Test
     void reviewsFollowSm2AndOnlyForTheOwner() throws Exception {
         long id = saveId(body(article, first, "Preise", null));
 

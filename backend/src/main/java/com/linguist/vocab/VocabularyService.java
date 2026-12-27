@@ -136,11 +136,11 @@ public class VocabularyService {
         return last.equals(cleaned) ? List.of(cleaned) : List.of(cleaned, last);
     }
 
-    /** status DUE: words due now, most overdue first; ALL: every saved word, newest first. */
+    /** status DUE: words due now, most overdue first; ALL: every saved word, newest first; lang null = every language. */
     @Transactional(readOnly = true)
-    public VocabularyList list(UUID userId, Status status) {
+    public VocabularyList list(UUID userId, Status status, String lang) {
         Instant now = Instant.now();
-        return new VocabularyList(words(userId, status == Status.DUE), progress.countDue(userId, now));
+        return new VocabularyList(words(userId, status == Status.DUE, lang), progress.countDue(userId, lang, now));
     }
 
     /** Applies an SM-2 review (grade 0–5). 404 if the word is not the learner's. */
@@ -157,9 +157,9 @@ public class VocabularyService {
         return new ReviewResult(id, grade, next.ease(), next.intervalDays(), next.repetitions(), result.dueAt(), now);
     }
 
-    private List<VocabularyWord> words(UUID userId, boolean dueOnly) {
+    private List<VocabularyWord> words(UUID userId, boolean dueOnly, String lang) {
         Instant now = Instant.now();
-        List<SavedWordRow> rows = progress.findWords(userId, dueOnly, now);
+        List<SavedWordRow> rows = progress.findWords(userId, dueOnly, lang, now);
         Map<String, WordMeaning> meanings = explain.cachedWordMeanings(
                 rows.stream().map(SavedWordRow::getMeaningCacheKey).filter(Objects::nonNull).distinct().toList());
         return rows.stream().map(r -> new VocabularyWord(r.getId(), r.getVocabularyItemId(), r.getLanguage(),

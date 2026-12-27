@@ -185,6 +185,23 @@ class MeApiTest {
     // ------------------------------------------------------------------ target languages
 
     @Test
+    void theLanguageSelectedLastIsListedFirst() throws Exception {
+        long de = addLanguage("de", "A2");
+        long fr = addLanguage("fr", "B1");
+
+        mvc.perform(asUser(post("/api/me/languages/" + fr + "/select")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.targetLanguage").value("fr"));
+        mvc.perform(asUser(get("/api/me"))).andExpect(jsonPath("$.languages[0].targetLanguage").value("fr"));
+
+        mvc.perform(asUser(post("/api/me/languages/" + de + "/select"))).andExpect(status().isOk());
+        mvc.perform(asUser(get("/api/me"))).andExpect(jsonPath("$.languages[0].targetLanguage").value("de"))
+                .andExpect(jsonPath("$.languages.length()").value(2));
+
+        isProblem(mvc.perform(asUser(post("/api/me/languages/999999/select"))), 404);
+        isProblem(mvc.perform(as(UUID.randomUUID(), "other@example.com", post("/api/me/languages/" + de + "/select"))), 404);
+    }
+
+    @Test
     void addsTargetLanguagesAndChangesTheirLevel() throws Exception {
         long de = addLanguage("de", "A2");
         addLanguage("fr", "B1");

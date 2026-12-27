@@ -38,10 +38,11 @@ class VocabularyController {
         return ResponseEntity.created(URI.create("/api/vocabulary/" + saved.id())).body(saved);
     }
 
-    /** GET /api/vocabulary?status=DUE|ALL (default ALL). */
+    /** GET /api/vocabulary?status=DUE|ALL (default ALL)&lang=de (default: every language). */
     @GetMapping
-    VocabularyList list(CurrentUser user, @RequestParam(defaultValue = "ALL") Status status) {
-        return vocabulary.list(user.id(), status);
+    VocabularyList list(CurrentUser user, @RequestParam(defaultValue = "ALL") Status status,
+                        @RequestParam(required = false) String lang) {
+        return vocabulary.list(user.id(), status, lang);
     }
 
     /** Record a review with an SM-2 grade 0–5. */

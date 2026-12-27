@@ -81,7 +81,7 @@ public class TutorService {
                 throw ex;
             }
         } else {
-            String lang = profiles.firstTargetLanguage(userId).orElseThrow(() ->
+            String lang = profiles.currentTargetLanguage(userId).orElseThrow(() ->
                     new InvalidRequestException("Add a language to learn before chatting with the tutor"));
             var prefs = profiles.readingPreferences(userId, lang);
             String level = prefs.level() != null ? prefs.level().name() : ReaderService.DEFAULT_LEVEL;

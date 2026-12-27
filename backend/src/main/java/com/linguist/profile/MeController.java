@@ -34,7 +34,7 @@ class MeController {
         this.service = service;
     }
 
-    /** User, profile (null before onboarding) and target languages. */
+    /** User, profile (null before onboarding) and target languages, the current one first. */
     @GetMapping
     MeResponse me(CurrentUser user) {
         return service.me(user);
@@ -55,6 +55,12 @@ class MeController {
     LanguageView updateLanguage(CurrentUser user, @PathVariable long id,
                                 @Valid @RequestBody UpdateLanguageRequest request) {
         return service.updateLanguage(user, id, request);
+    }
+
+    /** Switches to one of the learner's languages; GET /api/me then lists it first. */
+    @PostMapping("/languages/{id}/select")
+    LanguageView selectLanguage(CurrentUser user, @PathVariable long id) {
+        return service.selectLanguage(user, id);
     }
 
     @GetMapping("/options")

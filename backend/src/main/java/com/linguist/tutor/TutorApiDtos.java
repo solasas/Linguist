@@ -15,7 +15,7 @@ public final class TutorApiDtos {
     private TutorApiDtos() {}
 
     /**
-     * POST /api/conversations: contentItemId null = free conversation in the learner's first target language;
+     * POST /api/conversations: contentItemId null = free conversation in the learner's current language;
      * focusCategory (free conversations only): practise one kind of mistake, e.g. from the Progress tab.
      */
     public record StartRequest(@Positive Long contentItemId, MistakeCategory focusCategory) {}

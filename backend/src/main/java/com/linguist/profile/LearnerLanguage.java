@@ -37,6 +37,10 @@ public class LearnerLanguage {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    /** When the learner last switched to this language; null if they never did. */
+    @Column(name = "selected_at")
+    private Instant selectedAt;
+
     protected LearnerLanguage() {}
 
     public LearnerLanguage(UUID userId, String targetLang, CefrLevel cefrLevel) {
@@ -51,5 +55,6 @@ public class LearnerLanguage {
     public CefrLevel getCefrLevel() { return cefrLevel; }
     public Instant getCreatedAt() { return createdAt; }
 
+    public void select(Instant now) { this.selectedAt = now; }
     public void setCefrLevel(CefrLevel cefrLevel) { this.cefrLevel = cefrLevel; }
 }

@@ -1,5 +1,6 @@
 package com.linguist.profile;
 
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -59,7 +60,7 @@ public class ProfileService {
         UUID id = currentUser.id();
         User user = users.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
         ProfileView profile = profiles.findById(id).map(ProfileService::view).orElse(null);
-        List<LanguageView> targets = languages.findByUserIdOrderByCreatedAtAsc(id).stream()
+        List<LanguageView> targets = languages.findByUserIdCurrentFirst(id).stream()
                 .map(ProfileService::view).toList();
         return new MeResponse(new UserView(id, user.getEmail(), user.getCreatedAt()), profile, targets);
     }
@@ -114,6 +115,15 @@ public class ProfileService {
         return view(languages.saveAndFlush(language));
     }
 
+    /** Makes one of the learner's languages the current one. 404 if it is not theirs. */
+    @Transactional
+    public LanguageView selectLanguage(CurrentUser currentUser, long languageId) {
+        LearnerLanguage language = languages.findByIdAndUserId(languageId, currentUser.id())
+                .orElseThrow(() -> new ResourceNotFoundException("Language " + languageId + " not found"));
+        language.select(Instant.now());
+        return view(languages.saveAndFlush(language));
+    }
+
     /**
      * What the reader needs: the explanation language (default: the first supported one before onboarding)
      * and the learner's level in targetLanguage (null if they do not study it).
@@ -129,10 +139,10 @@ public class ProfileService {
 
     public record ReadingPreferences(String explanationLanguage, CefrLevel level) {}
 
-    /** The learner's first target language (BCP 47), if they added one. */
+    /** The language the learner is studying now (BCP 47), if they added one. */
     @Transactional(readOnly = true)
-    public Optional<String> firstTargetLanguage(UUID userId) {
-        return languages.findByUserIdOrderByCreatedAtAsc(userId).stream().findFirst().map(LearnerLanguage::getTargetLang);
+    public Optional<String> currentTargetLanguage(UUID userId) {
+        return languages.findByUserIdCurrentFirst(userId).stream().findFirst().map(LearnerLanguage::getTargetLang);
     }
 
     /** The learner's daily goal, if they finished onboarding. */
