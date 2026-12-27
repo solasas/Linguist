@@ -19,7 +19,7 @@ class VocabCardStep extends StatelessWidget {
       children: [
         const Label('New word'),
         const SizedBox(height: 12),
-        Text(item.lemma, style: Typo.cardWord),
+        Text(item.lemma, style: Typo.cardWord.fitting(item.lemma)),
         const SizedBox(height: 14),
         Text('It means', style: Typo.body(14, color: Signal.textMuted)),
         Text(item.meaning, style: Typo.body(22, weight: 700)),

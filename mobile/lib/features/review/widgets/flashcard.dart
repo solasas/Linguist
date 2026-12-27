@@ -23,7 +23,7 @@ class Flashcard extends StatelessWidget {
     final meaning = word.meaning;
     final saved = word.savedAt == null ? null : DateTime.now().difference(word.savedAt!).inDays;
     final header = [
-      meaning?.partOfSpeech ?? word.partOfSpeech,
+      if ((meaning?.partOfSpeech ?? word.partOfSpeech) case final pos when pos != 'X') pos, // X = unknown (Hindi)
       if (saved != null) saved == 0 ? 'saved today' : 'saved $saved ${saved == 1 ? 'day' : 'days'} ago',
     ].join(' · ');
     final dim = Typo.body(14, color: Signal.textOnPaperMuted);
@@ -53,7 +53,7 @@ class Flashcard extends StatelessWidget {
                           icon: const Icon(Icons.volume_up_outlined, color: Signal.textOnPaper),
                         ),
                     ]),
-                    Text(word.headword, key: const Key('card-word'), style: Typo.cardWord.copyWith(color: Signal.textOnPaper)),
+                    Text(word.headword, key: const Key('card-word'), style: Typo.cardWord.copyWith(color: Signal.textOnPaper).fitting(word.headword)),
                   ]),
                 ),
                 CustomPaint(

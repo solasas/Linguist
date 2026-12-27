@@ -39,7 +39,7 @@ class QuestionStepView extends StatelessWidget {
       children: [
         const Label('Question about your story'),
         const SizedBox(height: 12),
-        Text(question.question, style: Typo.question),
+        Text(question.question, style: Typo.question.fitting(question.question)),
         if (question.translation != null) ...[
           const SizedBox(height: 10),
           Text(question.translation!, style: Typo.body(16, color: Signal.textMuted)),

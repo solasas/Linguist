@@ -7,7 +7,7 @@ import '../progress_data.dart';
 
 /// Plain titles for the kinds of mistakes, without grammar terms (see the design's copy rules).
 String weakSpotTitle(String category, String language) => switch (category) {
-      'GENDER' => language == 'fr' ? 'le or la?' : 'der, die or das?',
+      'GENDER' => switch (language) { 'fr' => 'le or la?', 'hi' => 'का, के or की?', _ => 'der, die or das?' },
       'CONJUGATION' => 'Verb endings',
       'WORD_ORDER' => 'Word order',
       'PREPOSITION' => 'Little linking words',

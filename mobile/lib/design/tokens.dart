@@ -90,3 +90,14 @@ abstract final class Typo {
   static final button = body(16, weight: 700);
   static final nav = body(11, weight: 600);
 }
+
+/// Hindi and Telugu letters carry marks above and below the line and must stay joined, so the design's tight
+/// headings would clip or split them.
+final _indicScript = RegExp(r'[\u0900-\u097F\u0C00-\u0C7F]');
+
+extension FitScript on TextStyle {
+  /// This style for [text]: unchanged for Latin text, roomier lines and no letter spacing for Indian scripts.
+  TextStyle fitting(String text) => _indicScript.hasMatch(text)
+      ? copyWith(height: (height ?? 1.0) < 1.35 ? 1.35 : height, letterSpacing: 0)
+      : this;
+}

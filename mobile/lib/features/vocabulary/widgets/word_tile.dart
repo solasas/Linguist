@@ -24,7 +24,7 @@ class WordTile extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
               if (article != null) Text('$article ', style: Typo.display(19, color: Signal.textMuted)),
-              Flexible(child: Text(word.headword, style: Typo.rowHeadline)),
+              Flexible(child: Text(word.headword, style: Typo.rowHeadline.fitting(word.headword))),
             ]),
             if (meaning != null || seenAs != null) ...[
               const SizedBox(height: 4),

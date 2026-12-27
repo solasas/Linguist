@@ -21,7 +21,7 @@ class SentenceSheet extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SheetHeader('The sentence'),
-        Text(text, style: Typo.display(22, color: Signal.textOnPaper, height: 1.2)),
+        Text(text, style: Typo.display(22, color: Signal.textOnPaper, height: 1.2).fitting(text)),
         AsyncSection<SentenceExplanation>(
           value: ref.watch(sentenceExplanationProvider(sentence)),
           onRetry: () => ref.invalidate(sentenceExplanationProvider(sentence)),

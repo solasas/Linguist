@@ -36,7 +36,7 @@ class LeadStoryCard extends ConsumerWidget {
               if (article.cefrEstimate != null) Text(article.cefrEstimate!, style: Typo.label.copyWith(color: Signal.textOnPaper)),
             ]),
             const SizedBox(height: 10),
-            Text(article.title, style: Typo.leadHeadline.copyWith(color: Signal.textOnPaper)),
+            Text(article.title, style: Typo.leadHeadline.copyWith(color: Signal.textOnPaper).fitting(article.title)),
             if (teaser.isNotEmpty) ...[
               const SizedBox(height: 10),
               Text(teaser, key: const Key('lead-teaser'), maxLines: 3, overflow: TextOverflow.ellipsis,
@@ -91,7 +91,7 @@ class StoryRow extends StatelessWidget {
           SizedBox(width: 46, child: Text(_number(number), style: Typo.display(22, color: Signal.textMuted))),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(article.title, style: Typo.rowHeadline),
+              Text(article.title, style: Typo.rowHeadline.fitting(article.title)),
               const SizedBox(height: 6),
               Text(meta, style: Typo.body(14, color: Signal.textMuted)),
             ]),
@@ -107,6 +107,6 @@ class StoryRow extends StatelessWidget {
 
 /// The first sentence of a text (for one-line teasers).
 String firstSentence(String text) {
-  final match = RegExp(r'^.*?[.!?](\s|$)').firstMatch(text.trim());
+  final match = RegExp(r'^.*?[.!?।](\s|$)').firstMatch(text.trim());
   return (match?.group(0) ?? text).trim();
 }

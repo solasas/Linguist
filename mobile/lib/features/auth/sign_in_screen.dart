@@ -86,8 +86,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               const Wordmark(),
-              const Spacer(),
-              const Label('German · French'),
+              const SizedBox(width: 12),
+              const Expanded(child: Label('German · French · Hindi', textAlign: TextAlign.end)),
             ]),
             const SizedBox(height: 56),
             if (_mode == _Mode.welcome) ..._welcome() else ..._form(),

@@ -199,7 +199,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                       return Padding(
                         padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(article.title, style: Typo.articleTitle),
+                          Text(article.title, style: Typo.articleTitle.fitting(article.title)),
                           if (sentences.isEmpty) ...[
                             const SizedBox(height: 16),
                             Text('This article has no text to read yet.', key: const Key('reader-empty'), style: Typo.bodyText),

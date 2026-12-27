@@ -32,7 +32,7 @@ class _BlankStepViewState extends State<BlankStepView> {
       children: [
         const Label('Fill the gap'),
         const SizedBox(height: 12),
-        Text(widget.blank.sentenceWithBlank, style: Typo.question),
+        Text(widget.blank.sentenceWithBlank, style: Typo.question.fitting(widget.blank.sentenceWithBlank)),
         const SizedBox(height: 22),
         TextField(
           key: const Key('blank-input'),

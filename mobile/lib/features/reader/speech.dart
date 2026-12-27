@@ -10,7 +10,7 @@ abstract class Speech {
 }
 
 /// BCP 47 article language → TTS voice locale.
-const ttsLocales = {'de': 'de-DE', 'fr': 'fr-FR'};
+const ttsLocales = {'de': 'de-DE', 'fr': 'fr-FR', 'hi': 'hi-IN'};
 
 String ttsLocale(String language) => ttsLocales[language] ?? language;
 

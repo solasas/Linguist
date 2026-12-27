@@ -61,7 +61,7 @@ class _Meaning extends ConsumerWidget {
           TextSpan(text: meaning.lemma),
         ]),
         key: const Key('word-lemma'),
-        style: Typo.sheetWord.copyWith(color: Signal.textOnPaper),
+        style: Typo.sheetWord.copyWith(color: Signal.textOnPaper).fitting(meaning.lemma),
       ),
       if (word.surfaceForm != meaning.lemma) ...[
         const SizedBox(height: 4),
@@ -81,7 +81,7 @@ class _Meaning extends ConsumerWidget {
             GlossWord(
               word: parts[i].text,
               gloss: parts[i].meaning,
-              style: Typo.display(24, color: Signal.textOnPaper),
+              style: Typo.display(24, color: Signal.textOnPaper).fitting(parts[i].text),
               glossStyle: Typo.body(14, color: Signal.textOnPaperMuted),
               ruleColor: Colors.transparent,
             ),

@@ -3,8 +3,8 @@
 Turns real news articles into personalized lessons.
 
 ## MVP scope
-- Explanations in English (`en`, later Telugu `te`); target languages French (`fr`) and German (`de`).
-- Content: French and German news from RSS feeds only (sources seeded by Flyway `V2__seed_sources.sql`).
+- Explanations in English (`en`, later Telugu `te`); target languages French (`fr`), German (`de`) and Hindi (`hi`).
+- Content: French, German and Hindi news from RSS feeds only (sources seeded by Flyway `V2__seed_sources.sql`, `V16__hindi_sources.sql`).
 - Features: onboarding, personalized feed, AI article reader (tap-to-translate, sentence explanations,
   summaries), vocabulary flashcards with spaced repetition, AI-generated lessons, text AI tutor chat,
   progress screen.
@@ -19,7 +19,7 @@ One PostgreSQL + pgvector database (Supabase; local via `docker-compose.yml`) sh
 
 ### /pipeline — Python content worker (batch job, no web server)
 - Python 3.12, uv, SQLAlchemy 2, Pydantic v2.
-- feedparser + httpx, trafilatura, lingua-py, spaCy `fr_core_news_sm` + `de_core_news_sm`, wordfreq, tenacity (HTTP retries).
+- feedparser + httpx, trafilatura, lingua-py, spaCy `fr_core_news_sm` + `de_core_news_sm` (Hindi has no model: plain code in `hindi.py`), wordfreq, tenacity (HTTP retries).
 - Embeddings via the provider's Python SDK, same model and dimensions as the backend's Spring AI config.
 - One command on a schedule: ingest → enrich → embed, driven by `content_items.status`
   (`INGESTED` → `ENRICHED` → `READY`, or `FAILED`).

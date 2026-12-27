@@ -22,7 +22,7 @@ import 'widgets/tutor_bubble.dart';
 const tutorName = 'Lena';
 
 /// Input hint per target language.
-const replyHints = {'de': 'Answer in German…', 'fr': 'Answer in French…'};
+const replyHints = {'de': 'Answer in German…', 'fr': 'Answer in French…', 'hi': 'Answer in Hindi…'};
 
 /// Text chat with the tutor, about an article ([articleId]), practising one kind of mistake ([focus]), or free.
 class ChatScreen extends ConsumerWidget {

@@ -4,6 +4,11 @@ import 'package:linguist/features/reader/speech.dart';
 import 'package:linguist/features/reader/tokenizer.dart';
 
 void main() {
+  test('Hindi words keep their vowel signs', () {
+    final words = tokenize('किसानों की योजनाएं हैं।').where((t) => t.isWord).map((t) => t.text);
+    expect(words, ['किसानों', 'की', 'योजनाएं', 'हैं']);
+  });
+
   List<String> words(String s) => tokenize(s).where((t) => t.isWord).map((t) => t.text).toList();
 
   test('splits words from spaces and punctuation', () {
@@ -27,6 +32,7 @@ void main() {
   test('speech uses the article language and the platform\'s normal rate', () {
     expect(ttsLocale('de'), 'de-DE');
     expect(ttsLocale('fr'), 'fr-FR');
+    expect(ttsLocale('hi'), 'hi-IN');
     expect(ttsRate(1.0, platform: TargetPlatform.android), 1.0);
     expect(ttsRate(0.75, platform: TargetPlatform.android), 0.75);
     expect(ttsRate(1.0, platform: TargetPlatform.iOS), 0.5);

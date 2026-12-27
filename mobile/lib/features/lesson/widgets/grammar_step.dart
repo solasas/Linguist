@@ -13,7 +13,7 @@ class GrammarStepView extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Label('A pattern from your story'),
       const SizedBox(height: 12),
-      Text(note.pattern, style: Typo.question),
+      Text(note.pattern, style: Typo.question.fitting(note.pattern)),
       const SizedBox(height: 14),
       Text(note.explanation, style: Typo.bodyText),
       const SizedBox(height: 18),

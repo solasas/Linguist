@@ -1,6 +1,6 @@
 # Linguist
 
-AI language-learning MVP that turns real French and German news into personalized lessons
+AI language-learning MVP that turns real French, German and Hindi news into personalized lessons
 (explanations in English; CEFR levels A1–C2).
 
 | Folder | What it is |
@@ -29,7 +29,7 @@ mvn spring-boot:run
 
 Check it: `curl localhost:8080/api/health` → `{"status":"UP","database":"UP",...}`.
 
-**3. Run the pipeline** (fetches the French and German feeds seeded in `sources`, then
+**3. Run the pipeline** (fetches the French, German and Hindi feeds seeded in `sources`, then
 ingest → enrich → embed; articles go `INGESTED` → `ENRICHED` → `READY`):
 
 ```bash

@@ -55,7 +55,7 @@ class FakeAuthRepository implements AuthRepository {
 
 const testOptions = OnboardingOptions(
   explanationLanguages: ['en', 'te'],
-  targetLanguages: ['fr', 'de'],
+  targetLanguages: ['fr', 'de', 'hi'],
   cefrLevels: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
   interestSuggestions: ['technology', 'science', 'business', 'sports', 'culture', 'health', 'politics', 'travel'],
 );

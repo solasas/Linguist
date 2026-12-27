@@ -1,10 +1,10 @@
 /// Display names for BCP 47 tags and CEFR levels. Data always uses the tags.
-const languageNames = {'en': 'English', 'fr': 'French', 'de': 'German', 'te': 'Telugu'};
+const languageNames = {'en': 'English', 'fr': 'French', 'de': 'German', 'te': 'Telugu', 'hi': 'Hindi'};
 
 String languageName(String tag) => languageNames[tag] ?? tag;
 
 /// Each language's name in itself (onboarding switches).
-const nativeLanguageNames = {'en': 'English', 'fr': 'Français', 'de': 'Deutsch', 'te': 'తెలుగు'};
+const nativeLanguageNames = {'en': 'English', 'fr': 'Français', 'de': 'Deutsch', 'te': 'తెలుగు', 'hi': 'हिन्दी'};
 
 String nativeLanguageName(String tag) => nativeLanguageNames[tag] ?? languageName(tag);
 

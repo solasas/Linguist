@@ -15,8 +15,8 @@ class Token {
   String toString() => isWord ? 'word($text)' : 'gap($text)';
 }
 
-/// Letters and digits, with apostrophes and hyphens inside a word ("aujourd'hui", "E-Auto").
-final _word = RegExp(r"[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*", unicode: true);
+/// Letters with their marks (Hindi vowel signs) and digits, with apostrophes and hyphens inside a word ("aujourd'hui", "E-Auto").
+final _word = RegExp(r"[\p{L}\p{M}\p{N}]+(?:['’\-][\p{L}\p{M}\p{N}]+)*", unicode: true);
 
 /// Splits a sentence into words and gaps; joining all token texts gives the sentence back.
 List<Token> tokenize(String sentence) {
