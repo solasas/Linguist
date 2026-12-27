@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/romanized.dart';
 import '../../../design/design.dart';
 import '../lesson_data.dart';
 
@@ -33,6 +34,7 @@ class _BlankStepViewState extends State<BlankStepView> {
         const Label('Fill the gap'),
         const SizedBox(height: 12),
         Text(widget.blank.sentenceWithBlank, style: Typo.question.fitting(widget.blank.sentenceWithBlank)),
+        Romanized(widget.blank.sentenceWithBlank, style: Typo.body(16, height: 1.4, color: Signal.textSoft)),
         const SizedBox(height: 22),
         TextField(
           key: const Key('blank-input'),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/romanized.dart';
 import '../../../design/design.dart';
 
 enum OptionState { idle, correct, wrong, dimmed }
@@ -43,9 +44,12 @@ class OptionTile extends StatelessWidget {
             ),
             const SizedBox(width: 18),
             Expanded(
-              child: Text(label,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(label,
                   style: Typo.body(18, weight: correct ? 600 : 500, color: state == OptionState.dimmed ? Signal.textMuted : color)
                       .copyWith(decoration: wrong ? TextDecoration.lineThrough : null, decorationColor: Signal.error)),
+                Romanized(label, padding: EdgeInsets.zero, style: Typo.body(14, color: Signal.textMuted)),
+              ]),
             ),
             if (correct) Text('Right answer', style: Typo.body(13, weight: 700, color: Signal.success)),
             if (wrong) Text('You picked', style: Typo.body(13, weight: 700, color: Signal.error)),

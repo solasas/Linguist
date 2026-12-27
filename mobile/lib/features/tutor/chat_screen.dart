@@ -6,6 +6,7 @@ import '../../core/errors.dart';
 import '../../core/labels.dart';
 import '../../core/session_tracker.dart';
 import '../../core/widgets/error_view.dart';
+import '../../core/widgets/romanized.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/snack.dart';
 import '../../design/design.dart';
@@ -212,6 +213,7 @@ class _ChatState extends ConsumerState<_Chat> {
                 const Label('You could say', color: Signal.textOnPaperMuted),
                 const SizedBox(height: 4),
                 Text(_hint!.text, style: Typo.body(17, weight: 600, color: Signal.textOnPaper)),
+                Romanized(_hint!.text, style: Typo.body(15, color: Signal.textOnPaperSoft)),
                 Text(_hint!.translation, style: Typo.body(14, color: Signal.textOnPaperMuted)),
               ]),
             ),

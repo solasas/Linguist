@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../api/export.dart';
+import '../../../core/widgets/romanized.dart';
 import '../../../design/design.dart';
 
 /// One word from the story with its sentence and "Save".
@@ -20,6 +21,7 @@ class VocabCardStep extends StatelessWidget {
         const Label('New word'),
         const SizedBox(height: 12),
         Text(item.lemma, style: Typo.cardWord.fitting(item.lemma)),
+        Romanized(item.lemma, style: Typo.body(18, color: Signal.textSoft)),
         const SizedBox(height: 14),
         Text('It means', style: Typo.body(14, color: Signal.textMuted)),
         Text(item.meaning, style: Typo.body(22, weight: 700)),
@@ -27,6 +29,7 @@ class VocabCardStep extends StatelessWidget {
         Text('From your story', style: Typo.body(14, color: Signal.textMuted)),
         const SizedBox(height: 4),
         Text(item.sentenceFromArticle, style: Typo.articleBody),
+        Romanized(item.sentenceFromArticle, style: Typo.body(15, height: 1.4, color: Signal.textMuted)),
         const SizedBox(height: 24),
         OutlinedButton(
           key: const Key('lesson-save-word'),

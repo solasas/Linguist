@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/romanized.dart';
 import '../../../design/design.dart';
 import '../chat_message.dart';
 
@@ -28,6 +29,7 @@ class TutorBubble extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(message.text, style: Typo.body(17, height: 1.45)),
               if (followUp != null && followUp.isNotEmpty) Text(followUp, style: Typo.body(17, height: 1.45)),
+              Romanized([message.text, ?followUp].join(' '), style: Typo.body(14, height: 1.45, color: Signal.textSoft)),
               if (showTranslation && translation != null && translation.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 const Hairline(color: Signal.emptyBar),
@@ -39,6 +41,7 @@ class TutorBubble extends StatelessWidget {
                 const Label('Simpler', color: Signal.signal),
                 const SizedBox(height: 4),
                 Text(simpler!.text, key: Key('simpler-${message.id}'), style: Typo.body(16, height: 1.45)),
+                Romanized(simpler!.text, style: Typo.body(14, height: 1.45, color: Signal.textSoft)),
                 if (showTranslation) Text(simpler!.translation, style: Typo.body(14, color: Signal.textMuted)),
               ],
             ]),
