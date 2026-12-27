@@ -21,7 +21,7 @@ class TopicClassifierTest {
     final EmbeddingService embeddings = mock(EmbeddingService.class);
     final InterestMatcher matcher = mock(InterestMatcher.class);
     final TopicClassifier classifier = new TopicClassifier(embeddings, matcher,
-            new LinguistProperties(null, List.of("politics", "sports")));
+            new LinguistProperties(null, List.of("politics", "sports")), Runnable::run);
 
     @Test
     void eachArticleGetsItsClosestTopicAndTopicsAreEmbeddedOnce() {
@@ -42,5 +42,21 @@ class TopicClassifierTest {
     void noTopicsWhenEmbeddingFails() {
         when(embeddings.embedQuery(any())).thenThrow(new IllegalStateException("provider down"));
         assertThat(classifier.topics("de", List.of(1L))).isEmpty();
+    }
+
+    @Test
+    void theFeedNeverWaitsForTopicsAndAFailureIsNotRetriedStraightAway() {
+        List<Runnable> queued = new java.util.ArrayList<>();
+        TopicClassifier slow = new TopicClassifier(embeddings, matcher,
+                new LinguistProperties(null, List.of("politics", "sports")), queued::add);
+        when(embeddings.embedQuery(any())).thenThrow(new IllegalStateException("provider down"));
+
+        assertThat(slow.topics("de", List.of(1L))).isEmpty(); // answered while the task is still waiting
+        slow.topics("de", List.of(1L));
+        assertThat(queued).hasSize(1);
+
+        queued.getFirst().run();
+        slow.topics("de", List.of(1L));
+        assertThat(queued).hasSize(1);
     }
 }
