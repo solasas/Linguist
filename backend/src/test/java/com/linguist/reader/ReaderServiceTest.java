@@ -18,4 +18,12 @@ class ReaderServiceTest {
         assertThat(ReaderService.containsWord("L'État décide.", "État")).isTrue();
         assertThat(ReaderService.containsWord(sentence, "")).isFalse();
     }
+
+    @Test
+    void hindiVowelSignsArePartOfTheWord() {
+        String sentence = "किसानों की योजनाएं हैं।";
+        assertThat(ReaderService.containsWord(sentence, "किसानों")).isTrue();
+        assertThat(ReaderService.containsWord(sentence, "हैं")).isTrue();
+        assertThat(ReaderService.containsWord(sentence, "किसान")).isFalse();
+    }
 }

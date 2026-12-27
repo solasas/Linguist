@@ -110,10 +110,10 @@ public class ReaderService {
                 item.getTitle(), text), learner(userId, item));
     }
 
-    /** Whole-word, case-insensitive match (so "Bahn" is not found inside "Bahnhof"). */
+    /** Whole-word, case-insensitive match (so "Bahn" is not found inside "Bahnhof"). Marks count as part of a word: Hindi vowel signs. */
     public static boolean containsWord(String sentence, String word) {
         if (word.isEmpty()) return false;
-        Pattern p = Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(word) + "(?![\\p{L}\\p{N}])",
+        Pattern p = Pattern.compile("(?<![\\p{L}\\p{M}\\p{N}])" + Pattern.quote(word) + "(?![\\p{L}\\p{M}\\p{N}])",
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
         return p.matcher(sentence).find();
     }

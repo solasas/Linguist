@@ -29,7 +29,7 @@ public class LessonGenerator {
     private static final Logger log = LoggerFactory.getLogger(LessonGenerator.class);
     static final int MAX_ARTICLE_CHARS = 6000;
     private static final Map<String, String> LANGUAGE_NAMES =
-            Map.of("de", "German", "fr", "French", "en", "English", "te", "Telugu");
+            Map.of("de", "German", "fr", "French", "en", "English", "te", "Telugu", "hi", "Hindi");
 
     private final ChatClient chatClient;
     private final Validator validator;

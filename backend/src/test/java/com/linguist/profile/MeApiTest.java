@@ -252,7 +252,7 @@ class MeApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.explanationLanguages").value(org.hamcrest.Matchers.contains("en", "te")))
                 .andExpect(jsonPath("$.interfaceLanguages").value(org.hamcrest.Matchers.contains("en", "te")))
-                .andExpect(jsonPath("$.targetLanguages").value(org.hamcrest.Matchers.contains("fr", "de")))
+                .andExpect(jsonPath("$.targetLanguages").value(org.hamcrest.Matchers.contains("fr", "de", "hi")))
                 .andExpect(jsonPath("$.cefrLevels").value(org.hamcrest.Matchers.contains("A1", "A2", "B1", "B2", "C1", "C2")))
                 .andExpect(jsonPath("$.minDailyGoalMinutes").value(5))
                 .andExpect(jsonPath("$.maxDailyGoalMinutes").value(120));

@@ -36,7 +36,7 @@ public class ExplainService {
     static final int MAX_ARTICLE_CHARS = 6000;
     /** Only for the prompt text; data always uses BCP 47 tags. */
     static final Map<String, String> LANGUAGE_NAMES =
-            Map.of("de", "German", "fr", "French", "en", "English", "te", "Telugu");
+            Map.of("de", "German", "fr", "French", "en", "English", "te", "Telugu", "hi", "Hindi");
 
     private final ChatClient chatClient;
     private final Validator validator;
