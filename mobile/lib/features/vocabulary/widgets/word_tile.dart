@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/labels.dart';
-import '../../../core/widgets/romanized.dart';
+import '../../../core/widgets/hindi_text.dart';
 import '../../../design/design.dart';
 import '../vocab_word.dart';
 
@@ -25,12 +25,12 @@ class WordTile extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
               if (article != null) Text('$article ', style: Typo.display(19, color: Signal.textMuted)),
-              Flexible(child: Text(word.headword, style: Typo.rowHeadline.fitting(word.headword))),
+              Flexible(child: HindiText(word.headword, style: Typo.rowHeadline)),
             ]),
-            Romanized(word.headword, padding: EdgeInsets.zero, style: Typo.body(14, color: Signal.textSoft)),
+            ScriptLine(word.headword, padding: EdgeInsets.zero, style: Typo.body(14, color: Signal.textSoft)),
             if (meaning != null || seenAs != null) ...[
               const SizedBox(height: 4),
-              Text([?seenAs, ?meaning].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis,
+              HindiText([?seenAs, ?meaning].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: Typo.body(14, color: Signal.textMuted)),
             ],
           ]),

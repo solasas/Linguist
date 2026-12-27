@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/labels.dart';
-import '../../../core/widgets/romanized.dart';
+import '../../../core/widgets/hindi_text.dart';
 import '../../../design/design.dart';
 import '../../reader/reader_providers.dart';
 import '../feed_article.dart';
@@ -37,11 +37,11 @@ class LeadStoryCard extends ConsumerWidget {
               if (article.cefrEstimate != null) Text(article.cefrEstimate!, style: Typo.label.copyWith(color: Signal.textOnPaper)),
             ]),
             const SizedBox(height: 10),
-            Text(article.title, style: Typo.leadHeadline.copyWith(color: Signal.textOnPaper).fitting(article.title)),
-            Romanized(article.title, style: Typo.body(14, height: 1.4, color: Signal.textOnPaperMuted)),
+            HindiText(article.title, style: Typo.leadHeadline.copyWith(color: Signal.textOnPaper)),
+            ScriptLine(article.title, style: Typo.body(14, height: 1.4, color: Signal.textOnPaperMuted)),
             if (teaser.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text(teaser, key: const Key('lead-teaser'), maxLines: 3, overflow: TextOverflow.ellipsis,
+              HindiText(teaser, key: const Key('lead-teaser'), maxLines: 3, overflow: TextOverflow.ellipsis,
                   style: Typo.body(16, height: 1.45, color: Signal.textOnPaperSoft)),
             ],
             const SizedBox(height: 18),
@@ -93,8 +93,8 @@ class StoryRow extends StatelessWidget {
           SizedBox(width: 46, child: Text(_number(number), style: Typo.display(22, color: Signal.textMuted))),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(article.title, style: Typo.rowHeadline.fitting(article.title)),
-              Romanized(article.title, style: Typo.body(13, height: 1.4, color: Signal.textMuted)),
+              HindiText(article.title, style: Typo.rowHeadline),
+              ScriptLine(article.title, style: Typo.body(13, height: 1.4, color: Signal.textMuted)),
               const SizedBox(height: 6),
               Text(meta, style: Typo.body(14, color: Signal.textMuted)),
             ]),

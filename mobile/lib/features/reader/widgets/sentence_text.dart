@@ -1,12 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/hindi_text.dart';
 import '../../../design/design.dart';
 import '../tokenizer.dart';
 
 /// One sentence: every word is tappable; a long press selects the whole sentence. Words probably new to the
 /// learner ([newWords], offsets into [text]) get a 2px signal underline; the tapped word is filled signal.
-class SentenceText extends StatefulWidget {
+class SentenceText extends ConsumerStatefulWidget {
   const SentenceText({
     super.key,
     required this.text,
@@ -25,10 +27,10 @@ class SentenceText extends StatefulWidget {
   final String? tappedWord;
 
   @override
-  State<SentenceText> createState() => _SentenceTextState();
+  ConsumerState<SentenceText> createState() => _SentenceTextState();
 }
 
-class _SentenceTextState extends State<SentenceText> {
+class _SentenceTextState extends ConsumerState<SentenceText> {
   late List<Token> _tokens;
   final _recognizers = <TapGestureRecognizer>[];
 
@@ -78,7 +80,7 @@ class _SentenceTextState extends State<SentenceText> {
       final start = offset;
       offset += token.text.length;
       if (!token.isWord) {
-        spans.add(TextSpan(text: token.text));
+        spans.add(TextSpan(text: ref.shown(token.text)));
         continue;
       }
       final recognizer = _recognizers[word++];
@@ -95,7 +97,7 @@ class _SentenceTextState extends State<SentenceText> {
       } else {
         style = null;
       }
-      spans.add(TextSpan(text: token.text, recognizer: recognizer, style: style));
+      spans.add(TextSpan(text: ref.shown(token.text), recognizer: recognizer, style: style));
     }
     return GestureDetector(
       onLongPress: widget.onLongPress,

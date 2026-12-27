@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/widgets/romanized.dart';
+import '../../../core/widgets/hindi_text.dart';
 import '../../../design/design.dart';
 
 enum OptionState { idle, correct, wrong, dimmed }
@@ -45,10 +45,10 @@ class OptionTile extends StatelessWidget {
             const SizedBox(width: 18),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label,
+                HindiText(label,
                   style: Typo.body(18, weight: correct ? 600 : 500, color: state == OptionState.dimmed ? Signal.textMuted : color)
                       .copyWith(decoration: wrong ? TextDecoration.lineThrough : null, decorationColor: Signal.error)),
-                Romanized(label, padding: EdgeInsets.zero, style: Typo.body(14, color: Signal.textMuted)),
+                ScriptLine(label, padding: EdgeInsets.zero, style: Typo.body(14, color: Signal.textMuted)),
               ]),
             ),
             if (correct) Text('Right answer', style: Typo.body(13, weight: 700, color: Signal.success)),

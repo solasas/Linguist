@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../api/export.dart';
-import '../../../core/widgets/romanized.dart';
+import '../../../core/widgets/hindi_text.dart';
 import '../../../design/design.dart';
 import '../lesson_data.dart';
 import 'option_tile.dart';
@@ -40,8 +40,8 @@ class QuestionStepView extends StatelessWidget {
       children: [
         const Label('Question about your story'),
         const SizedBox(height: 12),
-        Text(question.question, style: Typo.question.fitting(question.question)),
-        Romanized(question.question, style: Typo.body(16, height: 1.4, color: Signal.textSoft)),
+        HindiText(question.question, style: Typo.question),
+        ScriptLine(question.question, style: Typo.body(16, height: 1.4, color: Signal.textSoft)),
         if (question.translation != null) ...[
           const SizedBox(height: 10),
           Text(question.translation!, style: Typo.body(16, color: Signal.textMuted)),
@@ -82,13 +82,13 @@ class ClueSheet extends StatelessWidget {
             style: Typo.sectionTitle.copyWith(fontSize: 26, color: Signal.textOnPaper)),
         if (check.explanation != null) ...[
           const SizedBox(height: 8),
-          Text(check.explanation!, style: Typo.body(16, height: 1.45, color: Signal.textOnPaperSoft)),
+          HindiText(check.explanation!, style: Typo.body(16, height: 1.45, color: Signal.textOnPaperSoft)),
         ],
         if (check.evidence != null) ...[
           const SizedBox(height: 8),
-          Text('The story says “${check.evidence}”', key: const Key('evidence'),
+          HindiText('The story says “${check.evidence}”', key: const Key('evidence'),
               style: Typo.body(15, height: 1.45, color: Signal.textOnPaper).copyWith(fontStyle: FontStyle.italic)),
-          Romanized(check.evidence!, style: Typo.body(14, height: 1.4, color: Signal.textOnPaperMuted)),
+          ScriptLine(check.evidence!, style: Typo.body(14, height: 1.4, color: Signal.textOnPaperMuted)),
         ],
         const SizedBox(height: 16),
         child,

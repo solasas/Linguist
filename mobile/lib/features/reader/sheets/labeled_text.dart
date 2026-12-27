@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/hindi_text.dart';
 import '../../../design/design.dart';
 
 /// A small muted heading ("It means") with text under it, on paper.
@@ -17,10 +18,10 @@ class LabeledText extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: Typo.body(14, color: Signal.textOnPaperMuted)),
+          HindiText(label, style: Typo.body(14, color: Signal.textOnPaperMuted)),
           if (text.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(text,
+            HindiText(text,
                 style: strong
                     ? Typo.body(22, weight: 700, height: 1.25, color: Signal.textOnPaper)
                     : Typo.body(16, height: 1.5, color: Signal.textOnPaper)),

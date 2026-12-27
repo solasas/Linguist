@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../api/export.dart';
 import '../../core/api_client.dart';
 import '../../core/errors.dart';
+import '../../core/romanize.dart';
+import '../reader/reader_providers.dart';
 import '../vocabulary/vocabulary_repository.dart';
 import 'lesson_data.dart';
 import 'lesson_repository.dart';
+import 'typed_hindi.dart';
 
 /// One run through a lesson: current step, answers, feedback, saved words and the final result.
 class LessonSession {
@@ -139,6 +142,23 @@ class LessonController extends AsyncNotifier<LessonSession> {
     }
   }
 
+  /// The typed blanks, trimmed; Hindi typed in English letters is turned back into the story's word.
+  Future<List<String>> _typedBlanks(LessonData lesson) async {
+    var sentences = [for (final v in lesson.vocabulary) v.sentenceFromArticle];
+    if (lesson.blanks.any((b) => hasDevanagari(b.sentenceWithBlank))) {
+      try {
+        final article = await ref.read(articleProvider(lesson.articleId).future);
+        sentences = [for (final s in article.sentences) s.text, ...sentences];
+      } catch (_) {
+        // The lesson's own sentences still help.
+      }
+    }
+    return [
+      for (final b in lesson.blanks)
+        typedHindi(_s.blanks[b.index] ?? '', sentenceWithBlank: b.sentenceWithBlank, sentences: sentences),
+    ];
+  }
+
   /// Sends every answer; blanks are trimmed (the server also ignores case and punctuation).
   Future<void> submit() async {
     final lesson = _s.lesson;
@@ -147,7 +167,7 @@ class LessonController extends AsyncNotifier<LessonSession> {
       final result = await _repo.submit(
         lesson.id,
         questions: [for (final q in lesson.questions) _s.checks[q.index]?.chosenIndex ?? -1],
-        blanks: [for (final b in lesson.blanks) (_s.blanks[b.index] ?? '').trim()],
+        blanks: await _typedBlanks(lesson),
       );
       _set(_s.copyWith(submitting: false, result: result));
     } catch (e) {

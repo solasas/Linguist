@@ -1,21 +1,28 @@
-/// Hindi in English letters (किसान → kisān), in plain code, for learners who can't read Devanagari yet.
+/// Hindi in English letters the way people type it in messages (किसान → kisaan), in plain code, for learners
+/// who can't read Devanagari.
 ///
-/// Long vowels get a line (ā ī ū), the sounds made with the tongue curled back a dot (ṭ ḍ ṇ ṛ), and a nasal
-/// vowel is written with n. The unwritten "a" after a consonant is dropped where Hindi speakers drop it: at
-/// the end of a word and between a spoken syllable and a consonant with its own vowel (सरकार → sarkār). That
-/// rule is right for most words but not all; compounds and names are where it goes wrong.
+/// Long vowels are written aa, ee, oo inside a word and a, i, u at its end (सरकारी → sarkaari); a nasal vowel gets
+/// an n. The unwritten "a" after a consonant is dropped where speakers drop it: at the end of a word and between a
+/// spoken syllable and a consonant with its own vowel (सरकार → sarkaar). That rule is right for most words but not
+/// all; compounds and names are where it goes wrong.
 library;
 
 final _devanagariWord = RegExp(r'[\u0900-\u0963\u0970-\u097F]+');
 final _devanagari = RegExp(r'[\u0900-\u097F]');
 
+/// Very common words whose everyday spelling is not what the rules give.
+const _usual = {
+  'में': 'mein', 'मैं': 'main', 'यह': 'yeh', 'वह': 'woh', 'गई': 'gayi', 'नई': 'nayi', 'पहले': 'pehle', 'पहला': 'pehla',
+  'पहली': 'pehli', 'कहना': 'kehna', 'रहना': 'rehna', 'शहर': 'shehar', 'बैंक': 'bank', 'बैंकों': 'bankon',
+};
+
 const _consonants = {
   'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'n', 'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh', 'ञ': 'n',
-  'ट': 'ṭ', 'ठ': 'ṭh', 'ड': 'ḍ', 'ढ': 'ḍh', 'ण': 'ṇ', 'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+  'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n', 'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
   'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm', 'य': 'y', 'र': 'r', 'ल': 'l', 'ळ': 'l', 'व': 'v',
   'श': 'sh', 'ष': 'sh', 'स': 's', 'ह': 'h',
 };
-const _withDot = {'क': 'q', 'ख': 'kh', 'ग': 'g', 'ज': 'z', 'ड': 'ṛ', 'ढ': 'ṛh', 'फ': 'f'};
+const _withDot = {'क': 'q', 'ख': 'kh', 'ग': 'g', 'ज': 'z', 'ड': 'd', 'ढ': 'dh', 'फ': 'f'};
 /// U+0958–U+095F, letters with a dot below as one character → the letter whose dot is written separately.
 const _dotted = 'कखगजडढफय';
 const _vowels = {
@@ -31,7 +38,7 @@ bool hasDevanagari(String text) => _devanagari.hasMatch(text);
 
 /// [text] with every Devanagari word in English letters; everything else (Latin, spaces, digits) stays.
 String romanize(String text) => text
-    .replaceAllMapped(_devanagariWord, (m) => _word(m[0]!))
+    .replaceAllMapped(_devanagariWord, (m) => _usual[m[0]] ?? _word(m[0]!))
     .replaceAll(RegExp('[।॥]'), '.')
     .replaceAllMapped(RegExp('[०-९]'), (m) => '${m[0]!.codeUnitAt(0) - 0x0966}');
 
@@ -84,7 +91,7 @@ String _word(String word) {
   for (var i = 0; i < units.length; i++) {
     final u = units[i];
     out.write(u.consonant);
-    out.write(u.vowel);
+    out.write(_spelling(units, i));
     if (u.nasal) {
       final next = i + 1 < units.length ? units[i + 1].consonant : '';
       out.write(next.startsWith(RegExp('[pbm]')) ? 'm' : 'n');
@@ -92,6 +99,25 @@ String _word(String word) {
     out.write(u.after);
   }
   return out.toString();
+}
+
+/// ā ī ū → aa ee oo inside a word, a i u at its end or before another vowel; लिए → liye, गए → gaye.
+String _spelling(List<_Unit> units, int i) {
+  final vowel = units[i].vowel;
+  final last = i == units.length - 1;
+  final beforeVowel = !last && units[i + 1].consonant.isEmpty;
+  if (beforeVowel && units[i + 1].vowel == 'e' && const {'a', 'ā', 'i', 'ī'}.contains(vowel)) {
+    return '${vowel == 'ā' ? 'aa' : vowel == 'ī' ? 'i' : vowel}y';
+  }
+  final beforeY = !last && units[i + 1].consonant == 'y'; // भारतीय → bhaartiya
+  final onlyNasal = units.length == 1 && units[i].nasal; // हाँ → haan, हूँ → hoon
+  final short = beforeVowel || (last && units[i].consonant.isNotEmpty && !onlyNasal) || (last && i > 0);
+  return switch (vowel) {
+    'ā' => short ? 'a' : 'aa',
+    'ī' => short || beforeY ? 'i' : 'ee',
+    'ū' => short ? 'u' : 'oo',
+    _ => vowel,
+  };
 }
 
 void _dropSilentA(List<_Unit> units) {

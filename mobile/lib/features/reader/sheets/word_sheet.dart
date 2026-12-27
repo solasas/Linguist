@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../api/export.dart';
 import '../../../core/labels.dart';
-import '../../../core/widgets/romanized.dart';
+import '../../../core/widgets/hindi_text.dart';
 import '../../../core/widgets/snack.dart';
 import '../../../design/design.dart';
 import '../reader_providers.dart';
@@ -59,15 +59,15 @@ class _Meaning extends ConsumerWidget {
       Text.rich(
         TextSpan(children: [
           if (article != null) TextSpan(text: '$article  ', style: Typo.display(26, color: Signal.textOnPaperMuted)),
-          TextSpan(text: meaning.lemma),
+          TextSpan(text: ref.shown(meaning.lemma)),
         ]),
         key: const Key('word-lemma'),
-        style: Typo.sheetWord.copyWith(color: Signal.textOnPaper).fitting(meaning.lemma),
+        style: Typo.sheetWord.copyWith(color: Signal.textOnPaper).fitting(ref.shown(meaning.lemma)),
       ),
-      Romanized(meaning.lemma, style: Typo.body(18, color: Signal.textOnPaperSoft)),
+      ScriptLine(meaning.lemma, style: Typo.body(18, color: Signal.textOnPaperSoft)),
       if (word.surfaceForm != meaning.lemma) ...[
         const SizedBox(height: 4),
-        Text('In the story: ${word.surfaceForm}', style: Typo.body(13, color: Signal.textOnPaperMuted)),
+        HindiText('In the story: ${word.surfaceForm}', style: Typo.body(13, color: Signal.textOnPaperMuted)),
       ],
       if (parts.length > 1) ...[
         const SizedBox(height: 16),
@@ -81,9 +81,9 @@ class _Meaning extends ConsumerWidget {
                 child: Text('+', style: Typo.body(18, color: Signal.textOnPaperMuted)),
               ),
             GlossWord(
-              word: parts[i].text,
+              word: ref.shown(parts[i].text),
               gloss: parts[i].meaning,
-              style: Typo.display(24, color: Signal.textOnPaper).fitting(parts[i].text),
+              style: Typo.display(24, color: Signal.textOnPaper).fitting(ref.shown(parts[i].text)),
               glossStyle: Typo.body(14, color: Signal.textOnPaperMuted),
               ruleColor: Colors.transparent,
             ),
@@ -95,11 +95,11 @@ class _Meaning extends ConsumerWidget {
       const SizedBox(height: 14),
       Text('So it means', style: Typo.body(14, color: Signal.textOnPaperMuted)),
       const SizedBox(height: 2),
-      Text(meaning.meaningInContext, key: const Key('word-meaning'),
+      HindiText(meaning.meaningInContext, key: const Key('word-meaning'),
           style: Typo.body(22, weight: 700, height: 1.25, color: Signal.textOnPaper)),
       if (meaning.otherMeanings.isNotEmpty) ...[
         const SizedBox(height: 6),
-        Text('Also: ${meaning.otherMeanings.join(', ')}', style: Typo.body(14, color: Signal.textOnPaperMuted)),
+        HindiText('Also: ${meaning.otherMeanings.join(', ')}', style: Typo.body(14, color: Signal.textOnPaperMuted)),
       ],
       if (article != null) ...[
         const SizedBox(height: 6),
@@ -114,7 +114,7 @@ class _Meaning extends ConsumerWidget {
         trailing: SquareIconButton(
           key: const Key('speak-word'),
           icon: Icons.volume_up_outlined,
-          tooltip: 'Listen to ${meaning.lemma}',
+          tooltip: 'Listen to ${ref.shown(meaning.lemma)}',
           size: 54,
           onPaper: true,
           onPressed: () => _speak(context, ref),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../api/export.dart';
+import '../../../core/widgets/hindi_text.dart';
 import '../../../design/design.dart';
 import '../lesson_data.dart';
 
@@ -50,9 +51,9 @@ class LessonResultView extends StatelessWidget {
     return ListTile(
       key: Key('missed-question-${r.index}'),
       contentPadding: EdgeInsets.zero,
-      title: Text(q.question),
-      subtitle: Text(['Your answer: ${option(r.chosenIndex)}', 'Correct: ${option(r.correctIndex)}',
-          ?r.explanation].join('\n')),
+      title: HindiText(q.question, style: Typo.bodyText),
+      subtitle: HindiText(['Your answer: ${option(r.chosenIndex)}', 'Correct: ${option(r.correctIndex)}',
+          ?r.explanation].join('\n'), style: Typo.body(14, height: 1.5, color: Signal.textMuted)),
     );
   }
 
@@ -63,8 +64,9 @@ class LessonResultView extends StatelessWidget {
     return ListTile(
       key: Key('missed-blank-${r.index}'),
       contentPadding: EdgeInsets.zero,
-      title: Text(b.sentenceWithBlank),
-      subtitle: Text('Your answer: $given\nCorrect: ${r.answer ?? ''}'),
+      title: HindiText(b.sentenceWithBlank, style: Typo.bodyText),
+      subtitle: HindiText('Your answer: $given\nCorrect: ${r.answer ?? ''}',
+          style: Typo.body(14, height: 1.5, color: Signal.textMuted)),
     );
   }
 }

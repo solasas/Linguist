@@ -6,7 +6,7 @@ import '../../core/errors.dart';
 import '../../core/labels.dart';
 import '../../core/session_tracker.dart';
 import '../../core/widgets/error_view.dart';
-import '../../core/widgets/romanized.dart';
+import '../../core/widgets/hindi_text.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/snack.dart';
 import '../../design/design.dart';
@@ -76,7 +76,7 @@ class ChatScreen extends ConsumerWidget {
             if (title != null)
               Padding(
                 padding: const EdgeInsets.only(top: 14),
-                child: Label('About: $title', textAlign: TextAlign.center),
+                child: Label('About: ${ref.shown(title)}', textAlign: TextAlign.center),
               ),
             Expanded(
               child: switch (chat) {
@@ -151,6 +151,7 @@ class _ChatState extends ConsumerState<_Chat> {
     final language = state.conversation.language;
     final pending = state.sending;
     final hasTutor = _lastTutor != null;
+    final shownHint = ref.shown(_hint?.text ?? '');
     final items = <Widget>[
       if (pending != null) const Padding(padding: EdgeInsets.only(right: 120), child: Skeleton(lines: 2)),
       if (pending != null) LearnerBubble(message: ChatMessage(id: -1, fromLearner: true, text: pending), pending: true),
@@ -212,8 +213,8 @@ class _ChatState extends ConsumerState<_Chat> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Label('You could say', color: Signal.textOnPaperMuted),
                 const SizedBox(height: 4),
-                Text(_hint!.text, style: Typo.body(17, weight: 600, color: Signal.textOnPaper)),
-                Romanized(_hint!.text, style: Typo.body(15, color: Signal.textOnPaperSoft)),
+                HindiText(_hint!.text, style: Typo.body(17, weight: 600, color: Signal.textOnPaper)),
+                ScriptLine(_hint!.text, style: Typo.body(15, color: Signal.textOnPaperSoft)),
                 Text(_hint!.translation, style: Typo.body(14, color: Signal.textOnPaperMuted)),
               ]),
             ),
@@ -221,7 +222,7 @@ class _ChatState extends ConsumerState<_Chat> {
               key: const Key('use-hint'),
               style: TextButton.styleFrom(foregroundColor: Signal.textOnPaper),
               onPressed: () => setState(() {
-                _input.text = _hint!.text;
+                _input.text = shownHint;
                 _hint = null;
               }),
               child: const Text('Use it'),

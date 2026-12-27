@@ -10,7 +10,7 @@ class ReadingSettingsSheet extends ConsumerWidget {
   const ReadingSettingsSheet({super.key, required this.explanationLanguage, this.articleLanguage = ''});
 
   final String explanationLanguage; // e.g. "English"
-  final String articleLanguage; // BCP 47; Hindi adds the English letters switch
+  final String articleLanguage; // BCP 47; Hindi adds the choice of script
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,23 +35,20 @@ class ReadingSettingsSheet extends ConsumerWidget {
           ),
         ),
       ),
-      if (articleLanguage == 'hi')
-        Semantics(
-          toggled: settings.showRomanization,
-          child: InkWell(
-            key: const Key('romanization-mode'),
-            onTap: () => controller.setShowRomanization(!settings.showRomanization),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(children: [
-                Expanded(
-                  child: Text('Hindi in English letters', style: Typo.body(16, weight: 600, color: Signal.textOnPaper)),
-                ),
-                _Box(on: settings.showRomanization),
-              ]),
+      if (articleLanguage == 'hi') ...[
+        const SizedBox(height: 8),
+        Text('Show Hindi in', style: Typo.body(14, color: Signal.textOnPaperMuted)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final script in HindiScript.values)
+            _Choice(
+              key: Key('script-${script.name}'),
+              label: script.label,
+              selected: settings.hindiScript == script,
+              onTap: () => controller.setHindiScript(script),
             ),
-          ),
-        ),
+        ]),
+      ],
       const SizedBox(height: 14),
       Text('Text size', style: Typo.body(14, color: Signal.textOnPaperMuted)),
       const SizedBox(height: 8),

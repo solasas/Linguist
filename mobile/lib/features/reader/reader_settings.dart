@@ -3,22 +3,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 const textScales = {'Small': 0.9, 'Medium': 1.0, 'Large': 1.2, 'Extra large': 1.4};
 const speechSpeeds = [0.75, 1.0];
 
+/// How Hindi is written across the app.
+enum HindiScript {
+  english('English letters'), // kisaan
+  both('Both'), // kisaan, with किसान under it
+  hindi('Hindi script'); // किसान
+
+  const HindiScript(this.label);
+  final String label;
+}
+
 /// Reader preferences for this session.
 class ReaderSettings {
   const ReaderSettings({this.textScale = 1.0, this.showTranslations = false, this.speed = 1.0,
-      this.showRomanization = true});
+      this.hindiScript = HindiScript.english});
 
   final double textScale;
   final bool showTranslations;
   final double speed; // 1.0 = normal speech rate
-  final bool showRomanization; // Hindi in English letters, everywhere in the app
+  final HindiScript hindiScript;
 
-  ReaderSettings copyWith({double? textScale, bool? showTranslations, double? speed, bool? showRomanization}) =>
+  ReaderSettings copyWith({double? textScale, bool? showTranslations, double? speed, HindiScript? hindiScript}) =>
       ReaderSettings(
         textScale: textScale ?? this.textScale,
         showTranslations: showTranslations ?? this.showTranslations,
         speed: speed ?? this.speed,
-        showRomanization: showRomanization ?? this.showRomanization,
+        hindiScript: hindiScript ?? this.hindiScript,
       );
 }
 
@@ -28,7 +38,7 @@ class ReaderSettingsController extends Notifier<ReaderSettings> {
 
   void setTextScale(double scale) => state = state.copyWith(textScale: scale);
   void setShowTranslations(bool show) => state = state.copyWith(showTranslations: show);
-  void setShowRomanization(bool show) => state = state.copyWith(showRomanization: show);
+  void setHindiScript(HindiScript script) => state = state.copyWith(hindiScript: script);
   void setSpeed(double speed) => state = state.copyWith(speed: speed);
 }
 

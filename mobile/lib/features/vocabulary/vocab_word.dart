@@ -1,4 +1,5 @@
 import '../../api/export.dart';
+import '../../core/romanize.dart';
 
 /// A saved word for the vocabulary list and flashcards. Built from the generated [VocabularyWord].
 class VocabWord {
@@ -44,7 +45,7 @@ class VocabWord {
   bool matches(String query) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return true;
-    return [headword, surfaceForm, shortMeaning ?? '']
+    return [headword, surfaceForm, romanize(headword), shortMeaning ?? '']
         .any((field) => field.toLowerCase().contains(q));
   }
 

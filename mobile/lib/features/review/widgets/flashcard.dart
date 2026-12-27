@@ -1,15 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/widgets/romanized.dart';
+import '../../../core/widgets/hindi_text.dart';
 import '../../../design/design.dart';
 import '../../vocabulary/vocab_word.dart';
 import 'highlighted_sentence.dart';
 
 /// An index card on paper over a tilted back card: header (word type, when saved, listen) with a red line,
 /// then ruled lines with the story sentence; tap to see "It means", the translation and a tip.
-class Flashcard extends StatelessWidget {
+class Flashcard extends ConsumerWidget {
   const Flashcard({super.key, required this.word, required this.flipped, required this.onTap, this.onListen});
 
   static const lineGap = 36.0;
@@ -20,7 +21,7 @@ class Flashcard extends StatelessWidget {
   final VoidCallback? onListen;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final meaning = word.meaning;
     final saved = word.savedAt == null ? null : DateTime.now().difference(word.savedAt!).inDays;
     final header = [
@@ -54,8 +55,8 @@ class Flashcard extends StatelessWidget {
                           icon: const Icon(Icons.volume_up_outlined, color: Signal.textOnPaper),
                         ),
                     ]),
-                    Text(word.headword, key: const Key('card-word'), style: Typo.cardWord.copyWith(color: Signal.textOnPaper).fitting(word.headword)),
-                    Romanized(word.headword, style: Typo.body(18, color: Signal.textOnPaperSoft)),
+                    HindiText(word.headword, key: const Key('card-word'), style: Typo.cardWord.copyWith(color: Signal.textOnPaper)),
+                    ScriptLine(word.headword, style: Typo.body(18, color: Signal.textOnPaperSoft)),
                   ]),
                 ),
                 CustomPaint(
@@ -73,14 +74,14 @@ class Flashcard extends StatelessWidget {
                         const SizedBox(height: 22),
                       ],
                       if (word.sentence != null) ...[
-                        Text(word.sourceTitle == null ? 'From your story' : 'From your story, ${word.sourceTitle}',
+                        HindiText(word.sourceTitle == null ? 'From your story' : 'From your story, ${word.sourceTitle}',
                             maxLines: 2, overflow: TextOverflow.ellipsis, style: dim),
                         const SizedBox(height: 6),
                         HighlightedSentence(sentence: word.sentence!, word: word.surfaceForm,
                             style: Typo.body(19, height: 1.6, color: Signal.textOnPaper)),
                       ],
                       if (word.sentence != null)
-                        Romanized(word.sentence!, style: Typo.body(14, height: 1.45, color: Signal.textOnPaperMuted)),
+                        ScriptLine(word.sentence!, style: Typo.body(14, height: 1.45, color: Signal.textOnPaperMuted)),
                       if (flipped && meaning?.sentenceTranslation != null) ...[
                         const SizedBox(height: 6),
                         Text(meaning!.sentenceTranslation!, style: Typo.body(16, height: 1.5, color: Signal.textOnPaperSoft)),
@@ -93,7 +94,7 @@ class Flashcard extends StatelessWidget {
                         const SizedBox(height: 20),
                         Text.rich(TextSpan(children: [
                           TextSpan(text: 'Tip: ', style: Typo.body(15, weight: 700, color: Signal.textOnPaper)),
-                          TextSpan(text: _tip(word), style: Typo.body(15, color: Signal.textOnPaperSoft)),
+                          TextSpan(text: ref.shown(_tip(word)!), style: Typo.body(15, color: Signal.textOnPaperSoft)),
                         ])),
                       ],
                       if (!flipped) ...[
