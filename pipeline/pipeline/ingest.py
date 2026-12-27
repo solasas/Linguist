@@ -10,6 +10,7 @@ Every run is recorded in `ingestion_jobs` with its counts and errors.
 
 import calendar
 import hashlib
+import html
 import logging
 import re
 import unicodedata
@@ -39,7 +40,8 @@ MIN_WORDS = 150
 MAX_ERRORS_STORED = 50
 
 # BCP 47 tag -> lingua language. Detection is limited to these.
-DETECTABLE = {"de": Language.GERMAN, "fr": Language.FRENCH, "en": Language.ENGLISH}
+DETECTABLE = {"de": Language.GERMAN, "fr": Language.FRENCH, "en": Language.ENGLISH,
+              "hi": Language.HINDI}
 
 
 # ------------------------------------------------------------------ text helpers
@@ -70,6 +72,11 @@ def normalize_text(text: str) -> str:
     text = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
     lines = (_HORIZONTAL_SPACE.sub(" ", line).strip() for line in text.split("\n"))
     return "\n\n".join(line for line in lines if line)
+
+
+def clean_title(title: str) -> str:
+    """Some feeds escape titles twice, leaving &#039; or &amp; after parsing."""
+    return normalize_text(html.unescape(title))
 
 
 def word_count(text: str) -> int:
@@ -179,7 +186,7 @@ def ingest(
 
 def _ingest_entry(engine, fetcher, entry, source, min_words, extract, detect, result: IngestResult) -> None:
     url = entry.get("link")
-    title = normalize_text(entry.get("title") or "")
+    title = clean_title(entry.get("title") or "")
     if not url or not title:
         result.skip("missing_link_or_title")
         return

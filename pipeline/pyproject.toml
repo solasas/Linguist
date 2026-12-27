@@ -1,7 +1,7 @@
 [project]
 name = "linguist-pipeline"
 version = "0.1.0"
-description = "Content worker: ingest French news from RSS, enrich with NLP, embed for search."
+description = "Content worker: ingest French, German and Hindi news from RSS, enrich with NLP, embed for search."
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "sqlalchemy>=2.0",

@@ -1,7 +1,7 @@
 """Stage 2: content_items with status INGESTED -> sentences, vocabulary and difficulty -> ENRICHED.
 
-spaCy (one model per language, loaded once) splits sentences and gives lemma + POS. Everything else is
-plain code:
+spaCy (one model per language, loaded once) splits sentences and gives lemma + POS; Hindi has no model and
+uses the plain code in hindi.py. Everything else is plain code:
   - vocabulary: NOUN, VERB, ADJ and ADV lemmas, without stop words, numbers or proper nouns; each
     vocabulary item is linked once per article, to the sentence where it first appears;
   - difficulty_score in [0, 1] from average sentence length, the share of words outside the language's
@@ -23,6 +23,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import Engine
 from wordfreq import top_n_list
 
+from . import hindi
 from .config import DEFAULT_CEFR_THRESHOLDS
 from .db import ContentStatus, content_items, content_sentences, content_vocabulary, vocabulary_items
 
@@ -40,6 +41,8 @@ RANKED_WORDS = 50_000           # stored as vocabulary_items.frequency_rank
 SENTENCE_WORDS = (5.0, 25.0)    # average words per sentence
 RARE_SHARE = (0.05, 0.40)       # share of words outside the top 2,000
 WORD_CHARS = (4.0, 7.0)         # average letters per word
+# Devanagari vowel signs are not letters, so Hindi words count as shorter (news averages about 2.5 letters).
+HINDI_WORD_CHARS = (2.0, 3.0)
 WEIGHTS = {"sentence_length": 0.3, "rare_share": 0.5, "word_length": 0.2}
 
 
@@ -55,10 +58,10 @@ def _scale(value: float, bounds: tuple[float, float]) -> float:
     return min(max((value - low) / (high - low), 0.0), 1.0)
 
 
-def difficulty_score(f: Features) -> float:
+def difficulty_score(f: Features, word_chars: tuple[float, float] = WORD_CHARS) -> float:
     score = (WEIGHTS["sentence_length"] * _scale(f.avg_sentence_words, SENTENCE_WORDS)
              + WEIGHTS["rare_share"] * _scale(f.rare_share, RARE_SHARE)
-             + WEIGHTS["word_length"] * _scale(f.avg_word_chars, WORD_CHARS))
+             + WEIGHTS["word_length"] * _scale(f.avg_word_chars, word_chars))
     return round(score, 4)
 
 
@@ -128,6 +131,8 @@ def is_vocabulary(tok) -> bool:
 
 
 def analyze(text: str, lang: str, nlp=None, thresholds: Sequence[float] = DEFAULT_CEFR_THRESHOLDS) -> Analysis:
+    if lang == "hi":
+        return analyze_hindi(text, thresholds)
     doc = (nlp or load_nlp(lang))(text)
     sentences: list[SentenceData] = []
     words: list[str] = []
@@ -150,6 +155,31 @@ def analyze(text: str, lang: str, nlp=None, thresholds: Sequence[float] = DEFAUL
         sentences.append(data)
     f = features(words, len(sentences), lang)
     score = difficulty_score(f)
+    return Analysis(sentences, f, score, cefr_for(score, thresholds))
+
+
+def analyze_hindi(text: str, thresholds: Sequence[float] = DEFAULT_CEFR_THRESHOLDS) -> Analysis:
+    """Like analyze, with the plain-code rules of hindi.py. Every vocabulary item gets the POS "X" (unknown)."""
+    ranks = frequency_ranks("hi")
+    sentences: list[SentenceData] = []
+    words: list[str] = []
+    seen: set[str] = set()
+    for start, end in hindi.sentence_spans(text):
+        data = SentenceData(len(sentences), text[start:end], start, end)
+        for match in hindi.WORD.finditer(data.text):
+            word = match.group()
+            words.append(word)
+            lemma = hindi.lemma(word, ranks)
+            if word in hindi.stop_words() or lemma in hindi.stop_words() or lemma not in ranks:
+                continue
+            if hindi.letters(word) > 1 and lemma not in seen:
+                seen.add(lemma)
+                data.words.append(VocabWord(word, lemma, hindi.POS_UNKNOWN, match.start(), match.end()))
+        sentences.append(data)
+    counted = features(words, len(sentences), "hi")
+    f = Features(counted.avg_sentence_words, counted.rare_share,
+                 sum(map(hindi.letters, words)) / len(words) if words else 0.0)
+    score = difficulty_score(f, HINDI_WORD_CHARS)
     return Analysis(sentences, f, score, cefr_for(score, thresholds))
 
 
