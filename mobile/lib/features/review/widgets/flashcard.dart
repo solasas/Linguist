@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/romanized.dart';
 import '../../../design/design.dart';
 import '../../vocabulary/vocab_word.dart';
 import 'highlighted_sentence.dart';
@@ -54,6 +55,7 @@ class Flashcard extends StatelessWidget {
                         ),
                     ]),
                     Text(word.headword, key: const Key('card-word'), style: Typo.cardWord.copyWith(color: Signal.textOnPaper).fitting(word.headword)),
+                    Romanized(word.headword, style: Typo.body(18, color: Signal.textOnPaperSoft)),
                   ]),
                 ),
                 CustomPaint(
@@ -77,6 +79,8 @@ class Flashcard extends StatelessWidget {
                         HighlightedSentence(sentence: word.sentence!, word: word.surfaceForm,
                             style: Typo.body(19, height: 1.6, color: Signal.textOnPaper)),
                       ],
+                      if (word.sentence != null)
+                        Romanized(word.sentence!, style: Typo.body(14, height: 1.45, color: Signal.textOnPaperMuted)),
                       if (flipped && meaning?.sentenceTranslation != null) ...[
                         const SizedBox(height: 6),
                         Text(meaning!.sentenceTranslation!, style: Typo.body(16, height: 1.5, color: Signal.textOnPaperSoft)),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../api/export.dart';
 import '../../../core/labels.dart';
+import '../../../core/widgets/romanized.dart';
 import '../../../core/widgets/snack.dart';
 import '../../../design/design.dart';
 import '../reader_providers.dart';
@@ -63,6 +64,7 @@ class _Meaning extends ConsumerWidget {
         key: const Key('word-lemma'),
         style: Typo.sheetWord.copyWith(color: Signal.textOnPaper).fitting(meaning.lemma),
       ),
+      Romanized(meaning.lemma, style: Typo.body(18, color: Signal.textOnPaperSoft)),
       if (word.surfaceForm != meaning.lemma) ...[
         const SizedBox(height: 4),
         Text('In the story: ${word.surfaceForm}', style: Typo.body(13, color: Signal.textOnPaperMuted)),

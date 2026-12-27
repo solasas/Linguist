@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/labels.dart';
+import '../../../core/widgets/romanized.dart';
 import '../../../design/design.dart';
 import '../vocab_word.dart';
 
@@ -26,6 +27,7 @@ class WordTile extends StatelessWidget {
               if (article != null) Text('$article ', style: Typo.display(19, color: Signal.textMuted)),
               Flexible(child: Text(word.headword, style: Typo.rowHeadline.fitting(word.headword))),
             ]),
+            Romanized(word.headword, padding: EdgeInsets.zero, style: Typo.body(14, color: Signal.textSoft)),
             if (meaning != null || seenAs != null) ...[
               const SizedBox(height: 4),
               Text([?seenAs, ?meaning].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis,

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/labels.dart';
 import '../../core/session_tracker.dart';
 import '../../core/widgets/error_view.dart';
+import '../../core/widgets/romanized.dart';
 import '../../core/widgets/snack.dart';
 import '../../design/design.dart';
 import '../onboarding/profile_repository.dart';
@@ -170,7 +171,8 @@ class _ReaderState extends ConsumerState<_Reader> {
                   key: const Key('text-size'),
                   icon: Icons.text_fields,
                   tooltip: 'Reading settings',
-                  onPressed: () => showReaderSheet(context, ReadingSettingsSheet(explanationLanguage: languageName(explanation))),
+                  onPressed: () => showReaderSheet(context, ReadingSettingsSheet(
+                      explanationLanguage: languageName(explanation), articleLanguage: article.language)),
                   child: Text('Aa', style: Typo.body(16, weight: 700)),
                 ),
                 const SizedBox(width: 8),
@@ -200,6 +202,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                         padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(article.title, style: Typo.articleTitle.fitting(article.title)),
+                          Romanized(article.title, style: Typo.body(15, height: 1.4, color: Signal.textMuted)),
                           if (sentences.isEmpty) ...[
                             const SizedBox(height: 16),
                             Text('This article has no text to read yet.', key: const Key('reader-empty'), style: Typo.bodyText),
@@ -236,6 +239,9 @@ class _ReaderState extends ConsumerState<_Reader> {
                             onWordTap: (word) => _openWord(index, word),
                             onLongPress: () => _explainSentence(index),
                           ),
+                          Romanized(sentence.text,
+                              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                              style: Typo.body(15, height: 1.45, color: Signal.textMuted)),
                           if (settings.showTranslations)
                             SentenceTranslation(sentence: (articleId: article.id, sentenceId: sentence.id)),
                         ],

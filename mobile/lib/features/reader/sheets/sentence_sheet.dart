@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../api/export.dart';
+import '../../../core/widgets/romanized.dart';
 import '../../../design/design.dart';
 import '../reader_providers.dart';
 import 'async_section.dart';
@@ -22,6 +23,7 @@ class SentenceSheet extends ConsumerWidget {
       children: [
         const SheetHeader('The sentence'),
         Text(text, style: Typo.display(22, color: Signal.textOnPaper, height: 1.2).fitting(text)),
+        Romanized(text, style: Typo.body(15, height: 1.4, color: Signal.textOnPaperMuted)),
         AsyncSection<SentenceExplanation>(
           value: ref.watch(sentenceExplanationProvider(sentence)),
           onRetry: () => ref.invalidate(sentenceExplanationProvider(sentence)),

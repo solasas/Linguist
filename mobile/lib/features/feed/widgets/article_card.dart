@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/labels.dart';
+import '../../../core/widgets/romanized.dart';
 import '../../../design/design.dart';
 import '../../reader/reader_providers.dart';
 import '../feed_article.dart';
@@ -37,6 +38,7 @@ class LeadStoryCard extends ConsumerWidget {
             ]),
             const SizedBox(height: 10),
             Text(article.title, style: Typo.leadHeadline.copyWith(color: Signal.textOnPaper).fitting(article.title)),
+            Romanized(article.title, style: Typo.body(14, height: 1.4, color: Signal.textOnPaperMuted)),
             if (teaser.isNotEmpty) ...[
               const SizedBox(height: 10),
               Text(teaser, key: const Key('lead-teaser'), maxLines: 3, overflow: TextOverflow.ellipsis,
@@ -92,6 +94,7 @@ class StoryRow extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(article.title, style: Typo.rowHeadline.fitting(article.title)),
+              Romanized(article.title, style: Typo.body(13, height: 1.4, color: Signal.textMuted)),
               const SizedBox(height: 6),
               Text(meta, style: Typo.body(14, color: Signal.textMuted)),
             ]),

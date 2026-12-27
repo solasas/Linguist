@@ -7,9 +7,10 @@ import 'reader_sheet.dart';
 
 /// "Aa": text size, read-aloud speed and English under every sentence.
 class ReadingSettingsSheet extends ConsumerWidget {
-  const ReadingSettingsSheet({super.key, required this.explanationLanguage});
+  const ReadingSettingsSheet({super.key, required this.explanationLanguage, this.articleLanguage = ''});
 
   final String explanationLanguage; // e.g. "English"
+  final String articleLanguage; // BCP 47; Hindi adds the English letters switch
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,6 +35,23 @@ class ReadingSettingsSheet extends ConsumerWidget {
           ),
         ),
       ),
+      if (articleLanguage == 'hi')
+        Semantics(
+          toggled: settings.showRomanization,
+          child: InkWell(
+            key: const Key('romanization-mode'),
+            onTap: () => controller.setShowRomanization(!settings.showRomanization),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(children: [
+                Expanded(
+                  child: Text('Hindi in English letters', style: Typo.body(16, weight: 600, color: Signal.textOnPaper)),
+                ),
+                _Box(on: settings.showRomanization),
+              ]),
+            ),
+          ),
+        ),
       const SizedBox(height: 14),
       Text('Text size', style: Typo.body(14, color: Signal.textOnPaperMuted)),
       const SizedBox(height: 8),
