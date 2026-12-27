@@ -35,6 +35,12 @@ class FakeBackend implements HttpClientAdapter {
           'minDailyGoalMinutes': 5, 'maxDailyGoalMinutes': 120,
         });
     }
+    if (options.method == 'POST' && options.path.endsWith('/select')) {
+      final id = int.parse(options.path.split('/')[4]);
+      final language = languages.firstWhere((l) => l['id'] == id);
+      languages..remove(language)..insert(0, language);
+      return _json(200, language);
+    }
     if (options.method == 'PATCH' && options.path.startsWith('/api/me/languages/')) {
       final id = int.parse(options.path.split('/').last);
       final language = languages.firstWhere((l) => l['id'] == id);
@@ -95,6 +101,20 @@ void main() {
     expect(backend.calls, isNot(contains('POST /api/me/languages')));
     expect(saved.cefrLevel, 'B1');
     expect(backend.languages, hasLength(1));
+  });
+
+  test('switching adds a new language, reuses a known one and keeps the levels', () async {
+    await repository.save(answers); // de, A2
+    await repository.switchLanguage('hi', 'A1');
+    var profile = (await repository.fetch())!;
+    expect((profile.targetLanguage, profile.cefrLevel), ('hi', 'A1'));
+    expect(profile.levels, {'hi': 'A1', 'de': 'A2'});
+
+    backend.calls.clear();
+    await repository.switchLanguage('de', 'A2');
+    expect(backend.calls, ['GET /api/me', 'POST /api/me/languages/1/select']);
+    profile = (await repository.fetch())!;
+    expect((profile.targetLanguage, profile.levels.length), ('de', 2));
   });
 
   test('options come from /api/me/options', () async {

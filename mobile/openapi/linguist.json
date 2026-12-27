@@ -60,6 +60,14 @@
                                 "ALL"
                             ]
                         }
+                    },
+                    {
+                        "name": "lang",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 ],
                 "responses": {
@@ -222,6 +230,37 @@
                     },
                     "required": true
                 },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LanguageView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/me/languages/{id}/select": {
+            "post": {
+                "tags": [
+                    "me-controller"
+                ],
+                "operationId": "selectLanguage",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",

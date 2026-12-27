@@ -79,6 +79,23 @@ class FakeProfileRepository implements ProfileRepository {
   @override
   Future<OnboardingOptions> options() async => testOptions;
 
+  Object? switchError;
+
+  @override
+  Future<void> switchLanguage(String language, String level) async {
+    final error = switchError;
+    if (error != null) throw error;
+    final old = stored!;
+    stored = Profile(
+      explanationLanguage: old.explanationLanguage,
+      targetLanguage: language,
+      cefrLevel: level,
+      interests: old.interests,
+      dailyGoalMinutes: old.dailyGoalMinutes,
+      otherLevels: {...old.levels}..remove(language),
+    );
+  }
+
   @override
   Future<Profile> save(Profile profile) async {
     lastSaved = profile;

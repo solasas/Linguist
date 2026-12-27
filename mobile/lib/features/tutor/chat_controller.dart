@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors.dart';
+import '../onboarding/profile_repository.dart';
 import 'chat_message.dart';
 import 'tutor_repository.dart';
 
@@ -45,6 +46,8 @@ class ChatController extends AsyncNotifier<ChatState> {
 
   @override
   Future<ChatState> build() async {
+    // the Tutor tab stays open: start over when the learner switches language
+    if (target.articleId == null) await ref.watch(currentLanguageProvider.future);
     final conversation =
         await ref.read(tutorRepositoryProvider).start(articleId: target.articleId, focus: target.focus);
     return ChatState(conversation: conversation, messages: conversation.messages);

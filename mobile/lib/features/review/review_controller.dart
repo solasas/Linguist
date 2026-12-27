@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../onboarding/profile_repository.dart';
 import '../vocabulary/vocab_word.dart';
 import '../vocabulary/vocabulary_repository.dart';
 
@@ -39,7 +40,8 @@ class ReviewState {
 class ReviewController extends AsyncNotifier<ReviewState> {
   @override
   Future<ReviewState> build() async {
-    final due = await ref.read(vocabularyRepositoryProvider).list(dueOnly: true);
+    final language = await ref.watch(currentLanguageProvider.future);
+    final due = await ref.read(vocabularyRepositoryProvider).list(dueOnly: true, language: language);
     return ReviewState(cards: due.words);
   }
 

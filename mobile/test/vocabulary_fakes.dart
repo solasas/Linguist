@@ -37,12 +37,14 @@ class FakeVocabularyRepository implements VocabularyRepository {
   List<VocabWord> words;
   final reviews = <(int, int)>[]; // (word id, grade)
   int listCalls = 0;
+  String? lastLanguage;
   bool failList = false;
   bool failNextReview = false;
 
   @override
-  Future<VocabList> list({bool dueOnly = false}) async {
+  Future<VocabList> list({bool dueOnly = false, String? language}) async {
     listCalls++;
+    lastLanguage = language;
     if (failList) {
       failList = false;
       throw ApiException(status: 503, title: 'Unavailable', detail: 'Backend is down');

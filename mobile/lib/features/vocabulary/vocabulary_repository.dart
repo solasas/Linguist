@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/export.dart';
 import '../../core/api_client.dart';
+import '../onboarding/profile_repository.dart';
 import 'vocab_word.dart';
 
 abstract class VocabularyRepository {
-  /// dueOnly: GET /api/vocabulary?status=DUE, else ALL.
-  Future<VocabList> list({bool dueOnly = false});
+  /// dueOnly: GET /api/vocabulary?status=DUE, else ALL; [language] limits it to one language.
+  Future<VocabList> list({bool dueOnly = false, String? language});
   Future<void> review(int id, ReviewGrade grade);
 }
 
@@ -17,9 +18,9 @@ class ApiVocabularyRepository implements VocabularyRepository {
   final Dio _dio;
 
   @override
-  Future<VocabList> list({bool dueOnly = false}) => apiCall(() async {
+  Future<VocabList> list({bool dueOnly = false, String? language}) => apiCall(() async {
         final response = await _dio.get<Map<String, dynamic>>('/api/vocabulary',
-            queryParameters: {'status': dueOnly ? 'DUE' : 'ALL'});
+            queryParameters: {'status': dueOnly ? 'DUE' : 'ALL', 'lang': ?language});
         final list = VocabularyList.fromJson(response.data!);
         return VocabList(
           words: [for (final w in list.words ?? const <VocabularyWord>[]) ?VocabWord.fromApi(w)],
@@ -39,7 +40,8 @@ final vocabularyRepositoryProvider =
 
 Duration? _noRetry(int retryCount, Object error) => null;
 
-/// Every saved word (the Vocabulary tab). Invalidated after saving a word or finishing a review.
+/// Every saved word in the current language (the Words tab). Invalidated after saving a word or finishing a review.
 final vocabularyProvider = FutureProvider<VocabList>(
-    (ref) => ref.watch(vocabularyRepositoryProvider).list(),
+    (ref) async =>
+        ref.watch(vocabularyRepositoryProvider).list(language: await ref.watch(currentLanguageProvider.future)),
     retry: _noRetry);

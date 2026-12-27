@@ -1,6 +1,6 @@
 import '../../api/export.dart';
 
-/// What the app needs to know about the learner: the backend's profile plus their first target language.
+/// What the app needs to know about the learner: the backend's profile plus the language they study now (listed first).
 /// Built from the generated [MeResponse] of GET /api/me (see ApiProfileRepository).
 class Profile {
   const Profile({
@@ -12,6 +12,7 @@ class Profile {
     this.personalized = false,
     this.displayName,
     this.memberSince,
+    this.otherLevels = const {},
   });
 
   final String explanationLanguage; // BCP 47, e.g. "en"
@@ -22,6 +23,10 @@ class Profile {
   final bool personalized;
   final String? displayName; // "Priya" (optional)
   final DateTime? memberSince; // numbers the daily edition
+  final Map<String, String> otherLevels; // languages the learner also studies → CEFR level
+
+  /// CEFR level per language studied, the current one included.
+  Map<String, String> get levels => {...otherLevels, targetLanguage: cefrLevel};
 
   /// Null while onboarding is unfinished: no profile saved yet, or no target language added yet.
   static Profile? fromMe(MeResponse me) {
@@ -40,6 +45,10 @@ class Profile {
       personalized: profile.personalized ?? false,
       displayName: profile.displayName,
       memberSince: me.user?.memberSince,
+      otherLevels: {
+        for (final l in me.languages!.skip(1))
+          if (l.targetLanguage != null && l.cefrLevel?.json != null) l.targetLanguage!: l.cefrLevel!.json!,
+      },
     );
   }
 

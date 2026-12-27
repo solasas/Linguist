@@ -12,6 +12,7 @@ import '../features/onboarding/steps/daily_goal_step.dart';
 import '../features/onboarding/steps/explanation_language_step.dart';
 import '../features/onboarding/steps/interests_step.dart';
 import '../features/onboarding/steps/target_language_step.dart';
+import '../features/profile/language_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/progress/progress_screen.dart';
 import '../features/reader/reader_screen.dart';
@@ -69,6 +70,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/review', builder: (_, _) => const ReviewScreen()),
       GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+      GoRoute(path: '/profile/language', builder: (_, _) => const LanguageScreen()),
       GoRoute(
         path: '/articles/:id/lesson',
         builder: (_, state) => LessonScreen(articleId: int.parse(state.pathParameters['id']!)),
