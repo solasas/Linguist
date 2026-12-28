@@ -17,7 +17,7 @@ import com.linguist.profile.CefrLevel;
 class FeedRankerTest {
 
     static final Instant NOW = Instant.parse("2026-11-27T12:00:00Z");
-    static final FeedProperties PROPS = new FeedProperties(new FeedProperties.Weights(0.5, 0.3, 0.2), 7,
+    static final FeedProperties PROPS = new FeedProperties(new FeedProperties.Weights(0.5, 0.3, 0.2, 0.3), 7,
             new FeedProperties.SimilarityRange(0.2, 0.5), 150, 500, 50);
     final FeedRanker ranker = new FeedRanker(PROPS);
 
@@ -57,17 +57,26 @@ class FeedRankerTest {
 
     @Test
     void scoreIsTheWeightedSum() {
-        Ranked r = ranker.score(new Candidate(1, "B2", daysAgo(3.5)), CefrLevel.B1, 0.35, NOW);
+        Ranked r = ranker.score(new Candidate(1, "B2", daysAgo(3.5), 70), CefrLevel.B1, 0.35, NOW);
         assertThat(r.score()).isCloseTo(0.5 * 1.0 + 0.3 * 0.5 + 0.2 * 0.5, within(1e-9));
+    }
+
+    @Test
+    void ofTwoSimilarStoriesTheOneWithMoreKnownWordsComesFirst() {
+        assertThat(FeedRanker.known(60)).isZero();
+        assertThat(FeedRanker.known(98)).isEqualTo(1.0);
+        List<Ranked> ranked = ranker.rank(List.of(new Candidate(1, "B1", NOW, 78), new Candidate(2, "B1", NOW, 92)),
+                CefrLevel.B1, Map.of(), NOW);
+        assertThat(ranked.getFirst().candidate().id()).isEqualTo(2);
     }
 
     @Test
     void ranksByScoreAndAnArticleTwoLevelsAwayNeverBeatsOneInBand() {
         List<Candidate> candidates = List.of(
-                new Candidate(1, "A1", NOW),            // far below, fresh, perfect interest: -0.5+0.3+0.2 = 0
-                new Candidate(2, "B1", daysAgo(10)),    // in band, old, no interest: 0.5
-                new Candidate(3, "B2", daysAgo(1)),     // in band, recent: 0.5+0.171
-                new Candidate(4, "B1", daysAgo(1)));    // in band, recent, interesting: 0.971
+                new Candidate(1, "A1", NOW, 70),            // far below, fresh, perfect interest: -0.5+0.3+0.2 = 0
+                new Candidate(2, "B1", daysAgo(10), 70),    // in band, old, no interest: 0.5
+                new Candidate(3, "B2", daysAgo(1), 70),     // in band, recent: 0.5+0.171
+                new Candidate(4, "B1", daysAgo(1), 70));    // in band, recent, interesting: 0.971
         List<Ranked> ranked = ranker.rank(candidates, CefrLevel.B1, Map.of(1L, 0.9, 4L, 0.6), NOW);
         assertThat(ranked).extracting(r -> r.candidate().id()).containsExactly(4L, 3L, 2L, 1L);
     }
@@ -75,8 +84,8 @@ class FeedRankerTest {
     @Test
     void sameInputsGiveTheSameOrderAndTiesGoToNewerThenHigherId() {
         Instant t = daysAgo(2);
-        List<Candidate> candidates = List.of(new Candidate(5, "B1", t), new Candidate(9, "B1", t),
-                new Candidate(7, "B1", daysAgo(2.0001)), new Candidate(8, "B2", t));
+        List<Candidate> candidates = List.of(new Candidate(5, "B1", t, 70), new Candidate(9, "B1", t, 70),
+                new Candidate(7, "B1", daysAgo(2.0001), 70), new Candidate(8, "B2", t, 70));
         List<Long> first = ranker.rank(candidates, CefrLevel.B1, Map.of(), NOW).stream()
                 .map(r -> r.candidate().id()).toList();
         assertThat(first).containsExactly(9L, 8L, 5L, 7L);

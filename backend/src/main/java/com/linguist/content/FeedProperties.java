@@ -32,7 +32,7 @@ public record FeedProperties(
         @Positive int maxLimit) {
 
     public record Weights(@PositiveOrZero double levelFit, @PositiveOrZero double interest,
-                          @PositiveOrZero double recency) {}
+                          @PositiveOrZero double recency, @PositiveOrZero double known) {}
 
     public record SimilarityRange(@DecimalMin("-1") @DecimalMax("1") double low,
                                   @DecimalMin("-1") @DecimalMax("1") double high) {

@@ -14,12 +14,14 @@ import com.linguist.profile.CefrLevel;
  * Deterministic feed score (plain code, no model): the same inputs always give the same order.
  *
  * score = weights.levelFit * levelFit + weights.interest * interest + weights.recency * recency
+ *         + weights.known * known
  * <ul>
  *   <li>levelFit: 1 when the article is at the learner's level or one above, 0.5 one below,
  *       -1 (a penalty) two or more levels away, 0.5 if the article has no estimate;</li>
  *   <li>interest: the article's best chunk similarity to the learner's interests, scaled to 0..1
  *       (0 when there is no interest vector or no match);</li>
- *   <li>recency: 1 at publication, falling linearly to 0 after recencyDays.</li>
+ *   <li>recency: 1 at publication, falling linearly to 0 after recencyDays;</li>
+ *   <li>known: 0 when the learner knows 70% of the words or fewer, 1 at 95%: such stories need little rewriting.</li>
  * </ul>
  * Ties: newer first, then higher id.
  */
@@ -38,7 +40,7 @@ public class FeedRanker {
     }
 
     /** cefrEstimate may be null; publishedAt is the publication (or ingestion) time used for recency. */
-    public record Candidate(long id, String cefrEstimate, Instant publishedAt) {}
+    public record Candidate(long id, String cefrEstimate, Instant publishedAt, int knownPercent) {}
 
     public record Ranked(Candidate candidate, double score, double levelFit, double interest, double recency) {}
 
@@ -57,7 +59,8 @@ public class FeedRanker {
         double fit = levelFit(learnerLevel, c.cefrEstimate());
         double interest = interest(similarity);
         double recency = recency(c.publishedAt(), now);
-        double score = w.levelFit() * fit + w.interest() * interest + w.recency() * recency;
+        double score = w.levelFit() * fit + w.interest() * interest + w.recency() * recency
+                + w.known() * known(c.knownPercent());
         return new Ranked(c, score, fit, interest, recency);
     }
 
@@ -75,6 +78,10 @@ public class FeedRanker {
         if (steps == 0 || steps == 1) return IN_BAND;
         if (steps == -1) return ONE_BELOW;
         return FAR;
+    }
+
+    static double known(int percent) {
+        return clamp((percent - 70) / 25.0);
     }
 
     double interest(Double similarity) {

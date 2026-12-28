@@ -71,17 +71,19 @@ public class FeedService {
                 .map(v -> interests.articleSimilarities(v.vector(), v.model(), lang, byId.keySet()))
                 .orElse(Map.of());
 
+        CefrLevel readingLevel = level != null ? level : DEFAULT_LEVEL;
+        Map<Long, KnownWords.Unknown> unknown = knownWords.unknown(userId, readingLevel, byId.keySet());
+
         List<Ranked> ranked = ranker.rank(rows.stream()
                         .map(r -> new Candidate(r.id(), r.cefrEstimate(),
-                                r.publishedAt() != null ? r.publishedAt() : r.createdAt()))
+                                r.publishedAt() != null ? r.publishedAt() : r.createdAt(),
+                                knownPercent(r, unknown.get(r.id()))))
                         .toList(),
-                level != null ? level : DEFAULT_LEVEL, similarities, Instant.now());
+                readingLevel, similarities, Instant.now());
 
         long from = (long) page * limit;
         List<FeedRow> pageRows = ranked.stream().skip(from).limit(limit).map(r -> byId.get(r.candidate().id())).toList();
         List<Long> ids = pageRows.stream().map(FeedRow::id).toList();
-        CefrLevel readingLevel = level != null ? level : DEFAULT_LEVEL;
-        Map<Long, KnownWords.Unknown> unknown = knownWords.unknown(userId, readingLevel, ids);
         Map<Long, String> topicById = topics.topics(lang, ids);
         List<FeedItem> items = pageRows.stream()
                 .map(row -> item(row, topicById.get(row.id()), unknown.get(row.id()))).toList();
@@ -89,10 +91,13 @@ public class FeedService {
     }
 
     private FeedItem item(FeedRow row, String topic, KnownWords.Unknown unknown) {
-        int unknownOccurrences = unknown == null ? 0 : unknown.occurrences();
         return new FeedItem(row.id(), row.title(), row.source(), row.publishedAt(), row.cefrEstimate(),
                 readingMinutes(row.words(), properties.readingWordsPerMinute()), teaser(row.firstSentence()), topic,
-                KnownWords.knownPercent(row.words(), unknownOccurrences), unknown == null ? 0 : unknown.distinctWords());
+                knownPercent(row, unknown), unknown == null ? 0 : unknown.distinctWords());
+    }
+
+    private static int knownPercent(FeedRow row, KnownWords.Unknown unknown) {
+        return KnownWords.knownPercent(row.words(), unknown == null ? 0 : unknown.occurrences());
     }
 
     static int readingMinutes(int words, int wordsPerMinute) {
