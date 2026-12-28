@@ -3,7 +3,7 @@
 spaCy (one model per language, loaded once) splits sentences and gives lemma + POS; Hindi has no model and
 uses the plain code in hindi.py. Everything else is plain code:
   - vocabulary: NOUN, VERB, ADJ and ADV lemmas, without stop words, numbers or proper nouns; each
-    vocabulary item is linked once per article, to the sentence where it first appears;
+    vocabulary item is linked at every place it appears;
   - difficulty_score in [0, 1] from average sentence length, the share of words outside the language's
     2,000 most frequent words (wordfreq) and average word length; mapped to CEFR with the thresholds
     from config.py.
@@ -109,7 +109,7 @@ class SentenceData:
     text: str
     char_start: int  # relative to clean_text
     char_end: int
-    words: list[VocabWord] = field(default_factory=list)  # first occurrences of vocabulary items only
+    words: list[VocabWord] = field(default_factory=list)  # every occurrence of a vocabulary item
 
 
 @dataclass
@@ -136,7 +136,6 @@ def analyze(text: str, lang: str, nlp=None, thresholds: Sequence[float] = DEFAUL
     doc = (nlp or load_nlp(lang))(text)
     sentences: list[SentenceData] = []
     words: list[str] = []
-    seen: set[tuple[str, str]] = set()
     for sent in doc.sents:
         stripped = sent.text.strip()
         if not stripped:
@@ -147,11 +146,8 @@ def analyze(text: str, lang: str, nlp=None, thresholds: Sequence[float] = DEFAUL
             if tok.is_alpha and tok.pos_ != "PROPN":
                 words.append(tok.text)
             if is_vocabulary(tok):
-                key = ((tok.lemma_ or tok.text).lower(), tok.pos_)
-                if key not in seen:
-                    seen.add(key)
-                    data.words.append(VocabWord(tok.text, key[0], key[1],
-                                                tok.idx - start, tok.idx - start + len(tok.text)))
+                data.words.append(VocabWord(tok.text, (tok.lemma_ or tok.text).lower(), tok.pos_,
+                                            tok.idx - start, tok.idx - start + len(tok.text)))
         sentences.append(data)
     f = features(words, len(sentences), lang)
     score = difficulty_score(f)
@@ -163,7 +159,6 @@ def analyze_hindi(text: str, thresholds: Sequence[float] = DEFAULT_CEFR_THRESHOL
     ranks = frequency_ranks("hi")
     sentences: list[SentenceData] = []
     words: list[str] = []
-    seen: set[str] = set()
     for start, end in hindi.sentence_spans(text):
         data = SentenceData(len(sentences), text[start:end], start, end)
         for match in hindi.WORD.finditer(data.text):
@@ -174,8 +169,7 @@ def analyze_hindi(text: str, thresholds: Sequence[float] = DEFAULT_CEFR_THRESHOL
                 continue
             if hindi.is_name(word) or hindi.is_name(lemma):
                 continue
-            if hindi.letters(word) > 1 and lemma not in seen:
-                seen.add(lemma)
+            if hindi.letters(word) > 1:
                 data.words.append(VocabWord(word, lemma, hindi.POS_UNKNOWN, match.start(), match.end()))
         sentences.append(data)
     counted = features(words, len(sentences), "hi")
@@ -191,19 +185,7 @@ def _store(conn, item_id: int, lang: str, analysis: Analysis) -> None:
     # Rerun safety: links go with their sentences (ON DELETE CASCADE).
     conn.execute(delete(content_sentences).where(content_sentences.c.content_item_id == item_id))
 
-    keys = sorted({(w.lemma, w.pos) for s in analysis.sentences for w in s.words})
-    vocab_ids: dict[tuple[str, str], int] = {}
-    if keys:
-        ranks = frequency_ranks(lang)
-        stmt = insert(vocabulary_items).values(
-            [{"lang": lang, "lemma": lemma, "pos": pos, "frequency_rank": ranks.get(lemma)} for lemma, pos in keys]
-        )
-        stmt = stmt.on_conflict_do_update(
-            index_elements=["lang", "lemma", "pos"],
-            set_={"frequency_rank": stmt.excluded.frequency_rank},
-        ).returning(vocabulary_items.c.id, vocabulary_items.c.lemma, vocabulary_items.c.pos)
-        vocab_ids = {(row.lemma, row.pos): row.id for row in conn.execute(stmt)}
-
+    vocab_ids = _upsert_vocabulary(conn, lang, analysis)
     for s in analysis.sentences:
         sentence_id = conn.execute(
             insert(content_sentences).values(
@@ -211,17 +193,67 @@ def _store(conn, item_id: int, lang: str, analysis: Analysis) -> None:
                 char_start=s.char_start, char_end=s.char_end,
             ).returning(content_sentences.c.id)
         ).scalar_one()
-        if s.words:
-            conn.execute(insert(content_vocabulary), [
-                {"content_item_id": item_id, "vocabulary_item_id": vocab_ids[(w.lemma, w.pos)],
-                 "sentence_id": sentence_id, "surface_form": w.surface,
-                 "char_start": w.char_start, "char_end": w.char_end}
-                for w in s.words
-            ])
+        _link_words(conn, item_id, sentence_id, s.words, vocab_ids)
 
     conn.execute(update(content_items).where(content_items.c.id == item_id).values(
         difficulty_score=analysis.difficulty, cefr_estimate=analysis.cefr_estimate, status=ContentStatus.ENRICHED,
     ))
+
+
+def _upsert_vocabulary(conn, lang: str, analysis: Analysis) -> dict[tuple[str, str], int]:
+    """Vocabulary item ids by (lemma, pos) for every word of the article."""
+    keys = sorted({(w.lemma, w.pos) for s in analysis.sentences for w in s.words})
+    if not keys:
+        return {}
+    ranks = frequency_ranks(lang)
+    stmt = insert(vocabulary_items).values(
+        [{"lang": lang, "lemma": lemma, "pos": pos, "frequency_rank": ranks.get(lemma)} for lemma, pos in keys]
+    )
+    stmt = stmt.on_conflict_do_update(
+        index_elements=["lang", "lemma", "pos"],
+        set_={"frequency_rank": stmt.excluded.frequency_rank},
+    ).returning(vocabulary_items.c.id, vocabulary_items.c.lemma, vocabulary_items.c.pos)
+    return {(row.lemma, row.pos): row.id for row in conn.execute(stmt)}
+
+
+def _link_words(conn, item_id: int, sentence_id: int, words: list[VocabWord], vocab_ids) -> None:
+    """One content_vocabulary row per occurrence, so every sentence knows all its words."""
+    if words:
+        conn.execute(insert(content_vocabulary), [
+            {"content_item_id": item_id, "vocabulary_item_id": vocab_ids[(w.lemma, w.pos)],
+             "sentence_id": sentence_id, "surface_form": w.surface,
+             "char_start": w.char_start, "char_end": w.char_end}
+            for w in words
+        ])
+
+
+def relink(engine: Engine) -> tuple[int, int]:
+    """Rebuild the word links of articles that are already enriched, keeping their sentences (learners' saved words
+    point at them). Returns (relinked, skipped); an article whose stored sentences differ is left as it is."""
+    with engine.connect() as conn:
+        items = conn.execute(
+            select(content_items.c.id, content_items.c.original_lang, content_items.c.clean_text)
+            .where(content_items.c.status.in_([ContentStatus.ENRICHED, ContentStatus.READY]))
+            .order_by(content_items.c.id)
+        ).all()
+    done = skipped = 0
+    for item_id, lang, text in items:
+        analysis = analyze(text, lang)
+        with engine.begin() as conn:
+            stored = conn.execute(
+                select(content_sentences.c.id, content_sentences.c.text)
+                .where(content_sentences.c.content_item_id == item_id).order_by(content_sentences.c.position)
+            ).all()
+            if [s.text for s in stored] != [s.text for s in analysis.sentences]:
+                log.warning("Relink skipped content item %s: its sentences changed", item_id)
+                skipped += 1
+                continue
+            conn.execute(delete(content_vocabulary).where(content_vocabulary.c.content_item_id == item_id))
+            vocab_ids = _upsert_vocabulary(conn, lang, analysis)
+            for row, sentence in zip(stored, analysis.sentences):
+                _link_words(conn, item_id, row.id, sentence.words, vocab_ids)
+        done += 1
+    return done, skipped
 
 
 def enrich(engine: Engine, *, batch_size: int, nlp=None,

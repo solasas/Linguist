@@ -11,12 +11,13 @@ public interface ContentVocabularyRepository extends JpaRepository<ContentVocabu
 
     List<ContentVocabulary> findBySentenceIdOrderByCharStartAsc(Long sentenceId);
 
-    /** The article's vocabulary (one row per item, as stored by /pipeline), in reading order. */
+    /** The article's vocabulary (one row per item, at its first occurrence), in reading order. */
     @Query(value = """
             SELECT v.lemma AS "lemma", v.pos AS "pos", cv.surface_form AS "surfaceForm",
                    v.frequency_rank AS "frequencyRank"
-            FROM content_vocabulary cv JOIN vocabulary_items v ON v.id = cv.vocabulary_item_id
-            WHERE cv.content_item_id = :contentItemId
+            FROM (SELECT DISTINCT ON (vocabulary_item_id) * FROM content_vocabulary
+                  WHERE content_item_id = :contentItemId ORDER BY vocabulary_item_id, id) cv
+            JOIN vocabulary_items v ON v.id = cv.vocabulary_item_id
             ORDER BY cv.id
             """, nativeQuery = true)
     List<ArticleWord> findArticleWords(@Param("contentItemId") long contentItemId);

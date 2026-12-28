@@ -37,13 +37,13 @@ def test_lemma_undoes_regular_plurals_only_when_the_singular_is_known():
     assert hindi.lemma("किसानों", {}) == "किसानों"
 
 
-def test_analyze_links_each_word_once_with_offsets_and_skips_stop_words_and_names():
+def test_analyze_links_every_occurrence_with_offsets_and_skips_stop_words_and_names():
     analysis = analyze(NEWS + " रुबेल बेनापोल गए।", "hi")
     words = [(s, w) for s in analysis.sentences for w in s.words]
     lemmas = [w.lemma for _, w in words]
 
     assert {"सरकार", "किसान", "योजना"} <= set(lemmas)
-    assert lemmas.count("योजना") == 1
+    assert lemmas.count("योजना") == 2
     assert not {"ने", "को", "है", "की", "बेनापोल", "रुबेल"} & set(lemmas)
     assert {w.pos for _, w in words} == {"X"}
     for s, w in words:

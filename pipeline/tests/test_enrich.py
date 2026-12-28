@@ -1,12 +1,12 @@
 import pytest
 from pydantic import ValidationError
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 
 from pipeline.config import DEFAULT_CEFR_THRESHOLDS, Settings
 from pipeline.db import content_items, content_sentences, content_vocabulary, vocabulary_items
 from pipeline.enrich import (
     CEFR_LEVELS, VOCABULARY_POS, Features, analyze, cefr_for, difficulty_score, enrich, features, frequency_ranks,
-    load_nlp,
+    load_nlp, relink,
 )
 
 from conftest import add_source
@@ -97,11 +97,11 @@ def test_vocabulary_is_content_words_without_stop_words_numbers_or_names():
     assert not lemmas & {"anna", "berlin", "3", "sie", "der", "in", "sehr", "gern"}  # names, number, stop words
 
 
-def test_each_vocabulary_item_is_linked_to_its_first_sentence_only():
+def test_each_vocabulary_item_is_linked_in_every_sentence_it_appears_in():
     result = analyze("Anna kauft neue Bücher. Sie liest die Bücher gern.", "de")
     first, second = result.sentences
     assert ("buch", "NOUN") in {(w.lemma, w.pos) for w in first.words}
-    assert ("buch", "NOUN") not in {(w.lemma, w.pos) for w in second.words}
+    assert ("buch", "NOUN") in {(w.lemma, w.pos) for w in second.words}
 
 
 def test_french_articles_use_the_french_model():
@@ -152,18 +152,43 @@ def test_enrich_stores_sentences_vocabulary_and_level(db):
             .join(vocabulary_items, vocabulary_items.c.id == content_vocabulary.c.vocabulary_item_id)
             .where(vocabulary_items.c.lemma == "bundesregierung")
         ).one()
-        links_per_item = conn.execute(
-            select(func.count()).select_from(content_vocabulary)
-            .group_by(content_vocabulary.c.content_item_id, content_vocabulary.c.vocabulary_item_id)
-        ).scalars().all()
     assert item.status == "ENRICHED"
     assert item.cefr_estimate in ("C1", "C2")
     assert 0.0 <= item.difficulty_score <= 1.0
     assert count(db, content_sentences) == 2
     assert (link.lang, link.pos, link.position) == ("de", "NOUN", 0)
     assert link.text[link.char_start:link.char_end] == "Bundesregierung"
-    assert set(links_per_item) == {1}
     assert enrich(db, batch_size=10) == (0, 0)  # nothing left with status INGESTED
+
+
+def test_every_occurrence_of_a_word_is_linked_in_its_own_sentence(db):
+    make_item(db, "Das Haus ist alt. Das Haus ist auch sehr groß.")
+    enrich(db, batch_size=10)
+    assert haus_positions(db) == [0, 1]
+
+
+def haus_positions(db):
+    with db.connect() as conn:
+        return conn.scalars(select(content_sentences.c.position)
+                            .join(content_vocabulary, content_vocabulary.c.sentence_id == content_sentences.c.id)
+                            .join(vocabulary_items).where(vocabulary_items.c.lemma == "haus")
+                            .order_by(content_sentences.c.position)).all()
+
+
+def test_relink_restores_links_and_keeps_sentence_ids(db):
+    item_id = make_item(db, "Das Haus ist alt. Das Haus ist auch sehr groß.")
+    enrich(db, batch_size=10)
+    ids = select(content_sentences.c.id).order_by(content_sentences.c.id)
+    with db.begin() as conn:
+        before = conn.scalars(ids).all()
+        conn.execute(delete(content_vocabulary))
+    assert relink(db) == (1, 0)
+    assert haus_positions(db) == [0, 1]
+    with db.begin() as conn:
+        assert conn.scalars(ids).all() == before
+        conn.execute(update(content_items).where(content_items.c.id == item_id).values(clean_text="Ein anderer Text."))
+    assert relink(db) == (0, 1)
+    assert haus_positions(db) == [0, 1]
 
 
 def test_rerun_of_the_same_article_gives_the_same_rows(db):
@@ -190,7 +215,7 @@ def test_vocabulary_items_are_upserted_and_shared_across_articles(db):
     with db.connect() as conn:
         haus_links = conn.scalar(select(func.count()).select_from(content_vocabulary)
                                  .join(vocabulary_items).where(vocabulary_items.c.lemma == "haus"))
-    assert haus_links == 2  # one link per article
+    assert haus_links == 3  # every occurrence: one in the first article, two in the second
 
 
 def test_one_failing_article_does_not_stop_the_batch(db):

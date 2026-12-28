@@ -1,4 +1,5 @@
 """Entry point: `uv run linguist-pipeline run [ingest enrich embed]` (default: all stages, in that order).
+`uv run linguist-pipeline relink` rebuilds the word links of stored articles after the word rules change.
 The ingest stage records itself in ingestion_jobs.
 
 Exit codes: 0 = everything worked, 1 = an article failed or a stage crashed, 2 = tables missing."""
@@ -12,7 +13,7 @@ from sqlalchemy.engine import Engine
 from .config import Settings
 from .db import SchemaNotReadyError, check_schema, make_engine
 from .embed import Embedder, NvidiaEmbedder, ProviderUnavailableError, embed
-from .enrich import enrich
+from .enrich import enrich, relink
 from .ingest import Fetcher, ingest, make_http_client
 
 log = logging.getLogger("pipeline")
@@ -70,11 +71,18 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     run_cmd = sub.add_parser("run", help="run pipeline stages (default: all)")
     run_cmd.add_argument("stages", nargs="*", choices=STAGES, help="default: all stages")
+    sub.add_parser("relink", help="rebuild the word links of articles that are already enriched")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     settings = Settings()
     try:
+        if args.command == "relink":
+            engine = make_engine(settings.database_url)
+            check_schema(engine)
+            done, skipped = relink(engine)
+            log.info("relink: %d articles, %d skipped", done, skipped)
+            return 0
         return run(args.stages or list(STAGES), settings, make_engine(settings.database_url))
     except SchemaNotReadyError as exc:
         log.error("%s", exc)
