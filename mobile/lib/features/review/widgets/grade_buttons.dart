@@ -42,18 +42,20 @@ class GradeButtons extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: good ? Signal.signal : Colors.transparent,
-        shape: good ? const RoundedRectangleBorder() : const RoundedRectangleBorder(side: BorderSide(color: Signal.ruleStrong)),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+            borderRadius: Corners.control, side: good ? BorderSide.none : const BorderSide(color: Signal.ruleStrong)),
         child: InkWell(
           key: Key('grade-${grade.name}'),
           onTap: enabled ? () => onGrade(grade) : null,
           child: Container(
-            height: 70,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            alignment: Alignment.centerLeft,
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(grade.label, style: Typo.body(17, weight: 700, color: labelColor)),
+            height: 60,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            alignment: Alignment.center,
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(grade.label, style: Typo.body(15, weight: 600, color: labelColor)),
               if (days != null)
-                Text(when(days), style: Typo.body(13, color: good ? Signal.textOnPaperSoft : Signal.textMuted)),
+                Text(when(days), style: Typo.body(12, color: good ? Signal.textOnPaperSoft : Signal.textMuted)),
             ]),
           ),
         ),

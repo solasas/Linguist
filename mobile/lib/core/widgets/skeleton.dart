@@ -40,7 +40,7 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
                 widthFactor: i == widget.lines - 1 && widget.lines > 1 ? 0.6 : 1,
                 child: Container(
                   height: widget.lineHeight,
-                  decoration: BoxDecoration(color: color),
+                  decoration: BoxDecoration(color: color, borderRadius: Corners.small),
                 ),
               ),
             ),

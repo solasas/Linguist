@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// Ink background, paper sheets, signal accents, square corners everywhere and no splash.
+/// Ink background, paper sheets, signal accents, small rounded corners and no splash.
 ThemeData signalTheme() {
-  const square = RoundedRectangleBorder();
+  const rounded = RoundedRectangleBorder(borderRadius: Corners.control);
   final base = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
@@ -41,9 +41,9 @@ ThemeData signalTheme() {
         foregroundColor: Signal.ink,
         disabledBackgroundColor: Signal.rule,
         disabledForegroundColor: Signal.textMuted,
-        minimumSize: const Size.fromHeight(58),
+        minimumSize: const Size.fromHeight(52),
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        shape: square,
+        shape: rounded,
         textStyle: Typo.button,
       ),
     ),
@@ -52,30 +52,31 @@ ThemeData signalTheme() {
         foregroundColor: Signal.text,
         minimumSize: const Size.fromHeight(52),
         side: const BorderSide(color: Signal.ruleStrong),
-        shape: square,
+        shape: rounded,
         textStyle: Typo.body(16, weight: 600),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: Signal.text, shape: square, textStyle: Typo.body(14, weight: 600)),
+      style: TextButton.styleFrom(foregroundColor: Signal.text, shape: rounded, textStyle: Typo.body(14, weight: 600)),
     ),
-    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: square, foregroundColor: Signal.text)),
+    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: rounded, foregroundColor: Signal.text)),
     inputDecorationTheme: InputDecorationTheme(
       filled: false,
       hintStyle: Typo.body(16, color: Signal.textMuted),
       labelStyle: Typo.body(14, color: Signal.textMuted),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Signal.ruleStrong)),
+      border: const OutlineInputBorder(borderRadius: Corners.control, borderSide: BorderSide(color: Signal.ruleStrong)),
       enabledBorder:
-          const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Signal.ruleStrong)),
+          const OutlineInputBorder(borderRadius: Corners.control, borderSide: BorderSide(color: Signal.ruleStrong)),
       focusedBorder:
-          const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Signal.signal, width: 2)),
-      errorBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Signal.error)),
+          const OutlineInputBorder(borderRadius: Corners.control, borderSide: BorderSide(color: Signal.text)),
+      errorBorder: const OutlineInputBorder(borderRadius: Corners.control, borderSide: BorderSide(color: Signal.error)),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: Signal.paper,
       modalBackgroundColor: Signal.paper,
-      shape: square,
+      shape: RoundedRectangleBorder(borderRadius: Corners.sheet),
+      clipBehavior: Clip.antiAlias,
       showDragHandle: false,
       elevation: 0,
     ),
@@ -83,20 +84,21 @@ ThemeData signalTheme() {
       backgroundColor: Signal.paper,
       contentTextStyle: Typo.body(14, color: Signal.textOnPaper),
       behavior: SnackBarBehavior.floating,
-      shape: square,
+      shape: rounded,
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
-        shape: square,
+        shape: rounded,
         side: const BorderSide(color: Signal.ruleStrong),
         selectedBackgroundColor: Signal.signal,
         selectedForegroundColor: Signal.ink,
         foregroundColor: Signal.text,
       ),
     ),
-    dialogTheme: const DialogThemeData(backgroundColor: Signal.inkRaised, shape: square),
+    dialogTheme: const DialogThemeData(
+        backgroundColor: Signal.inkRaised, shape: RoundedRectangleBorder(borderRadius: Corners.card)),
     progressIndicatorTheme: const ProgressIndicatorThemeData(color: Signal.signal, linearTrackColor: Signal.rule),
     textSelectionTheme: const TextSelectionThemeData(cursorColor: Signal.signal, selectionHandleColor: Signal.signal),
-    tooltipTheme: const TooltipThemeData(decoration: BoxDecoration(color: Signal.paper)),
+    tooltipTheme: const TooltipThemeData(decoration: BoxDecoration(color: Signal.paper, borderRadius: Corners.small)),
   );
 }

@@ -104,9 +104,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   List<Widget> _welcome() {
     final glossStyle = Typo.body(16, color: Signal.textMuted);
     return [
-      const Label('Lesson zero'),
-      const SizedBox(height: 14),
-      GlossWord(word: 'Lies', gloss: 'read', style: Typo.heroGloss, glossStyle: glossStyle),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: GlossWord(word: 'Lies', gloss: 'read', style: Typo.heroGloss, glossStyle: glossStyle),
+      ),
       const SizedBox(height: 10),
       Wrap(spacing: 18, runSpacing: 10, children: [
         GlossWord(word: 'die', gloss: 'the', style: Typo.heroGloss, glossStyle: glossStyle),
@@ -155,9 +156,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   List<Widget> _form() {
     final creating = _mode == _Mode.create;
     return [
-      Label(creating ? 'Create your account' : 'Welcome back'),
-      const SizedBox(height: 12),
-      Text(creating ? 'Start reading.' : 'Sign in.', style: Typo.greeting),
+      Text(creating ? 'Create your account' : 'Welcome back', style: Typo.greeting),
       const SizedBox(height: 24),
       TextField(
         key: const Key('email'),

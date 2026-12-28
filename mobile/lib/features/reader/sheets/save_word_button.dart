@@ -72,7 +72,6 @@ class _SaveWordButtonState extends ConsumerState<SaveWordButton> {
             child: InkButton(
               key: const Key('save-word'),
               label: saved ? '✓ Saved to my words' : (_saving ? 'Saving…' : 'Save to my words'),
-              center: true,
               onPressed: saved || _saving ? null : _save,
             ),
           ),

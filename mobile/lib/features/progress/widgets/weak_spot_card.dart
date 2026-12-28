@@ -16,7 +16,7 @@ String weakSpotTitle(String category, String language) => switch (category) {
       _ => mistakeCategoryLabel(category),
     };
 
-/// "YOU OFTEN MIX THESE UP": the most frequent mistake, as a paper card that opens a short practice chat.
+/// "You often mix these up": the most frequent mistake, as a paper card that opens a short practice chat.
 class WeakSpotCard extends StatelessWidget {
   const WeakSpotCard({super.key, required this.area, required this.language});
 
@@ -32,6 +32,8 @@ class WeakSpotCard extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: Signal.paper,
+        borderRadius: Corners.card,
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: Key('weak-${area.category}'),
           onTap: open,
@@ -49,12 +51,7 @@ class WeakSpotCard extends StatelessWidget {
                 ]),
               ),
               const SizedBox(width: 12),
-              Container(
-                width: 54,
-                height: 54,
-                color: Signal.ink,
-                child: const Icon(Icons.arrow_forward, color: Signal.signal),
-              ),
+              const Icon(Icons.chevron_right, color: Signal.textOnPaperMuted),
             ]),
           ),
         ),

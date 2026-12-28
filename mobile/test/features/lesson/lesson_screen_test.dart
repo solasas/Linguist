@@ -121,7 +121,7 @@ void main() {
     expect(find.byKey(const Key('missed-blank-0')), findsNothing);
 
     await tap(tester, 'review-words');
-    expect(find.text('PRACTISE · 1 OF 2'), findsOneWidget);
+    expect(find.text('Practise · 1 of 2'), findsOneWidget);
   });
 
   testWidgets('"Back to feed" returns home', (tester) async {
@@ -146,6 +146,6 @@ void main() {
     expect(find.text('The AI service returned an invalid result.'), findsOneWidget);
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.text('NEW WORD'), findsOneWidget);
+    expect(find.text('New word'), findsOneWidget);
   });
 }

@@ -24,7 +24,7 @@ class WordTile extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-              if (article != null) Text('$article ', style: Typo.display(19, color: Signal.textMuted)),
+              if (article != null) Text('$article ', style: Typo.rowHeadline.copyWith(color: Signal.textMuted)),
               Flexible(child: HindiText(word.headword, style: Typo.rowHeadline)),
             ]),
             ScriptLine(word.headword, padding: EdgeInsets.zero, style: Typo.body(14, color: Signal.textSoft)),
@@ -37,13 +37,9 @@ class WordTile extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         if (word.due)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            color: Signal.signal,
-            child: Text('Practise', style: Typo.body(12, weight: 700, color: Signal.ink)),
-          )
+          Text('To practise', style: Typo.body(13, color: Signal.textSoft))
         else if (word.mastered)
-          Text('Known well', style: Typo.body(12, weight: 700, color: Signal.success)),
+          Text('Known well', style: Typo.body(13, color: Signal.success)),
       ]),
     );
   }

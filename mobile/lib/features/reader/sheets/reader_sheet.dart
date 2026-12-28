@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design/design.dart';
 
-/// Opens a paper sheet at the bottom, full width and square, that scrolls when long.
+/// Opens a paper sheet at the bottom, full width, that scrolls when long.
 Future<void> showReaderSheet(BuildContext context, Widget child) => showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -33,6 +33,8 @@ class SheetHeader extends StatelessWidget {
           height: Space.minTouch,
           child: IconButton(
             tooltip: 'Close',
+            padding: EdgeInsets.zero,
+            alignment: Alignment.centerRight,
             onPressed: () => Navigator.of(context).maybePop(),
             icon: const Icon(Icons.close, color: Signal.textOnPaper),
           ),

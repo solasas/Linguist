@@ -23,7 +23,7 @@ class AsyncSection<T> extends StatelessWidget {
               Text(friendlyMessage(error, fallback: 'The explanation could not be loaded.'),
                   key: const Key('error-message'), style: Typo.body(16, color: Signal.textOnPaper)),
               const SizedBox(height: 14),
-              InkButton(label: 'Retry', onPressed: onRetry, center: true),
+              InkButton(label: 'Retry', onPressed: onRetry),
             ]),
           ),
         _ => Padding(

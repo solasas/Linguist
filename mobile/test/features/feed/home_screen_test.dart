@@ -41,16 +41,16 @@ void main() {
 
   testWidgets('the lead story shows its label, level, headline, teaser and how many words the learner knows', (tester) async {
     await start(tester, FakeFeedRepository(total: 3));
-    expect(find.text('01 · POLITICS · 3 MIN'), findsOneWidget);
+    expect(find.text('Politics · 3 min'), findsOneWidget);
     expect(find.text('B1'), findsOneWidget);
     expect(find.text('Article 1'), findsOneWidget);
     expect(find.byKey(const Key('lead-teaser')), findsOneWidget);
-    expect(find.text('You know 94% of the words · 6 new'), findsOneWidget);
+    expect(find.text('94% known · 6 new words'), findsOneWidget);
     expect(find.byKey(const Key('read-lead')), findsOneWidget);
-    // the other stories are numbered rows with their topic, minutes and new words
-    expect(find.text('02'), findsOneWidget);
+    // the other stories are rows with their topic, minutes and new words
+    expect(find.text('Article 2'), findsOneWidget);
     expect(find.text('Politics · 3 min · 6 new words'), findsWidgets);
-    expect(find.text('94%'), findsWidgets);
+    expect(find.text('94% known'), findsWidgets);
   });
 
   testWidgets('the header greets the learner and shows today, words to practise and the streak', (tester) async {

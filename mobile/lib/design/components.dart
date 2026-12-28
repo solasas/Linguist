@@ -17,7 +17,7 @@ class Wordmark extends StatelessWidget {
       );
 }
 
-/// Small uppercase label, e.g. "TODAY'S STORIES · PICKED FOR YOUR LEVEL".
+/// Small quiet label over a section, e.g. "Minutes a day".
 class Label extends StatelessWidget {
   const Label(this.text, {super.key, this.color = Signal.textMuted, this.textAlign});
 
@@ -27,37 +27,28 @@ class Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text.toUpperCase(), textAlign: textAlign, style: Typo.label.copyWith(color: color));
+      Text(text, textAlign: textAlign, style: Typo.label.copyWith(color: color));
 }
 
-/// Signal-yellow button, text left and an arrow right (58 high).
+/// The one main action on a screen: signal yellow, centred label (52 high).
 class PrimaryButton extends StatelessWidget {
-  const PrimaryButton({super.key, required this.label, required this.onPressed, this.arrow = true});
+  const PrimaryButton({super.key, required this.label, required this.onPressed});
 
   final String label;
   final VoidCallback? onPressed;
-  final bool arrow;
 
   @override
-  Widget build(BuildContext context) => FilledButton(
-        onPressed: onPressed,
-        child: Row(children: [
-          Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
-          if (arrow) const Icon(Icons.arrow_forward, size: 22),
-        ]),
-      );
+  Widget build(BuildContext context) =>
+      FilledButton(onPressed: onPressed, child: Text(label, overflow: TextOverflow.ellipsis));
 }
 
-/// Ink button with signal text, used on paper (54 high).
+/// The main action on paper: ink with a paper label (48 high).
 class InkButton extends StatelessWidget {
-  const InkButton({super.key, required this.label, required this.onPressed, this.arrow = false, this.height = 54,
-      this.center = false});
+  const InkButton({super.key, required this.label, required this.onPressed, this.height = 48});
 
   final String label;
   final VoidCallback? onPressed;
-  final bool arrow;
   final double height;
-  final bool center;
 
   @override
   Widget build(BuildContext context) {
@@ -67,21 +58,16 @@ class InkButton extends StatelessWidget {
       enabled: enabled,
       child: Material(
         color: Signal.ink,
+        borderRadius: Corners.control,
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,
           child: Container(
             height: height,
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(mainAxisAlignment: center ? MainAxisAlignment.center : MainAxisAlignment.start, children: [
-              Flexible(
-                child: Text(label, overflow: TextOverflow.ellipsis,
-                    style: Typo.button.copyWith(color: enabled ? Signal.signal : Signal.textMuted)),
-              ),
-              if (arrow) ...[
-                if (!center) const Spacer() else const SizedBox(width: 10),
-                Icon(Icons.arrow_forward, size: 22, color: enabled ? Signal.signal : Signal.textMuted),
-              ],
-            ]),
+            alignment: Alignment.center,
+            child: Text(label, overflow: TextOverflow.ellipsis,
+                style: Typo.button.copyWith(color: enabled ? Signal.paper : Signal.textMuted)),
           ),
         ),
       ),
@@ -89,10 +75,11 @@ class InkButton extends StatelessWidget {
   }
 }
 
-/// Square icon button with a hairline border (44 by default) and a required label for screen readers.
+/// Plain icon button with a 44 touch area and a required label for screen readers.
 class SquareIconButton extends StatelessWidget {
   const SquareIconButton({super.key, required this.icon, required this.tooltip, required this.onPressed,
-      this.size = 44, this.onPaper = false, this.filled = false, this.child});
+      this.size = 44, this.onPaper = false, this.filled = false,
+      this.align = Alignment.center, this.child});
 
   final IconData icon;
   final String tooltip;
@@ -100,6 +87,7 @@ class SquareIconButton extends StatelessWidget {
   final double size;
   final bool onPaper;
   final bool filled; // signal fill
+  final Alignment align; // left or right to line the icon up with the page edge
   final Widget? child;
 
   @override
@@ -107,18 +95,18 @@ class SquareIconButton extends StatelessWidget {
     final fg = filled || onPaper ? Signal.ink : Signal.text;
     return Tooltip(
       message: tooltip,
+      excludeFromSemantics: true, // the label below says it once
       child: Semantics(
         button: true,
         label: tooltip,
         excludeSemantics: true,
         child: Material(
           color: filled ? Signal.signal : Colors.transparent,
-          shape: filled
-              ? const RoundedRectangleBorder()
-              : RoundedRectangleBorder(side: BorderSide(color: onPaper ? Signal.textOnPaper : Signal.rule)),
+          borderRadius: Corners.control,
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onPressed,
-            child: SizedBox(width: size, height: size, child: Center(child: child ?? Icon(icon, size: 22, color: fg))),
+            child: SizedBox(width: size, height: size, child: Align(alignment: align, child: child ?? Icon(icon, size: 22, color: fg))),
           ),
         ),
       ),
@@ -154,31 +142,21 @@ class GlossWord extends StatelessWidget {
   }
 }
 
-/// Twenty small segments: known words in ink (on paper), new ones in signal.
+/// A thin bar: the share of words the learner already knows.
 class KnownBar extends StatelessWidget {
-  const KnownBar({super.key, required this.knownPercent, this.segments = 20, this.onPaper = true});
+  const KnownBar({super.key, required this.knownPercent, this.onPaper = true});
 
   final int knownPercent;
-  final int segments;
   final bool onPaper;
 
   @override
-  Widget build(BuildContext context) {
-    final known = (knownPercent.clamp(0, 100) * segments / 100).round();
-    return Semantics(
-      label: 'You know $knownPercent% of the words',
-      value: '$knownPercent%',
-      excludeSemantics: true,
-      child: Row(children: [
-        for (var i = 0; i < segments; i++) ...[
-          if (i > 0) const SizedBox(width: 2),
-          Expanded(
-            child: Container(height: 6, color: i < known ? (onPaper ? Signal.ink : Signal.text) : Signal.signal),
-          ),
-        ],
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => ProgressLine(
+        value: knownPercent / 100,
+        height: 4,
+        track: onPaper ? Signal.paperRule : Signal.rule,
+        color: onPaper ? Signal.ink : Signal.text,
+        label: 'You know $knownPercent% of the words',
+      );
 }
 
 /// Progress segments (lesson): done in signal, the rest as dark rules.
@@ -197,7 +175,10 @@ class SegmentBar extends StatelessWidget {
         child: Row(children: [
           for (var i = 0; i < total; i++) ...[
             if (i > 0) const SizedBox(width: 4),
-            Expanded(child: Container(height: height, color: i < done ? Signal.signal : Signal.rule)),
+            Expanded(child: Container(
+              height: height,
+              decoration: BoxDecoration(color: i < done ? Signal.signal : Signal.rule, borderRadius: Corners.small),
+            )),
           ],
         ]),
       );
@@ -245,16 +226,16 @@ class StatStrip extends StatelessWidget {
   Widget _cell(StatCell c, {required bool first, required bool stacked}) {
     final number = Text.rich(
       TextSpan(children: [
-        TextSpan(text: c.value, style: (big ? Typo.display(44, weight: 800, width: 74) : Typo.statNumber).copyWith(color: c.color)),
-        if (c.unit != null) TextSpan(text: ' ${c.unit}', style: Typo.display(big ? 20 : 18, color: Signal.textMuted)),
+        TextSpan(text: c.value, style: (big ? Typo.display(28, width: 88) : Typo.statNumber).copyWith(color: c.color)),
+        if (c.unit != null) TextSpan(text: ' ${c.unit}', style: Typo.body(13, color: Signal.textMuted)),
       ]),
     );
     final body = Padding(
       padding: EdgeInsets.fromLTRB(first || stacked ? 0 : 16, 16, 8, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        if (!big) ...[Label(c.label), const SizedBox(height: 8)],
+        if (!big) ...[Label(c.label), const SizedBox(height: 4)],
         number,
-        if (big) ...[const SizedBox(height: 4), Text(c.label, style: Typo.body(14, color: Signal.textMuted))],
+        if (big) ...[const SizedBox(height: 4), Label(c.label)],
         if (c.footer != null) ...[const SizedBox(height: 10), c.footer!],
       ]),
     );
@@ -281,11 +262,13 @@ class StatStrip extends StatelessWidget {
 
 /// A thin progress line (e.g. today's minutes, reading progress).
 class ProgressLine extends StatelessWidget {
-  const ProgressLine({super.key, required this.value, this.height = 3, this.track = Signal.rule, this.label});
+  const ProgressLine({super.key, required this.value, this.height = 3, this.track = Signal.rule,
+      this.color = Signal.signal, this.label});
 
   final double value; // 0–1
   final double height;
   final Color track;
+  final Color color;
   final String? label;
 
   @override
@@ -295,14 +278,15 @@ class ProgressLine extends StatelessWidget {
         excludeSemantics: true,
         child: Container(
           height: height,
-          color: track,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: track, borderRadius: Corners.small),
           alignment: Alignment.centerLeft,
           child: AnimatedFractionallySizedBox(
             duration: const Duration(milliseconds: 400),
             curve: Curves.easeOut,
             widthFactor: value.clamp(0, 1).toDouble(),
             heightFactor: 1,
-            child: const ColoredBox(color: Signal.signal),
+            child: ColoredBox(color: color),
           ),
         ),
       );
@@ -318,7 +302,7 @@ class Hairline extends StatelessWidget {
   Widget build(BuildContext context) => Container(height: 1, color: color);
 }
 
-/// A bordered chip (40 high).
+/// A bordered chip; selected ones are filled with paper.
 class OutlineChip extends StatelessWidget {
   const OutlineChip({super.key, required this.label, required this.onPressed, this.selected = false});
 
@@ -331,13 +315,15 @@ class OutlineChip extends StatelessWidget {
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? Signal.signal : Colors.transparent,
-          shape: RoundedRectangleBorder(side: BorderSide(color: selected ? Signal.signal : Signal.ruleStrong)),
+          color: selected ? Signal.paper : Colors.transparent,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+              borderRadius: Corners.control, side: BorderSide(color: selected ? Signal.paper : Signal.ruleStrong)),
           child: InkWell(
             onTap: onPressed,
             child: Container(
               constraints: const BoxConstraints(minHeight: Space.minTouch),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 13),
               alignment: Alignment.center,
               child: Text(label,
                   style: Typo.body(13, weight: 600, color: selected ? Signal.ink : (onPressed == null ? Signal.textMuted : Signal.text))),

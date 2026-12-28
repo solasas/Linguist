@@ -60,7 +60,7 @@ class _BackRow extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(Space.screen, 12, Space.screen, 0),
         child: Row(children: [
-          SquareIconButton(icon: Icons.arrow_back, tooltip: 'Back', onPressed: () => context.pop()),
+          SquareIconButton(icon: Icons.arrow_back, align: Alignment.centerLeft, tooltip: 'Back', onPressed: () => context.pop()),
         ]),
       );
 }
@@ -163,7 +163,7 @@ class _ReaderState extends ConsumerState<_Reader> {
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.screen, 12, Space.screen, 12),
               child: Row(children: [
-                SquareIconButton(icon: Icons.arrow_back, tooltip: 'Back', onPressed: () => context.pop()),
+                SquareIconButton(icon: Icons.arrow_back, align: Alignment.centerLeft, tooltip: 'Back', onPressed: () => context.pop()),
                 const SizedBox(width: 12),
                 Expanded(child: Label(label, textAlign: TextAlign.center)),
                 const SizedBox(width: 12),
@@ -178,6 +178,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                 const SizedBox(width: 8),
                 SquareIconButton(
                   key: const Key('play'),
+                  align: Alignment.centerRight,
                   icon: _speaking ? Icons.stop : Icons.volume_up_outlined,
                   tooltip: _speaking ? 'Stop' : 'Listen to sentence ${_current + 1} of ${sentences.length}',
                   onPressed: _speaking ? _stop : _play,
@@ -201,7 +202,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                       return Padding(
                         padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          HindiText(article.title, style: Typo.articleTitle),
+                          HindiText(article.title, sentence: true, style: Typo.articleTitle),
                           ScriptLine(article.title, style: Typo.body(15, height: 1.4, color: Signal.textMuted)),
                           if (sentences.isEmpty) ...[
                             const SizedBox(height: 16),

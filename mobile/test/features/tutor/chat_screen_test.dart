@@ -40,7 +40,7 @@ void main() {
 
     expect(tutor.starts, [1]);
     expect(find.text('Lena'), findsOneWidget);
-    expect(find.text('ABOUT: BAHN WIRD TEURER'), findsOneWidget);
+    expect(find.text('About: Bahn wird teurer'), findsOneWidget);
     expect(find.text('Hallo! Wir sprechen über die Bahn.'), findsOneWidget);
     expect(find.text("Hi! We're talking about the railway. Do you often take the train?"), findsOneWidget);
 
@@ -67,7 +67,7 @@ void main() {
     expect(find.text('fahren uses sein.'), findsOneWidget);
     final rich = tester.widget<Text>(find.byKey(const Key('correction-text')));
     final spans = (rich.textSpan! as TextSpan).children!.cast<TextSpan>();
-    expect(find.text('ONE SMALL FIX'), findsOneWidget);
+    expect(find.text('One small fix'), findsOneWidget);
     final struck = spans.firstWhere((s) => s.style?.decoration == TextDecoration.lineThrough);
     expect(struck.text, 'habe gefahren');
     expect(spans.where((s) => s.style?.fontWeight == FontWeight.bold).map((s) => s.text), ['bin']);

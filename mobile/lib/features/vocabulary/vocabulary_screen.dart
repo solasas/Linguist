@@ -47,22 +47,15 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(Space.screen, 20, Space.screen, 24),
         children: [
-          const Label('Your words'),
-          const SizedBox(height: 10),
-          Text.rich(
-            TextSpan(children: [
-              TextSpan(text: '${list.words.length}', style: Typo.display(64, weight: 800, width: 70, color: Signal.signal)),
-              TextSpan(text: list.words.length == 1 ? ' word saved' : ' words saved', style: Typo.sectionTitle),
-            ]),
-          ),
+          Text('Your words', style: Typo.greeting),
           const SizedBox(height: 4),
-          Text('$known you know well · ${list.dueCount} to practise', style: Typo.body(14, color: Signal.textMuted)),
+          Label('${list.words.length} saved · $known you know well · ${list.dueCount} to practise'),
           const SizedBox(height: 20),
           ReviewNowButton(dueCount: list.dueCount),
           const SizedBox(height: 18),
           TextField(
             key: const Key('vocabulary-search'),
-            decoration: const InputDecoration(hintText: 'Search a word or meaning', prefixIcon: Icon(Icons.search)),
+            decoration: const InputDecoration(hintText: 'Search a word or meaning', prefixIcon: Icon(Icons.search, size: 20, color: Signal.textMuted)),
             onChanged: (q) => setState(() => _query = q),
           ),
           const SizedBox(height: 8),

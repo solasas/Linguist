@@ -57,7 +57,7 @@ void main() {
     // back to German: the old level is remembered
     await tap(tester, 'nav-home');
     await tap(tester, 'open-profile');
-    expect(find.text('Learning Hindi at A1 (self-reported)'), findsOneWidget);
+    expect(find.text('Hindi · A1 (self-reported)'), findsOneWidget);
     await tap(tester, 'change-language');
     await tap(tester, 'language-de');
     await tap(tester, 'language-save');

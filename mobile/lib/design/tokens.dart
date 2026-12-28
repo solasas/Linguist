@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 
 /// "Linguist · Signal" design tokens (v3.0). Three colours: ink, paper and signal yellow. Yellow marks what the
-/// learner acts on or must notice. Square corners everywhere; hairlines instead of shadows.
+/// learner acts on; everything else stays ink and paper. Small rounded corners; hairlines instead of shadows.
 abstract final class Signal {
   static const ink = Color(0xFF141414); // background
   static const inkRaised = Color(0xFF1B1B1B); // correction card
@@ -31,7 +31,15 @@ abstract final class Space {
   static const screen = 22.0;
   static const rowY = 14.0;
   static const minTouch = 44.0;
-  static const navHeight = 84.0;
+  static const navHeight = 52.0;
+}
+
+/// Corner radii: small marks, controls (buttons, fields, chips), and surfaces (cards, bubbles, sheets).
+abstract final class Corners {
+  static const small = BorderRadius.all(Radius.circular(6));
+  static const control = BorderRadius.all(Radius.circular(10));
+  static const card = BorderRadius.all(Radius.circular(14));
+  static const sheet = BorderRadius.vertical(top: Radius.circular(18));
 }
 
 abstract final class Fonts {
@@ -69,26 +77,26 @@ abstract final class Typo {
 
   static FontWeight _weight(int w) => FontWeight.values[((w ~/ 100) - 1).clamp(0, 8)];
 
-  static final heroGloss = display(92, weight: 800, width: 72, height: 0.9, spacing: -1);
-  static final streakNumber = display(120, weight: 800, width: 68, height: 0.82, spacing: -3, color: Signal.signal);
-  static final cardWord = display(50, spacing: -1);
-  static final greeting = display(40, height: 1.0);
-  static final sheetWord = display(36);
-  static final question = display(34, height: 1.02);
-  static final articleTitle = display(32, height: 1.02);
-  static final leadHeadline = display(31, height: 1.02);
-  static final statNumber = display(30);
-  static final sectionTitle = display(22);
-  static final rowHeadline = display(19, height: 1.1);
+  static final heroGloss = display(64, width: 84, height: 1.05, spacing: -1.2);
+  static final streakNumber = display(64, weight: 700, width: 80, height: 1.0, spacing: -1.5);
+  static final cardWord = display(42, width: 84, spacing: -0.8);
+  static final greeting = display(28, width: 88, height: 1.15, spacing: -0.3);
+  static final sheetWord = display(32, width: 84);
+  static final question = display(27, width: 86, height: 1.15, spacing: -0.2);
+  static final articleTitle = display(29, width: 84, height: 1.12, spacing: -0.2);
+  static final leadHeadline = display(25, width: 86, height: 1.15, spacing: -0.2);
+  static final statNumber = display(22, width: 88);
+  static final sectionTitle = display(20, width: 88);
+  static final rowHeadline = display(17, weight: 600, width: 92, height: 1.25);
   static final wordmark = display(20, weight: 800, width: 100);
 
   static final articleBody = body(18, height: 1.7, color: Signal.textSoft);
   static final bodyText = body(16, height: 1.5);
   static final small = body(13, height: 1.5);
   static final meta = body(12, color: Signal.textMuted);
-  static final label = body(11, weight: 600, spacing: 1.2, color: Signal.textMuted);
-  static final button = body(16, weight: 700);
-  static final nav = body(11, weight: 600);
+  static final label = body(13, weight: 500, color: Signal.textMuted);
+  static final button = body(16, weight: 600);
+  static final nav = body(11, weight: 500);
 }
 
 /// Hindi and Telugu letters carry marks above and below the line and must stay joined, so the design's tight

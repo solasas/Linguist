@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design/design.dart';
 
-/// "Answer in German…" with a square signal send button.
+/// "Answer in German…" with a signal send button.
 class ChatInput extends StatelessWidget {
   const ChatInput({super.key, required this.controller, required this.enabled, required this.onSend, this.hint});
 
@@ -41,7 +41,7 @@ class ChatInput extends StatelessWidget {
         key: const Key('chat-send'),
         icon: Icons.arrow_upward,
         tooltip: 'Send',
-        size: 54,
+        size: 52,
         filled: true,
         onPressed: enabled ? _send : null,
       ),

@@ -37,6 +37,7 @@ class OptionTile extends StatelessWidget {
               height: 32,
               alignment: Alignment.center,
               decoration: BoxDecoration(
+                borderRadius: Corners.small,
                 color: correct ? Signal.success : null,
                 border: correct ? null : Border.all(color: wrong ? Signal.error : Signal.ruleStrong),
               ),
@@ -46,13 +47,13 @@ class OptionTile extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 HindiText(label,
-                  style: Typo.body(18, weight: correct ? 600 : 500, color: state == OptionState.dimmed ? Signal.textMuted : color)
+                  style: Typo.body(17, weight: correct ? 600 : 500, color: state == OptionState.dimmed ? Signal.textMuted : color)
                       .copyWith(decoration: wrong ? TextDecoration.lineThrough : null, decorationColor: Signal.error)),
                 ScriptLine(label, padding: EdgeInsets.zero, style: Typo.body(14, color: Signal.textMuted)),
               ]),
             ),
-            if (correct) Text('Right answer', style: Typo.body(13, weight: 700, color: Signal.success)),
-            if (wrong) Text('You picked', style: Typo.body(13, weight: 700, color: Signal.error)),
+            if (correct) Text('Right answer', style: Typo.body(13, weight: 600, color: Signal.success)),
+            if (wrong) Text('You picked', style: Typo.body(13, weight: 600, color: Signal.error)),
           ]),
         ),
       ),

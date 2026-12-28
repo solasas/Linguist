@@ -41,7 +41,7 @@ void main() {
 
     expect(find.byKey(const Key('greeting')), findsOneWidget);
     expect(find.text('Article 1'), findsOneWidget);
-    expect(find.text('STEP 1 OF 4'), findsNothing);
+    expect(find.text('1 of 4'), findsNothing);
   });
 
   testWidgets('new learner completes the four onboarding screens and lands on home', (tester) async {
@@ -51,7 +51,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 1. Explanation language
-    expect(find.text('STEP 1 OF 4'), findsOneWidget);
+    expect(find.text('1 of 4'), findsOneWidget);
     expect(find.text('Telugu'), findsOneWidget);
     expect(enabled(tester), isFalse);
     await tester.enterText(find.byKey(const Key('display-name')), '  Priya  ');
@@ -59,7 +59,7 @@ void main() {
     await tap(tester, 'onboarding-next');
 
     // 2. Target language and level; "Not sure" means A1
-    expect(find.text('STEP 2 OF 4'), findsOneWidget);
+    expect(find.text('2 of 4'), findsOneWidget);
     await tap(tester, 'language-de');
     expect(find.text('How much German can you read?'), findsOneWidget);
     expect(find.text('I can handle simple everyday texts'), findsOneWidget);
@@ -72,7 +72,7 @@ void main() {
     expect(container.read(onboardingControllerProvider).cefrLevel, 'A1');
 
     // 3. Interests: at least three
-    expect(find.text('STEP 3 OF 4'), findsOneWidget);
+    expect(find.text('3 of 4'), findsOneWidget);
     await tap(tester, 'interest-technology');
     await tap(tester, 'interest-sports');
     expect(enabled(tester), isFalse);
@@ -81,7 +81,7 @@ void main() {
     await tap(tester, 'onboarding-next');
 
     // 4. Daily goal
-    expect(find.text('STEP 4 OF 4'), findsOneWidget);
+    expect(find.text('4 of 4'), findsOneWidget);
     for (final minutes in [5, 10, 15, 20]) {
       expect(find.byKey(Key('goal-$minutes')), findsOneWidget);
     }
@@ -116,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-profile')));
     await tester.pumpAndSettle();
-    expect(find.text('Learning German at B1 (self-reported)'), findsOneWidget);
+    expect(find.text('German · B1 (self-reported)'), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(const Key('sign-out')));
     await tester.pumpAndSettle();

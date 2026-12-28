@@ -18,12 +18,12 @@ class ProfileSummary extends StatelessWidget {
       InkWell(
         key: const Key('change-language'),
         onTap: () => context.push('/profile/language'),
-        child: _row('Reading', 'Learning ${languageName(profile.targetLanguage)} at ${selfReportedLevel(profile.cefrLevel)}',
+        child: _row('Learning', '${languageName(profile.targetLanguage)} · ${selfReportedLevel(profile.cefrLevel)}',
             action: 'Change'),
       ),
-      _row('Words explained in', 'Explanations in ${languageName(profile.explanationLanguage)}'),
+      _row('Words explained in', languageName(profile.explanationLanguage)),
       _row('Topics', profile.interests.map(capitalize).join(', ')),
-      _row('Daily goal', 'Daily goal: ${profile.dailyGoalMinutes} min'),
+      _row('Daily goal', '${profile.dailyGoalMinutes} minutes'),
     ]);
   }
 
@@ -40,7 +40,7 @@ class ProfileSummary extends StatelessWidget {
           ),
           if (action != null) ...[
             const SizedBox(width: 12),
-            Text(action, style: Typo.body(14, weight: 700, color: Signal.signal)),
+            Text(action, style: Typo.body(14, weight: 600, color: Signal.signal)),
           ],
         ]),
       );

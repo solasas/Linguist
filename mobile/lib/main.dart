@@ -33,7 +33,8 @@ class LinguistApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       title: 'Linguist',
-      theme: signalTheme(), // "Signal": ink, paper and signal yellow; square corners
+      debugShowCheckedModeBanner: false,
+      theme: signalTheme(), // "Signal": ink, paper and signal yellow
       builder: (context, child) =>
           AnnotatedRegion<SystemUiOverlayStyle>(value: SystemUiOverlayStyle.light, child: child ?? const SizedBox()),
       routerConfig: ref.watch(routerProvider),

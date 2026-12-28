@@ -1,14 +1,16 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/dates.dart';
+import '../../../core/labels.dart';
 import '../../../design/design.dart';
 import '../../onboarding/profile_repository.dart';
 import '../../progress/progress_repository.dart';
 
-/// "Morning", "Afternoon" or "Evening" for the local hour.
-String partOfDay(DateTime now) => now.hour < 12 ? 'Morning' : (now.hour < 18 ? 'Afternoon' : 'Evening');
+/// "Good morning", "Good afternoon" or "Good evening" for the local hour.
+String partOfDay(DateTime now) => now.hour < 12 ? 'Good morning' : (now.hour < 18 ? 'Good afternoon' : 'Good evening');
 
 /// Wordmark, date and language, profile button, greeting and the Today / Practise / Streak strip.
 class TodayHeader extends ConsumerWidget {
@@ -27,21 +29,20 @@ class TodayHeader extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         const Wordmark(),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text([dateline(now), if (profile != null) profile.targetLanguage].join(' · ').toUpperCase(),
-              textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis, style: Typo.label),
-        ),
-        const SizedBox(width: 14),
+        const Spacer(),
         SquareIconButton(
           key: const Key('open-profile'),
-          icon: Icons.person_outline,
+          icon: CupertinoIcons.person_crop_circle,
+          size: 44,
+          align: Alignment.centerRight,
           tooltip: 'Profile',
           onPressed: () => context.push('/profile'),
         ),
       ]),
-      const SizedBox(height: 26),
-      Text(name == null ? '${partOfDay(now)}.' : '${partOfDay(now)}, $name.', key: const Key('greeting'), style: Typo.greeting),
+      const SizedBox(height: 20),
+      Text(name == null ? partOfDay(now) : '${partOfDay(now)}, $name', key: const Key('greeting'), style: Typo.greeting),
+      const SizedBox(height: 4),
+      Label([dateline(now), if (profile != null) languageName(profile.targetLanguage)].join(' · ')),
       const SizedBox(height: 22),
       StatStrip(cells: [
         StatCell(
@@ -64,7 +65,6 @@ class TodayHeader extends ConsumerWidget {
           label: 'Streak',
           value: '$streak',
           unit: streak == 1 ? 'day' : 'days',
-          color: Signal.signal,
           semantics: '$streak-day streak',
           onTap: () => context.go('/progress'),
         ),

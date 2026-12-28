@@ -75,7 +75,7 @@ class ClueSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final right = check.correct == true;
     return Container(
-      color: Signal.paper,
+      decoration: const BoxDecoration(color: Signal.paper, borderRadius: Corners.sheet),
       padding: const EdgeInsets.fromLTRB(Space.screen, 22, Space.screen, 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Text(right ? 'Right.' : "Close. Here's the clue.", key: const Key('feedback'),

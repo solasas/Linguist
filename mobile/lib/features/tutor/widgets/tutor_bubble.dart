@@ -23,12 +23,12 @@ class TutorBubble extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 310),
         padding: const EdgeInsets.fromLTRB(16, 14, 6, 14),
-        color: Signal.inkBubble,
+        decoration: const BoxDecoration(color: Signal.inkBubble, borderRadius: Corners.card),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              HindiText(message.text, style: Typo.body(17, height: 1.45)),
-              if (followUp != null && followUp.isNotEmpty) HindiText(followUp, style: Typo.body(17, height: 1.45)),
+              HindiText(message.text, style: Typo.body(16, height: 1.45)),
+              if (followUp != null && followUp.isNotEmpty) HindiText(followUp, style: Typo.body(16, height: 1.45)),
               ScriptLine([message.text, ?followUp].join(' '), style: Typo.body(14, height: 1.45, color: Signal.textSoft)),
               if (showTranslation && translation != null && translation.isNotEmpty) ...[
                 const SizedBox(height: 10),
@@ -38,7 +38,7 @@ class TutorBubble extends StatelessWidget {
               ],
               if (simpler != null) ...[
                 const SizedBox(height: 12),
-                const Label('Simpler', color: Signal.signal),
+                const Label('Simpler'),
                 const SizedBox(height: 4),
                 HindiText(simpler!.text, key: Key('simpler-${message.id}'), style: Typo.body(16, height: 1.45)),
                 ScriptLine(simpler!.text, style: Typo.body(14, height: 1.45, color: Signal.textSoft)),

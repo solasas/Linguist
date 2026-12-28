@@ -64,7 +64,7 @@ void main() {
     reader.hold!.complete();
     await tester.pumpAndSettle();
     expect(find.text('der  Preis', findRichText: true), findsOneWidget);
-    expect(find.text('NEW WORD · A2'), findsOneWidget);
+    expect(find.text('New word · A2'), findsOneWidget);
     expect(find.text('price'), findsOneWidget);
     expect(find.text('Goes with der.'), findsOneWidget);
 
@@ -211,7 +211,7 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const Key('start-lesson')), 300, scrollable: list);
     await tester.tap(find.byKey(const Key('start-lesson')));
     await tester.pumpAndSettle();
-    expect(find.text('NEW WORD'), findsOneWidget);
+    expect(find.text('New word'), findsOneWidget);
   });
 
   testWidgets('an article that fails to load can be retried', (tester) async {

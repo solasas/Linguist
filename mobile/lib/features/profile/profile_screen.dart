@@ -21,12 +21,10 @@ class ProfileScreen extends ConsumerWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               if (context.canPop())
-                SquareIconButton(icon: Icons.arrow_back, tooltip: 'Back', onPressed: () => context.pop()),
+                SquareIconButton(icon: Icons.arrow_back, align: Alignment.centerLeft, tooltip: 'Back', onPressed: () => context.pop()),
             ]),
-            const SizedBox(height: 22),
-            const Label('Profile'),
-            const SizedBox(height: 8),
-            Text(profile?.displayName == null ? 'You.' : '${profile!.displayName}.', style: Typo.greeting),
+            const SizedBox(height: 14),
+            Text(profile?.displayName == null ? 'Profile' : profile!.displayName!, style: Typo.greeting),
             const SizedBox(height: 22),
             if (profile != null) ProfileSummary(profile: profile),
             const SizedBox(height: 26),
@@ -52,8 +50,8 @@ class _Row extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 56),
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Signal.rule))),
           child: Row(children: [
-            Expanded(child: Text(label, style: Typo.body(16, weight: 600))),
-            const Icon(Icons.arrow_forward, size: 20, color: Signal.textMuted),
+            Expanded(child: Text(label, style: Typo.body(16, weight: 500))),
+            const Icon(Icons.chevron_right, size: 22, color: Signal.textMuted),
           ]),
         ),
       );

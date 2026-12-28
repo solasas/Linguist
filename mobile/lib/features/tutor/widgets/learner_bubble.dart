@@ -19,8 +19,8 @@ class LearnerBubble extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(maxWidth: 280),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          color: Signal.paper,
-          child: Text(message.text, style: Typo.body(17, color: Signal.textOnPaper)),
+          decoration: const BoxDecoration(color: Signal.paper, borderRadius: Corners.card),
+          child: Text(message.text, style: Typo.body(16, height: 1.45, color: Signal.textOnPaper)),
         ),
       ),
       if (message.corrections.isNotEmpty)
@@ -30,11 +30,11 @@ class LearnerBubble extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           decoration: const BoxDecoration(
             color: Signal.inkRaised,
-            border: Border(left: BorderSide(color: Signal.signal, width: 3)),
+            borderRadius: Corners.card,
+            border: Border.fromBorderSide(BorderSide(color: Signal.rule)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Label(message.corrections.length == 1 ? 'One small fix' : '${message.corrections.length} small fixes',
-                color: Signal.signal),
+            Label(message.corrections.length == 1 ? 'One small fix' : '${message.corrections.length} small fixes'),
             for (final c in message.corrections) CorrectionTile(correction: c, sentence: message.text),
           ]),
         ),

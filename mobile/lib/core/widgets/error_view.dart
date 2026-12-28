@@ -21,7 +21,7 @@ class ErrorView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(offline ? Icons.wifi_off : Icons.error_outline, size: 32, color: Signal.signal),
+            Icon(offline ? Icons.wifi_off : Icons.error_outline, size: 28, color: Signal.textMuted),
             const SizedBox(height: 14),
             Label(offline ? 'Offline' : 'Something went wrong', textAlign: TextAlign.center),
             const SizedBox(height: 8),

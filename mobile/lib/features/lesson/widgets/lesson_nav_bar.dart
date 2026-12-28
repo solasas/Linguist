@@ -13,6 +13,7 @@ class LessonNavBar extends StatelessWidget {
     required this.onBack,
     required this.onNext,
     required this.onFinish,
+    this.onPaper = false,
   });
 
   final bool canGoBack;
@@ -23,22 +24,20 @@ class LessonNavBar extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onNext;
   final VoidCallback onFinish;
+  final bool onPaper; // inside the answer panel
 
   @override
   Widget build(BuildContext context) {
     return Row(children: [
       if (canGoBack) ...[
-        SquareIconButton(key: const Key('lesson-back'), icon: Icons.arrow_back, tooltip: 'Back', size: 58, onPressed: onBack),
+        SquareIconButton(key: const Key('lesson-back'), icon: Icons.arrow_back, tooltip: 'Back', size: 52, onPaper: onPaper, onPressed: onBack),
         const SizedBox(width: 10),
       ],
       Expanded(
         child: FilledButton(
           key: const Key('lesson-next'),
           onPressed: !canContinue || submitting ? null : (isLast ? onFinish : onNext),
-          child: Row(children: [
-            Expanded(child: Text(isLast ? (submitting ? 'Submitting…' : 'Finish') : nextLabel)),
-            const Icon(Icons.arrow_forward, size: 22),
-          ]),
+          child: Text(isLast ? (submitting ? 'Submitting…' : 'Finish') : nextLabel),
         ),
       ),
     ]);

@@ -19,6 +19,7 @@ class ReadingSettingsSheet extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SheetHeader('Reading'),
       Semantics(
+        enabled: true,
         toggled: settings.showTranslations,
         child: InkWell(
           key: const Key('translation-mode'),
@@ -64,7 +65,7 @@ class ReadingSettingsSheet extends ConsumerWidget {
       const SizedBox(height: 18),
       Text('Listening speed', style: Typo.body(14, color: Signal.textOnPaperMuted)),
       const SizedBox(height: 8),
-      Wrap(spacing: 8, children: [
+      Wrap(spacing: 8, runSpacing: 8, children: [
         for (final s in speechSpeeds)
           _Choice(
             key: Key('speed-$s'),
@@ -84,10 +85,11 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(color: on ? Signal.ink : null, border: Border.all(color: Signal.textOnPaper)),
-        child: on ? const Icon(Icons.check, size: 20, color: Signal.signal) : null,
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+            color: on ? Signal.ink : null, borderRadius: Corners.small, border: Border.all(color: Signal.textOnPaperMuted)),
+        child: on ? const Icon(Icons.check, size: 18, color: Signal.paper) : null,
       );
 }
 
@@ -104,14 +106,21 @@ class _Choice extends StatelessWidget {
         selected: selected,
         child: Material(
           color: selected ? Signal.ink : Colors.transparent,
-          shape: const RoundedRectangleBorder(side: BorderSide(color: Signal.textOnPaper)),
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+              borderRadius: Corners.control, side: BorderSide(color: selected ? Signal.ink : Signal.paperRule)),
           child: InkWell(
             onTap: onTap,
             child: Container(
               constraints: const BoxConstraints(minHeight: Space.minTouch),
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              alignment: Alignment.center,
-              child: Text(label, style: Typo.body(14, weight: 600, color: selected ? Signal.signal : Signal.textOnPaper)),
+              // as wide as its label, so the choices sit side by side
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(label,
+                    style: Typo.body(14, weight: 600, color: selected ? Signal.paper : Signal.textOnPaper)),
+              ),
             ),
           ),
         ),

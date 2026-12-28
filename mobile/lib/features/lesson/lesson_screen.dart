@@ -35,7 +35,7 @@ class LessonScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.screen, 12, Space.screen, 8),
               child: Row(children: [
-                SquareIconButton(icon: Icons.close, tooltip: 'Close lesson', onPressed: () => context.pop()),
+                SquareIconButton(icon: Icons.close, align: Alignment.centerLeft, tooltip: 'Close lesson', onPressed: () => context.pop()),
                 const SizedBox(width: 16),
                 Expanded(
                   child: inProgress
@@ -114,7 +114,9 @@ class _Steps extends ConsumerWidget {
         ),
     };
     final next = s.isLast ? null : s.steps[s.step + 1];
+    final check = current is QuestionStep ? s.checks[lesson.questions[current.index].index] : null;
     final nav = LessonNavBar(
+      onPaper: check != null,
       canGoBack: s.step > 0,
       isLast: s.isLast,
       canContinue: s.canContinue,
@@ -124,7 +126,6 @@ class _Steps extends ConsumerWidget {
       onNext: controller.next,
       onFinish: controller.submit,
     );
-    final check = current is QuestionStep ? s.checks[lesson.questions[current.index].index] : null;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(
         child: SingleChildScrollView(

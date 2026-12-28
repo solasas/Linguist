@@ -31,6 +31,9 @@ void main() {
     }
     expect(find.textContaining(RegExp('[\u0900-\u097F]'), findRichText: true, skipOffstage: false), findsNothing);
 
+    // the choices are as wide as their labels, not full rows
+    expect(tester.getSize(find.byKey(const Key('script-both'))).width, lessThan(120));
+
     await choose(tester, 'both');
     expect(find.text('kisaan', skipOffstage: false), findsOneWidget);
     expect(find.text('किसान', skipOffstage: false), findsOneWidget);
@@ -45,9 +48,33 @@ void main() {
     await tester.pumpWidget(page([
       SentenceText(text: 'सरकार ने किसानों से कहा।', newWords: const [(9, 16)], highlighted: false, onWordTap: tapped.add, onLongPress: () {}),
     ]));
-    expect(find.text('sarkaar ne kisaanon se kaha.', findRichText: true), findsOneWidget);
+    expect(find.text('Sarkaar ne kisaanon se kaha.', findRichText: true), findsOneWidget);
     await tester.tapOnText(find.textRange.ofSubstring('kisaanon'));
     expect(tapped, ['किसानों']);
+  });
+
+  testWidgets('English words in English letters are not underlined as new; Hindi words are', (tester) async {
+    await tester.pumpWidget(page([
+      SentenceText(text: 'न्यूज किसान', newWords: const [(0, 5), (6, 11)], highlighted: false, onWordTap: (_) {}, onLongPress: () {}),
+    ]));
+    final underlined = <String>[];
+    tester.widget<RichText>(find.descendant(of: find.byType(SentenceText), matching: find.byType(RichText))).text
+        .visitChildren((s) {
+      if (s is TextSpan && s.style?.decoration == TextDecoration.underline) underlined.add(s.text!);
+      return true;
+    });
+    expect(underlined, ['kisaan']);
+  });
+
+  testWidgets('a Hindi headline starts with a capital, also inside quotes; a single word does not', (tester) async {
+    await tester.pumpWidget(page(const [
+      HindiText('सरकार ने कहा', style: TextStyle(), sentence: true),
+      HindiText("'सरकार' ने कहा", style: TextStyle(), sentence: true),
+      HindiText('किसान', style: TextStyle()),
+    ]));
+    for (final text in ['Sarkaar ne kaha', "'Sarkaar' ne kaha", 'kisaan']) {
+      expect(find.text(text), findsOneWidget);
+    }
   });
 
   testWidgets('German is shown as it is, with no choice of script', (tester) async {

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +7,7 @@ import '../design/design.dart';
 import '../features/progress/progress_repository.dart';
 
 /// Today / Words / Tutor / Progress under a bottom bar; each tab keeps its own navigation stack.
-/// Opening the Progress tab reloads its figures.
+/// The active tab has a filled icon and bright text. Opening the Progress tab reloads its figures.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
 
@@ -14,10 +15,10 @@ class AppShell extends ConsumerWidget {
 
   static const progressTab = 3;
   static const _items = [
-    (label: 'Today', icon: Icons.space_dashboard_outlined, key: 'nav-home'),
-    (label: 'Words', icon: Icons.filter_none, key: 'nav-vocabulary'),
-    (label: 'Tutor', icon: Icons.chat_bubble_outline, key: 'nav-tutor'),
-    (label: 'Progress', icon: Icons.bar_chart, key: 'nav-progress'),
+    (label: 'Today', icon: CupertinoIcons.book, activeIcon: CupertinoIcons.book_fill, key: 'nav-home'),
+    (label: 'Words', icon: CupertinoIcons.bookmark, activeIcon: CupertinoIcons.bookmark_fill, key: 'nav-vocabulary'),
+    (label: 'Tutor', icon: CupertinoIcons.chat_bubble, activeIcon: CupertinoIcons.chat_bubble_fill, key: 'nav-tutor'),
+    (label: 'Progress', icon: CupertinoIcons.chart_bar, activeIcon: CupertinoIcons.chart_bar_fill, key: 'nav-progress'),
   ];
 
   @override
@@ -29,12 +30,12 @@ class AppShell extends ConsumerWidget {
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: 64,
+            height: Space.navHeight,
             child: Row(children: [
               for (var i = 0; i < _items.length; i++)
                 Expanded(child: _NavItem(
                   label: _items[i].label,
-                  icon: _items[i].icon,
+                  icon: shell.currentIndex == i ? _items[i].activeIcon : _items[i].icon,
                   itemKey: _items[i].key,
                   active: shell.currentIndex == i,
                   onTap: () {
@@ -71,21 +72,10 @@ class _NavItem extends StatelessWidget {
       child: InkWell(
         key: Key(itemKey),
         onTap: onTap,
-        child: Stack(children: [
-          if (active)
-            const Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: FractionallySizedBox(widthFactor: 0.4, child: SizedBox(height: 3, child: ColoredBox(color: Signal.signal))),
-            ),
-          Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 24, color: color),
-              const SizedBox(height: 4),
-              Text(label, style: Typo.nav.copyWith(fontSize: 12, color: color)),
-            ]),
-          ),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(icon, size: 21, color: color),
+          const SizedBox(height: 3),
+          Text(label, maxLines: 1, style: Typo.nav.copyWith(color: color)),
         ]),
       ),
     );

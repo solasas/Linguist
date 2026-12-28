@@ -54,7 +54,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.screen, 12, Space.screen, 0),
             child: Row(children: [
-              SquareIconButton(icon: Icons.arrow_back, tooltip: 'Back', onPressed: () => context.pop()),
+              SquareIconButton(icon: Icons.arrow_back, align: Alignment.centerLeft, tooltip: 'Back', onPressed: () => context.pop()),
             ]),
           ),
           Expanded(

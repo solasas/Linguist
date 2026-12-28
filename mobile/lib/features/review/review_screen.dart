@@ -31,9 +31,9 @@ class ReviewScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.screen, 12, Space.screen, 8),
               child: Row(children: [
-                SquareIconButton(icon: Icons.arrow_back, tooltip: 'Back', onPressed: () => context.pop()),
+                SquareIconButton(icon: Icons.arrow_back, align: Alignment.centerLeft, tooltip: 'Back', onPressed: () => context.pop()),
                 Expanded(
-                  child: Text(label.toUpperCase(), key: const Key('review-counter'), textAlign: TextAlign.center,
+                  child: Text(label, key: const Key('review-counter'), textAlign: TextAlign.center,
                       semanticsLabel: state == null || state.finished ? 'Practise' : 'Card ${state.index + 1} of ${state.cards.length}',
                       style: Typo.label),
                 ),

@@ -34,7 +34,7 @@ void main() {
     expect(streak('4-day streak'), findsOneWidget);
     expect(find.byKey(const Key('streak-number')), findsOneWidget);
     expect(find.text('Come back tomorrow for 5'), findsOneWidget);
-    expect(find.text('B1 (SELF-REPORTED)'), findsOneWidget);
+    expect(find.text('German · B1 (self-reported)'), findsOneWidget);
     expect(find.text('Today'), findsWidgets); // last square of the week strip
     expect(progress.loads.last.$1, 'de');
     expect(progress.loads.last.$2, DateTime.now().timeZoneOffset.inMinutes);
@@ -48,12 +48,12 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('tile-lessons')), matching: find.text('2')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('tile-score')), matching: find.text('75%')), findsOneWidget);
 
-    // minutes a day: 7 bars, today's in signal, a day without learning as a thin line
+    // minutes a day: 7 bars, today's stands out, a day without learning as a thin line
     expect(find.text('44 min this week'), findsOneWidget);
-    Color bar(int i) => tester.widget<Container>(find.byKey(Key('bar-$i'))).color!;
-    expect(bar(6), Signal.signal);
-    expect(bar(1), Signal.emptyBar);
-    expect(bar(0), Signal.paper);
+    BoxDecoration bar(int i) => tester.widget<Container>(find.byKey(Key('bar-$i'))).decoration! as BoxDecoration;
+    expect(bar(6).color, Signal.paper);
+    expect(bar(1).color, Signal.emptyBar);
+    expect(bar(0).color, Signal.ruleStrong);
 
     await tester.scrollUntilVisible(find.byKey(const Key('weak-GENDER')), 200, scrollable: list);
     expect(find.text('Verb endings'), findsOneWidget);

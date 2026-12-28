@@ -54,34 +54,26 @@ class _Content extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(Space.screen, 24, Space.screen, 28),
       children: [
-        Row(children: [
-          Expanded(child: Label(['Your progress', if (language.isNotEmpty) languageName(language)].join(' · '))),
-          if (p.cefrLevel != null)
-            Text('${p.cefrLevel} (SELF-REPORTED)', semanticsLabel: '${languageName(language)} level: ${selfReportedLevel(p.cefrLevel!)}',
-                style: Typo.label),
-        ]),
-        const SizedBox(height: 14),
+        Text('Your progress', style: Typo.greeting),
+        const SizedBox(height: 4),
+        if (language.isNotEmpty || p.cefrLevel != null)
+          Label([
+            if (language.isNotEmpty) languageName(language),
+            if (p.cefrLevel != null) selfReportedLevel(p.cefrLevel!),
+          ].join(' · ')),
+        const SizedBox(height: 24),
         Semantics(
           label: '${p.streakDays}-day streak',
           excludeSemantics: true,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.bottomLeft,
-                child: Text('${p.streakDays}', key: const Key('streak-number'), style: Typo.streakNumber),
-              ),
-            ),
-            const SizedBox(width: 16),
+          child: Row(children: [
+            Text('${p.streakDays}', key: const Key('streak-number'), style: Typo.streakNumber),
+            const SizedBox(width: 14),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(p.streakDays == 1 ? 'day in\na row' : 'days in\na row', style: Typo.display(30, height: 1.0)),
-                  const SizedBox(height: 6),
-                  Text(next, key: const Key('streak-next'), style: Typo.body(15, color: Signal.textMuted)),
-                ]),
-              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(p.streakDays == 1 ? 'day in a row' : 'days in a row', style: Typo.sectionTitle),
+                const SizedBox(height: 2),
+                Text(next, key: const Key('streak-next'), style: Typo.body(14, color: Signal.textMuted)),
+              ]),
             ),
           ]),
         ),
@@ -92,12 +84,11 @@ class _Content extends StatelessWidget {
         const SizedBox(height: 26),
         StatStrip(big: true, cells: [
           StatCell(key: const Key('tile-saved'), label: 'words saved', value: '${p.wordsSaved}'),
-          StatCell(key: const Key('tile-mastered'), label: 'you know well', value: '${p.wordsMastered}', color: Signal.success),
+          StatCell(key: const Key('tile-mastered'), label: 'you know well', value: '${p.wordsMastered}'),
           StatCell(
             key: const Key('tile-due'),
-            label: 'to practise →',
+            label: 'to practise',
             value: '${p.wordsDue}',
-            color: Signal.signal,
             onTap: p.wordsDue == 0 ? null : () => context.push('/review'),
           ),
         ]),
@@ -113,7 +104,7 @@ class _Content extends StatelessWidget {
           const SizedBox(height: 26),
           Row(children: [
             const Expanded(child: Label('Minutes a day')),
-            Text('${p.weekMinutes} min this week', style: Typo.body(14, color: Signal.textMuted)),
+            Label('${p.weekMinutes} min this week'),
           ]),
           const SizedBox(height: 18),
           MinutesChart(days: p.week),

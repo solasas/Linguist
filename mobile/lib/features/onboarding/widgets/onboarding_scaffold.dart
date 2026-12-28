@@ -41,12 +41,12 @@ class OnboardingScaffold extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(Space.screen, 12, Space.screen, 0),
               child: Row(children: [
                 if (context.canPop()) ...[
-                  SquareIconButton(icon: Icons.arrow_back, tooltip: 'Back', onPressed: () => context.pop()),
+                  SquareIconButton(icon: Icons.arrow_back, align: Alignment.centerLeft, tooltip: 'Back', onPressed: () => context.pop()),
                   const SizedBox(width: 16),
                 ],
                 Expanded(child: SegmentBar(total: stepCount, done: step)),
                 const SizedBox(width: 14),
-                Text('STEP $step OF $stepCount', semanticsLabel: 'Step $step of $stepCount', style: Typo.label),
+                Text('$step of $stepCount', semanticsLabel: 'Step $step of $stepCount', style: Typo.label),
               ]),
             ),
             Expanded(
@@ -83,7 +83,7 @@ class OnboardingScaffold extends StatelessWidget {
   }
 }
 
-/// A selectable row between hairlines: a 32px square box (checked = signal), a lead text and an optional note.
+/// A selectable row between hairlines: a 24px round mark (checked = signal), a lead text and an optional note.
 class ChoiceRow extends StatelessWidget {
   const ChoiceRow({super.key, required this.lead, required this.selected, required this.onTap, this.note,
       this.semanticsLabel});
@@ -109,18 +109,19 @@ class ChoiceRow extends StatelessWidget {
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Signal.rule))),
           child: Row(children: [
             Container(
-              width: 32,
-              height: 32,
+              width: 24,
+              height: 24,
               decoration: BoxDecoration(
+                shape: BoxShape.circle,
                 color: selected ? Signal.signal : null,
                 border: selected ? null : Border.all(color: Signal.ruleStrong),
               ),
-              child: selected ? const Icon(Icons.check, size: 20, color: Signal.ink) : null,
+              child: selected ? const Icon(Icons.check, size: 16, color: Signal.ink) : null,
             ),
             const SizedBox(width: 18),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(lead, style: Typo.rowHeadline.copyWith(color: selected ? Signal.signal : Signal.text)),
+                Text(lead, style: Typo.rowHeadline.copyWith(color: Signal.text)),
                 if (note != null) ...[
                   const SizedBox(height: 2),
                   Text(note!, style: Typo.body(14, color: Signal.textMuted)),

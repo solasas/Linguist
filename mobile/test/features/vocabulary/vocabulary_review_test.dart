@@ -31,7 +31,7 @@ void main() {
       expect(find.text('Preis'), findsOneWidget);
       expect(find.text('Preise · price'), findsOneWidget); // as written in the story · meaning
       expect(find.text('Ticket'), findsOneWidget);
-      expect(find.text('Practise'), findsNWidgets(2));
+      expect(find.text('To practise'), findsNWidgets(2));
     });
 
     testWidgets('search filters by word, form or meaning', (tester) async {
@@ -71,7 +71,7 @@ void main() {
       await openVocabulary(tester);
       await tap(tester, 'review-now');
 
-      expect(find.text('PRACTISE · 1 OF 2'), findsOneWidget);
+      expect(find.text('Practise · 1 of 2'), findsOneWidget);
       expect(find.byKey(const Key('card-word')), findsOneWidget);
       expect(find.text('Preis'), findsOneWidget);
       final sentence = tester.widget<Text>(find.byKey(const Key('card-sentence')));
@@ -121,9 +121,9 @@ void main() {
       await tap(tester, 'grade-good');
 
       expect(find.text('Could not save the review. Try again.'), findsOneWidget);
-      expect(find.text('PRACTISE · 1 OF 2'), findsOneWidget);
+      expect(find.text('Practise · 1 of 2'), findsOneWidget);
       await tap(tester, 'grade-good');
-      expect(find.text('PRACTISE · 2 OF 2'), findsOneWidget);
+      expect(find.text('Practise · 2 of 2'), findsOneWidget);
       expect(vocabulary.reviews, [(1, 4)]);
     });
   });

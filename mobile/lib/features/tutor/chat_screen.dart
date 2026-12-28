@@ -53,21 +53,21 @@ class ChatScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(Space.screen, 12, Space.screen, 12),
               child: Row(children: [
                 if (context.canPop()) ...[
-                  SquareIconButton(icon: Icons.arrow_back, tooltip: 'Back', onPressed: () => context.pop()),
+                  SquareIconButton(icon: Icons.arrow_back, align: Alignment.centerLeft, tooltip: 'Back', onPressed: () => context.pop()),
                   const SizedBox(width: 12),
                 ],
                 Container(
-                  width: 44,
-                  height: 44,
-                  color: Signal.signal,
+                  width: 38,
+                  height: 38,
+                  decoration: const BoxDecoration(color: Signal.paper, shape: BoxShape.circle),
                   alignment: Alignment.center,
-                  child: Text(tutorName[0], style: Typo.display(22, weight: 800, color: Signal.ink)),
+                  child: Text(tutorName[0], style: Typo.display(17, width: 90, color: Signal.ink)),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tutorName, style: Typo.sectionTitle),
-                    Text(subtitle, key: const Key('chat-subject'), style: Typo.body(14, color: Signal.textMuted)),
+                    Text(tutorName, style: Typo.body(16, weight: 600)),
+                    Text(subtitle, key: const Key('chat-subject'), style: Typo.label),
                   ]),
                 ),
               ]),
@@ -207,7 +207,7 @@ class _ChatState extends ConsumerState<_Chat> {
           key: const Key('answer-hint'),
           margin: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, 10),
           padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-          color: Signal.paper,
+          decoration: const BoxDecoration(color: Signal.paper, borderRadius: Corners.card),
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -250,7 +250,7 @@ class _ChatState extends ConsumerState<_Chat> {
               const SizedBox(width: 8),
               OutlineChip(
                 key: const Key('toggle-translations'),
-                label: 'EN',
+                label: 'Translate',
                 selected: _translations,
                 onPressed: () => setState(() => _translations = !_translations),
               ),

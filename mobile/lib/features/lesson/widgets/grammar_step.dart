@@ -20,7 +20,7 @@ class GrammarStepView extends StatelessWidget {
       const SizedBox(height: 18),
       Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-        decoration: const BoxDecoration(color: Signal.inkRaised, border: Border(left: BorderSide(color: Signal.signal, width: 3))),
+        decoration: const BoxDecoration(color: Signal.inkRaised, borderRadius: Corners.card),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           HindiText(note.exampleFromSentence, style: Typo.articleBody),
           ScriptLine(note.exampleFromSentence, style: Typo.body(15, height: 1.4, color: Signal.textMuted)),
