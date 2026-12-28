@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SentenceView {
 
- int? get id; int? get position; String? get text; List<WordSpan>? get newWords;
+ int? get id; int? get position; String? get text; List<WordSpan>? get newWords; bool? get tooHard;
 /// Create a copy of SentenceView
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $SentenceViewCopyWith<SentenceView> get copyWith => _$SentenceViewCopyWithImpl<S
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SentenceView&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.newWords, newWords));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SentenceView&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.newWords, newWords)&&(identical(other.tooHard, tooHard) || other.tooHard == tooHard));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,position,text,const DeepCollectionEquality().hash(newWords));
+int get hashCode => Object.hash(runtimeType,id,position,text,const DeepCollectionEquality().hash(newWords),tooHard);
 
 @override
 String toString() {
-  return 'SentenceView(id: $id, position: $position, text: $text, newWords: $newWords)';
+  return 'SentenceView(id: $id, position: $position, text: $text, newWords: $newWords, tooHard: $tooHard)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $SentenceViewCopyWith<$Res>  {
   factory $SentenceViewCopyWith(SentenceView value, $Res Function(SentenceView) _then) = _$SentenceViewCopyWithImpl;
 @useResult
 $Res call({
- int? id, int? position, String? text, List<WordSpan>? newWords
+ int? id, int? position, String? text, List<WordSpan>? newWords, bool? tooHard
 });
 
 
@@ -65,13 +65,14 @@ class _$SentenceViewCopyWithImpl<$Res>
 
 /// Create a copy of SentenceView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? position = freezed,Object? text = freezed,Object? newWords = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? position = freezed,Object? text = freezed,Object? newWords = freezed,Object? tooHard = freezed,}) {
   return _then(_self.copyWith(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,position: freezed == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
 as int?,text: freezed == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String?,newWords: freezed == newWords ? _self.newWords : newWords // ignore: cast_nullable_to_non_nullable
-as List<WordSpan>?,
+as List<WordSpan>?,tooHard: freezed == tooHard ? _self.tooHard : tooHard // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -156,10 +157,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  int? position,  String? text,  List<WordSpan>? newWords)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  int? position,  String? text,  List<WordSpan>? newWords,  bool? tooHard)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SentenceView() when $default != null:
-return $default(_that.id,_that.position,_that.text,_that.newWords);case _:
+return $default(_that.id,_that.position,_that.text,_that.newWords,_that.tooHard);case _:
   return orElse();
 
 }
@@ -177,10 +178,10 @@ return $default(_that.id,_that.position,_that.text,_that.newWords);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  int? position,  String? text,  List<WordSpan>? newWords)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  int? position,  String? text,  List<WordSpan>? newWords,  bool? tooHard)  $default,) {final _that = this;
 switch (_that) {
 case _SentenceView():
-return $default(_that.id,_that.position,_that.text,_that.newWords);case _:
+return $default(_that.id,_that.position,_that.text,_that.newWords,_that.tooHard);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +198,10 @@ return $default(_that.id,_that.position,_that.text,_that.newWords);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  int? position,  String? text,  List<WordSpan>? newWords)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  int? position,  String? text,  List<WordSpan>? newWords,  bool? tooHard)?  $default,) {final _that = this;
 switch (_that) {
 case _SentenceView() when $default != null:
-return $default(_that.id,_that.position,_that.text,_that.newWords);case _:
+return $default(_that.id,_that.position,_that.text,_that.newWords,_that.tooHard);case _:
   return null;
 
 }
@@ -212,7 +213,7 @@ return $default(_that.id,_that.position,_that.text,_that.newWords);case _:
 @JsonSerializable()
 
 class _SentenceView implements SentenceView {
-  const _SentenceView({this.id, this.position, this.text, final  List<WordSpan>? newWords}): _newWords = newWords;
+  const _SentenceView({this.id, this.position, this.text, final  List<WordSpan>? newWords, this.tooHard}): _newWords = newWords;
   factory _SentenceView.fromJson(Map<String, dynamic> json) => _$SentenceViewFromJson(json);
 
 @override final  int? id;
@@ -227,6 +228,7 @@ class _SentenceView implements SentenceView {
   return EqualUnmodifiableListView(value);
 }
 
+@override final  bool? tooHard;
 
 /// Create a copy of SentenceView
 /// with the given fields replaced by the non-null parameter values.
@@ -241,16 +243,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SentenceView&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other._newWords, _newWords));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SentenceView&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other._newWords, _newWords)&&(identical(other.tooHard, tooHard) || other.tooHard == tooHard));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,position,text,const DeepCollectionEquality().hash(_newWords));
+int get hashCode => Object.hash(runtimeType,id,position,text,const DeepCollectionEquality().hash(_newWords),tooHard);
 
 @override
 String toString() {
-  return 'SentenceView(id: $id, position: $position, text: $text, newWords: $newWords)';
+  return 'SentenceView(id: $id, position: $position, text: $text, newWords: $newWords, tooHard: $tooHard)';
 }
 
 
@@ -261,7 +263,7 @@ abstract mixin class _$SentenceViewCopyWith<$Res> implements $SentenceViewCopyWi
   factory _$SentenceViewCopyWith(_SentenceView value, $Res Function(_SentenceView) _then) = __$SentenceViewCopyWithImpl;
 @override @useResult
 $Res call({
- int? id, int? position, String? text, List<WordSpan>? newWords
+ int? id, int? position, String? text, List<WordSpan>? newWords, bool? tooHard
 });
 
 
@@ -278,13 +280,14 @@ class __$SentenceViewCopyWithImpl<$Res>
 
 /// Create a copy of SentenceView
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? position = freezed,Object? text = freezed,Object? newWords = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? position = freezed,Object? text = freezed,Object? newWords = freezed,Object? tooHard = freezed,}) {
   return _then(_SentenceView(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,position: freezed == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
 as int?,text: freezed == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String?,newWords: freezed == newWords ? _self._newWords : newWords // ignore: cast_nullable_to_non_nullable
-as List<WordSpan>?,
+as List<WordSpan>?,tooHard: freezed == tooHard ? _self.tooHard : tooHard // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

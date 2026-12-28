@@ -12,6 +12,7 @@ abstract class WordRequest with _$WordRequest {
   const factory WordRequest({
     required String surfaceForm,
     required int sentenceId,
+    String? easierKey,
   }) = _WordRequest;
   
   factory WordRequest.fromJson(Map<String, Object?> json) => _$WordRequestFromJson(json);

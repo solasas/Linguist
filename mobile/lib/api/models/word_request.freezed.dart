@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WordRequest {
 
- String get surfaceForm; int get sentenceId;
+ String get surfaceForm; int get sentenceId; String? get easierKey;
 /// Create a copy of WordRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $WordRequestCopyWith<WordRequest> get copyWith => _$WordRequestCopyWithImpl<Word
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WordRequest&&(identical(other.surfaceForm, surfaceForm) || other.surfaceForm == surfaceForm)&&(identical(other.sentenceId, sentenceId) || other.sentenceId == sentenceId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WordRequest&&(identical(other.surfaceForm, surfaceForm) || other.surfaceForm == surfaceForm)&&(identical(other.sentenceId, sentenceId) || other.sentenceId == sentenceId)&&(identical(other.easierKey, easierKey) || other.easierKey == easierKey));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,surfaceForm,sentenceId);
+int get hashCode => Object.hash(runtimeType,surfaceForm,sentenceId,easierKey);
 
 @override
 String toString() {
-  return 'WordRequest(surfaceForm: $surfaceForm, sentenceId: $sentenceId)';
+  return 'WordRequest(surfaceForm: $surfaceForm, sentenceId: $sentenceId, easierKey: $easierKey)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $WordRequestCopyWith<$Res>  {
   factory $WordRequestCopyWith(WordRequest value, $Res Function(WordRequest) _then) = _$WordRequestCopyWithImpl;
 @useResult
 $Res call({
- String surfaceForm, int sentenceId
+ String surfaceForm, int sentenceId, String? easierKey
 });
 
 
@@ -65,11 +65,12 @@ class _$WordRequestCopyWithImpl<$Res>
 
 /// Create a copy of WordRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? surfaceForm = null,Object? sentenceId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? surfaceForm = null,Object? sentenceId = null,Object? easierKey = freezed,}) {
   return _then(_self.copyWith(
 surfaceForm: null == surfaceForm ? _self.surfaceForm : surfaceForm // ignore: cast_nullable_to_non_nullable
 as String,sentenceId: null == sentenceId ? _self.sentenceId : sentenceId // ignore: cast_nullable_to_non_nullable
-as int,
+as int,easierKey: freezed == easierKey ? _self.easierKey : easierKey // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -154,10 +155,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String surfaceForm,  int sentenceId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String surfaceForm,  int sentenceId,  String? easierKey)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WordRequest() when $default != null:
-return $default(_that.surfaceForm,_that.sentenceId);case _:
+return $default(_that.surfaceForm,_that.sentenceId,_that.easierKey);case _:
   return orElse();
 
 }
@@ -175,10 +176,10 @@ return $default(_that.surfaceForm,_that.sentenceId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String surfaceForm,  int sentenceId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String surfaceForm,  int sentenceId,  String? easierKey)  $default,) {final _that = this;
 switch (_that) {
 case _WordRequest():
-return $default(_that.surfaceForm,_that.sentenceId);case _:
+return $default(_that.surfaceForm,_that.sentenceId,_that.easierKey);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -195,10 +196,10 @@ return $default(_that.surfaceForm,_that.sentenceId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String surfaceForm,  int sentenceId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String surfaceForm,  int sentenceId,  String? easierKey)?  $default,) {final _that = this;
 switch (_that) {
 case _WordRequest() when $default != null:
-return $default(_that.surfaceForm,_that.sentenceId);case _:
+return $default(_that.surfaceForm,_that.sentenceId,_that.easierKey);case _:
   return null;
 
 }
@@ -210,11 +211,12 @@ return $default(_that.surfaceForm,_that.sentenceId);case _:
 @JsonSerializable()
 
 class _WordRequest implements WordRequest {
-  const _WordRequest({required this.surfaceForm, required this.sentenceId});
+  const _WordRequest({required this.surfaceForm, required this.sentenceId, this.easierKey});
   factory _WordRequest.fromJson(Map<String, dynamic> json) => _$WordRequestFromJson(json);
 
 @override final  String surfaceForm;
 @override final  int sentenceId;
+@override final  String? easierKey;
 
 /// Create a copy of WordRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -229,16 +231,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WordRequest&&(identical(other.surfaceForm, surfaceForm) || other.surfaceForm == surfaceForm)&&(identical(other.sentenceId, sentenceId) || other.sentenceId == sentenceId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WordRequest&&(identical(other.surfaceForm, surfaceForm) || other.surfaceForm == surfaceForm)&&(identical(other.sentenceId, sentenceId) || other.sentenceId == sentenceId)&&(identical(other.easierKey, easierKey) || other.easierKey == easierKey));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,surfaceForm,sentenceId);
+int get hashCode => Object.hash(runtimeType,surfaceForm,sentenceId,easierKey);
 
 @override
 String toString() {
-  return 'WordRequest(surfaceForm: $surfaceForm, sentenceId: $sentenceId)';
+  return 'WordRequest(surfaceForm: $surfaceForm, sentenceId: $sentenceId, easierKey: $easierKey)';
 }
 
 
@@ -249,7 +251,7 @@ abstract mixin class _$WordRequestCopyWith<$Res> implements $WordRequestCopyWith
   factory _$WordRequestCopyWith(_WordRequest value, $Res Function(_WordRequest) _then) = __$WordRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String surfaceForm, int sentenceId
+ String surfaceForm, int sentenceId, String? easierKey
 });
 
 
@@ -266,11 +268,12 @@ class __$WordRequestCopyWithImpl<$Res>
 
 /// Create a copy of WordRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? surfaceForm = null,Object? sentenceId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? surfaceForm = null,Object? sentenceId = null,Object? easierKey = freezed,}) {
   return _then(_WordRequest(
 surfaceForm: null == surfaceForm ? _self.surfaceForm : surfaceForm // ignore: cast_nullable_to_non_nullable
 as String,sentenceId: null == sentenceId ? _self.sentenceId : sentenceId // ignore: cast_nullable_to_non_nullable
-as int,
+as int,easierKey: freezed == easierKey ? _self.easierKey : easierKey // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

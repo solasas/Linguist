@@ -8,13 +8,23 @@ import 'reader_article.dart';
 /// Reader endpoints. Explanations come from the backend's AI (cached there too).
 abstract class ReaderRepository {
   Future<ReaderArticle> article(int id);
-  Future<WordMeaning> word(int articleId, int sentenceId, String surfaceForm);
+
+  /// Easier versions by sentence id, at most [easierBatch] at a time; sentences without a good one are missing.
+  Future<Map<int, EasierSentence>> easier(int articleId, List<int> sentenceIds);
+
+  /// [easierKey]: the word is from the easier version of the sentence.
+  Future<WordMeaning> word(int articleId, int sentenceId, String surfaceForm, {String? easierKey});
   Future<SentenceExplanation> explainSentence(int articleId, int sentenceId);
   Future<ArticleSummary> summary(int articleId);
 
   /// POST /api/vocabulary. Throws ApiException 409 (already saved) or 422 (not a vocabulary word).
   Future<VocabularyWord> saveWord(SaveWordRequest request);
+
+  /// "I know this word": it stops counting as new. Throws ApiException 422 (not a vocabulary word).
+  Future<void> knowWord(SaveWordRequest request);
 }
+
+const easierBatch = 5;
 
 class ApiReaderRepository implements ReaderRepository {
   ApiReaderRepository(this._dio);
@@ -31,9 +41,14 @@ class ApiReaderRepository implements ReaderRepository {
       apiCall(() async => ReaderArticle.fromApi(ArticleView.fromJson(await _get('/api/articles/$id'))));
 
   @override
-  Future<WordMeaning> word(int articleId, int sentenceId, String surfaceForm) => apiCall(() async =>
+  Future<Map<int, EasierSentence>> easier(int articleId, List<int> sentenceIds) => apiCall(() async =>
+      easierFromApi(EasierView.fromJson(
+          await _post('/api/articles/$articleId/easier', EasierRequest(sentenceIds: sentenceIds).toJson()))));
+
+  @override
+  Future<WordMeaning> word(int articleId, int sentenceId, String surfaceForm, {String? easierKey}) => apiCall(() async =>
       WordMeaning.fromJson(await _post('/api/articles/$articleId/word',
-          WordRequest(surfaceForm: surfaceForm, sentenceId: sentenceId).toJson())));
+          WordRequest(surfaceForm: surfaceForm, sentenceId: sentenceId, easierKey: easierKey).toJson())));
 
   @override
   Future<SentenceExplanation> explainSentence(int articleId, int sentenceId) => apiCall(() async =>
@@ -47,6 +62,10 @@ class ApiReaderRepository implements ReaderRepository {
   @override
   Future<VocabularyWord> saveWord(SaveWordRequest request) =>
       apiCall(() async => VocabularyWord.fromJson(await _post('/api/vocabulary', request.toJson())));
+
+  @override
+  Future<void> knowWord(SaveWordRequest request) =>
+      apiCall(() async => _dio.post<void>('/api/vocabulary/known', data: request.toJson()));
 }
 
 final readerRepositoryProvider = Provider<ReaderRepository>((ref) => ApiReaderRepository(ref.watch(dioProvider)));

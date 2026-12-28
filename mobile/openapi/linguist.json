@@ -6,7 +6,7 @@
     },
     "servers": [
         {
-            "url": "http://localhost:8080",
+            "url": "http://localhost:8081",
             "description": "Generated server url"
         }
     ],
@@ -149,6 +149,29 @@
                                 }
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/api/vocabulary/known": {
+            "post": {
+                "tags": [
+                    "vocabulary-controller"
+                ],
+                "operationId": "known",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveWordRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK"
                     }
                 }
             }
@@ -713,6 +736,47 @@
                 }
             }
         },
+        "/api/articles/{id}/easier": {
+            "post": {
+                "tags": [
+                    "article-controller"
+                ],
+                "operationId": "easier",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EasierRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EasierView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/admin/review-import": {
             "post": {
                 "tags": [
@@ -1149,6 +1213,10 @@
                         "type": "string",
                         "maxLength": 100,
                         "minLength": 0
+                    },
+                    "easierKey": {
+                        "type": "string",
+                        "pattern": "[0-9a-f]{64}"
                     }
                 },
                 "required": [
@@ -1882,6 +1950,10 @@
                     "sentenceId": {
                         "type": "integer",
                         "format": "int64"
+                    },
+                    "easierKey": {
+                        "type": "string",
+                        "pattern": "[0-9a-f]{64}"
                     }
                 },
                 "required": [
@@ -2081,6 +2153,68 @@
                     "keyWords",
                     "translation"
                 ]
+            },
+            "EasierRequest": {
+                "type": "object",
+                "properties": {
+                    "sentenceIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "maxItems": 6,
+                        "minItems": 1
+                    }
+                },
+                "required": [
+                    "sentenceIds"
+                ]
+            },
+            "EasierSentenceView": {
+                "type": "object",
+                "properties": {
+                    "sentenceId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "newWords": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WordSpan"
+                        }
+                    },
+                    "easierKey": {
+                        "type": "string"
+                    }
+                }
+            },
+            "EasierView": {
+                "type": "object",
+                "properties": {
+                    "sentences": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EasierSentenceView"
+                        }
+                    }
+                }
+            },
+            "WordSpan": {
+                "type": "object",
+                "properties": {
+                    "start": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "end": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
             },
             "NoteCount": {
                 "type": "object",
@@ -2509,6 +2643,9 @@
                         "items": {
                             "$ref": "#/components/schemas/WordSpan"
                         }
+                    },
+                    "tooHard": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -2521,19 +2658,6 @@
                     },
                     "name": {
                         "type": "string"
-                    }
-                }
-            },
-            "WordSpan": {
-                "type": "object",
-                "properties": {
-                    "start": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "end": {
-                        "type": "integer",
-                        "format": "int32"
                     }
                 }
             },

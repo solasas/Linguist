@@ -46,6 +46,8 @@ class FakeReaderRepository implements ReaderRepository {
   bool failArticle = false;
   ReaderArticle articleToReturn = testReaderArticle;
   bool failWord = false;
+  bool failEasier = false;
+  Map<int, EasierSentence> easierById = const {};
   int? saveStatus; // e.g. 409 or 422 to make saveWord fail
 
   Future<void> _wait() async {
@@ -66,8 +68,18 @@ class FakeReaderRepository implements ReaderRepository {
   }
 
   @override
-  Future<WordMeaning> word(int articleId, int sentenceId, String surfaceForm) async {
-    calls.add('word $sentenceId $surfaceForm');
+  Future<Map<int, EasierSentence>> easier(int articleId, List<int> sentenceIds) async {
+    calls.add('easier ${sentenceIds.join(',')}');
+    if (failEasier) throw _error(503, 'down');
+    return {for (final id in sentenceIds) if (easierById[id] != null) id: easierById[id]!};
+  }
+
+  @override
+  Future<void> knowWord(SaveWordRequest request) async => calls.add('know ${request.surfaceForm} ${request.easierKey}');
+
+  @override
+  Future<WordMeaning> word(int articleId, int sentenceId, String surfaceForm, {String? easierKey}) async {
+    calls.add(['word', '$sentenceId', surfaceForm, ?easierKey].join(' '));
     await _wait();
     if (failWord) {
       failWord = false;

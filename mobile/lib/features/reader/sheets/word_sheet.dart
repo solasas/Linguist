@@ -14,7 +14,7 @@ import 'reader_sheet.dart';
 import 'save_word_button.dart';
 
 /// The word sheet: "NEW WORD · C1", the article and the word, its parts with their meanings, "So it means",
-/// other meanings, "Save to my words" and listen.
+/// other meanings, "Save to my words", "I know this word" and listen.
 class WordSheet extends ConsumerWidget {
   const WordSheet({super.key, required this.word, required this.language});
 
@@ -111,6 +111,7 @@ class _Meaning extends ConsumerWidget {
         sentenceId: word.sentenceId,
         surfaceForm: word.surfaceForm,
         lemma: meaning.lemma,
+        easierKey: word.easierKey,
         trailing: SquareIconButton(
           key: const Key('speak-word'),
           icon: Icons.volume_up_outlined,

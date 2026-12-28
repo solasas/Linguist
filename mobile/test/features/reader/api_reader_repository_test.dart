@@ -63,7 +63,7 @@ void main() {
     final meaning = await repository.word(1, 11, 'Bahn');
     expect(meaning.meaningInContext, 'railway');
     expect(meaning.example.translation, 'I go by train.');
-    expect(backend.bodies.last, {'surfaceForm': 'Bahn', 'sentenceId': 11});
+    expect(backend.bodies.last, {'surfaceForm': 'Bahn', 'sentenceId': 11, 'easierKey': null});
 
     final explanation = await repository.explainSentence(1, 11);
     expect(explanation.translation, 'The railway.');
@@ -78,7 +78,8 @@ void main() {
         const SaveWordRequest(sourceContentItemId: 1, sentenceId: 11, surfaceForm: 'Bahn', lemma: 'Bahn'));
     expect(saved.vocabularyItemId, 4);
     expect(backend.bodies.last,
-        {'sourceContentItemId': 1, 'sentenceId': 11, 'surfaceForm': 'Bahn', 'vocabularyItemId': null, 'lemma': 'Bahn'});
+        {'sourceContentItemId': 1, 'sentenceId': 11, 'surfaceForm': 'Bahn', 'vocabularyItemId': null, 'lemma': 'Bahn',
+          'easierKey': null});
     expect(backend.requests, ['POST /api/vocabulary']);
   });
 

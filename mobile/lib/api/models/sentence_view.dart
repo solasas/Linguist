@@ -16,6 +16,7 @@ abstract class SentenceView with _$SentenceView {
     int? position,
     String? text,
     List<WordSpan>? newWords,
+    bool? tooHard,
   }) = _SentenceView;
   
   factory SentenceView.fromJson(Map<String, Object?> json) => _$SentenceViewFromJson(json);

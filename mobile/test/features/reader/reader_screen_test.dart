@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linguist/design/design.dart';
+import 'package:linguist/features/reader/reader_article.dart';
 
 import '../../app_harness.dart';
 import '../../fakes.dart';
@@ -13,8 +14,9 @@ void main() {
   late FakeSpeech speech;
 
   /// Starts on the feed and taps the article card, like a learner would.
-  Future<void> openReader(WidgetTester tester) async {
+  Future<void> openReader(WidgetTester tester, {void Function(FakeReaderRepository)? setUp}) async {
     reader = FakeReaderRepository();
+    setUp?.call(reader);
     speech = FakeSpeech();
     await tester.pumpWidget(app(
       profiles: FakeProfileRepository(stored: learner),
@@ -226,5 +228,61 @@ void main() {
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(find.text('Bahn wird teurer'), findsOneWidget);
+  });
+
+  void hardSecondSentence(FakeReaderRepository r) {
+    r.articleToReturn = const ReaderArticle(id: 1, title: 'Bahn wird teurer', language: 'de', source: 'Tagesschau', sentences: [
+      ReaderSentence(id: 11, text: 'Die Bahn erhöht die Preise.'),
+      ReaderSentence(id: 12, text: 'Viele Kunden sind verärgert.', newWords: [(18, 27)], tooHard: true),
+    ]);
+    r.easierById = const {12: EasierSentence(text: 'Viele Leute sind böse.', key: 'k12', newWords: [(17, 21)])};
+  }
+
+  Finder sentence(String text) => find.textContaining(text, findRichText: true);
+
+  testWidgets('only the too-hard sentence is replaced; its mark shows the original and back', (tester) async {
+    await openReader(tester, setUp: hardSecondSentence);
+    expect(count('easier 12'), 1);
+    expect(sentence('Die Bahn erhöht die Preise.'), findsOneWidget);
+    expect(sentence('Viele Leute sind böse.'), findsOneWidget);
+    expect(sentence('verärgert'), findsNothing);
+    expect(find.textContaining('made easier for you'), findsOneWidget);
+    expect(find.byKey(const Key('original-11')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('original-12')));
+    await tester.pumpAndSettle();
+    expect(sentence('Viele Kunden sind verärgert.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('original-12')));
+    await tester.pumpAndSettle();
+    expect(sentence('Viele Leute sind böse.'), findsOneWidget);
+  });
+
+  testWidgets('a word of the easier sentence is looked up there and can be marked as known', (tester) async {
+    await openReader(tester, setUp: hardSecondSentence);
+    await tapWord(tester, 'böse');
+    await tester.pumpAndSettle();
+    expect(count('word 12 böse k12'), 1);
+
+    await tester.ensureVisible(find.byKey(const Key('know-word')));
+    await tester.tap(find.byKey(const Key('know-word')));
+    await tester.pumpAndSettle();
+    expect(count('know böse k12'), 1);
+    expect(find.text('✓ You know this word'), findsOneWidget);
+  });
+
+  testWidgets('the original stays when easier sentences fail or are switched off', (tester) async {
+    await openReader(tester, setUp: (r) {
+      hardSecondSentence(r);
+      r.failEasier = true;
+    });
+    expect(sentence('Viele Kunden sind verärgert.'), findsOneWidget);
+    expect(find.textContaining("couldn't be made easier"), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('text-size')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('easier-mode')));
+    await tester.pumpAndSettle();
+    await closeSheet(tester);
+    expect(find.textContaining("couldn't be made easier"), findsNothing);
   });
 }

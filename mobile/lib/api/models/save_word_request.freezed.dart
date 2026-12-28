@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SaveWordRequest {
 
- int get sourceContentItemId; int get sentenceId; String get surfaceForm; int? get vocabularyItemId; String? get lemma;
+ int get sourceContentItemId; int get sentenceId; String get surfaceForm; int? get vocabularyItemId; String? get lemma; String? get easierKey;
 /// Create a copy of SaveWordRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $SaveWordRequestCopyWith<SaveWordRequest> get copyWith => _$SaveWordRequestCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SaveWordRequest&&(identical(other.sourceContentItemId, sourceContentItemId) || other.sourceContentItemId == sourceContentItemId)&&(identical(other.sentenceId, sentenceId) || other.sentenceId == sentenceId)&&(identical(other.surfaceForm, surfaceForm) || other.surfaceForm == surfaceForm)&&(identical(other.vocabularyItemId, vocabularyItemId) || other.vocabularyItemId == vocabularyItemId)&&(identical(other.lemma, lemma) || other.lemma == lemma));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SaveWordRequest&&(identical(other.sourceContentItemId, sourceContentItemId) || other.sourceContentItemId == sourceContentItemId)&&(identical(other.sentenceId, sentenceId) || other.sentenceId == sentenceId)&&(identical(other.surfaceForm, surfaceForm) || other.surfaceForm == surfaceForm)&&(identical(other.vocabularyItemId, vocabularyItemId) || other.vocabularyItemId == vocabularyItemId)&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.easierKey, easierKey) || other.easierKey == easierKey));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,sourceContentItemId,sentenceId,surfaceForm,vocabularyItemId,lemma);
+int get hashCode => Object.hash(runtimeType,sourceContentItemId,sentenceId,surfaceForm,vocabularyItemId,lemma,easierKey);
 
 @override
 String toString() {
-  return 'SaveWordRequest(sourceContentItemId: $sourceContentItemId, sentenceId: $sentenceId, surfaceForm: $surfaceForm, vocabularyItemId: $vocabularyItemId, lemma: $lemma)';
+  return 'SaveWordRequest(sourceContentItemId: $sourceContentItemId, sentenceId: $sentenceId, surfaceForm: $surfaceForm, vocabularyItemId: $vocabularyItemId, lemma: $lemma, easierKey: $easierKey)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $SaveWordRequestCopyWith<$Res>  {
   factory $SaveWordRequestCopyWith(SaveWordRequest value, $Res Function(SaveWordRequest) _then) = _$SaveWordRequestCopyWithImpl;
 @useResult
 $Res call({
- int sourceContentItemId, int sentenceId, String surfaceForm, int? vocabularyItemId, String? lemma
+ int sourceContentItemId, int sentenceId, String surfaceForm, int? vocabularyItemId, String? lemma, String? easierKey
 });
 
 
@@ -65,13 +65,14 @@ class _$SaveWordRequestCopyWithImpl<$Res>
 
 /// Create a copy of SaveWordRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? sourceContentItemId = null,Object? sentenceId = null,Object? surfaceForm = null,Object? vocabularyItemId = freezed,Object? lemma = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? sourceContentItemId = null,Object? sentenceId = null,Object? surfaceForm = null,Object? vocabularyItemId = freezed,Object? lemma = freezed,Object? easierKey = freezed,}) {
   return _then(_self.copyWith(
 sourceContentItemId: null == sourceContentItemId ? _self.sourceContentItemId : sourceContentItemId // ignore: cast_nullable_to_non_nullable
 as int,sentenceId: null == sentenceId ? _self.sentenceId : sentenceId // ignore: cast_nullable_to_non_nullable
 as int,surfaceForm: null == surfaceForm ? _self.surfaceForm : surfaceForm // ignore: cast_nullable_to_non_nullable
 as String,vocabularyItemId: freezed == vocabularyItemId ? _self.vocabularyItemId : vocabularyItemId // ignore: cast_nullable_to_non_nullable
 as int?,lemma: freezed == lemma ? _self.lemma : lemma // ignore: cast_nullable_to_non_nullable
+as String?,easierKey: freezed == easierKey ? _self.easierKey : easierKey // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -157,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int sourceContentItemId,  int sentenceId,  String surfaceForm,  int? vocabularyItemId,  String? lemma)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int sourceContentItemId,  int sentenceId,  String surfaceForm,  int? vocabularyItemId,  String? lemma,  String? easierKey)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SaveWordRequest() when $default != null:
-return $default(_that.sourceContentItemId,_that.sentenceId,_that.surfaceForm,_that.vocabularyItemId,_that.lemma);case _:
+return $default(_that.sourceContentItemId,_that.sentenceId,_that.surfaceForm,_that.vocabularyItemId,_that.lemma,_that.easierKey);case _:
   return orElse();
 
 }
@@ -178,10 +179,10 @@ return $default(_that.sourceContentItemId,_that.sentenceId,_that.surfaceForm,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int sourceContentItemId,  int sentenceId,  String surfaceForm,  int? vocabularyItemId,  String? lemma)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int sourceContentItemId,  int sentenceId,  String surfaceForm,  int? vocabularyItemId,  String? lemma,  String? easierKey)  $default,) {final _that = this;
 switch (_that) {
 case _SaveWordRequest():
-return $default(_that.sourceContentItemId,_that.sentenceId,_that.surfaceForm,_that.vocabularyItemId,_that.lemma);case _:
+return $default(_that.sourceContentItemId,_that.sentenceId,_that.surfaceForm,_that.vocabularyItemId,_that.lemma,_that.easierKey);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +199,10 @@ return $default(_that.sourceContentItemId,_that.sentenceId,_that.surfaceForm,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int sourceContentItemId,  int sentenceId,  String surfaceForm,  int? vocabularyItemId,  String? lemma)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int sourceContentItemId,  int sentenceId,  String surfaceForm,  int? vocabularyItemId,  String? lemma,  String? easierKey)?  $default,) {final _that = this;
 switch (_that) {
 case _SaveWordRequest() when $default != null:
-return $default(_that.sourceContentItemId,_that.sentenceId,_that.surfaceForm,_that.vocabularyItemId,_that.lemma);case _:
+return $default(_that.sourceContentItemId,_that.sentenceId,_that.surfaceForm,_that.vocabularyItemId,_that.lemma,_that.easierKey);case _:
   return null;
 
 }
@@ -213,7 +214,7 @@ return $default(_that.sourceContentItemId,_that.sentenceId,_that.surfaceForm,_th
 @JsonSerializable()
 
 class _SaveWordRequest implements SaveWordRequest {
-  const _SaveWordRequest({required this.sourceContentItemId, required this.sentenceId, required this.surfaceForm, this.vocabularyItemId, this.lemma});
+  const _SaveWordRequest({required this.sourceContentItemId, required this.sentenceId, required this.surfaceForm, this.vocabularyItemId, this.lemma, this.easierKey});
   factory _SaveWordRequest.fromJson(Map<String, dynamic> json) => _$SaveWordRequestFromJson(json);
 
 @override final  int sourceContentItemId;
@@ -221,6 +222,7 @@ class _SaveWordRequest implements SaveWordRequest {
 @override final  String surfaceForm;
 @override final  int? vocabularyItemId;
 @override final  String? lemma;
+@override final  String? easierKey;
 
 /// Create a copy of SaveWordRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -235,16 +237,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SaveWordRequest&&(identical(other.sourceContentItemId, sourceContentItemId) || other.sourceContentItemId == sourceContentItemId)&&(identical(other.sentenceId, sentenceId) || other.sentenceId == sentenceId)&&(identical(other.surfaceForm, surfaceForm) || other.surfaceForm == surfaceForm)&&(identical(other.vocabularyItemId, vocabularyItemId) || other.vocabularyItemId == vocabularyItemId)&&(identical(other.lemma, lemma) || other.lemma == lemma));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SaveWordRequest&&(identical(other.sourceContentItemId, sourceContentItemId) || other.sourceContentItemId == sourceContentItemId)&&(identical(other.sentenceId, sentenceId) || other.sentenceId == sentenceId)&&(identical(other.surfaceForm, surfaceForm) || other.surfaceForm == surfaceForm)&&(identical(other.vocabularyItemId, vocabularyItemId) || other.vocabularyItemId == vocabularyItemId)&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.easierKey, easierKey) || other.easierKey == easierKey));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,sourceContentItemId,sentenceId,surfaceForm,vocabularyItemId,lemma);
+int get hashCode => Object.hash(runtimeType,sourceContentItemId,sentenceId,surfaceForm,vocabularyItemId,lemma,easierKey);
 
 @override
 String toString() {
-  return 'SaveWordRequest(sourceContentItemId: $sourceContentItemId, sentenceId: $sentenceId, surfaceForm: $surfaceForm, vocabularyItemId: $vocabularyItemId, lemma: $lemma)';
+  return 'SaveWordRequest(sourceContentItemId: $sourceContentItemId, sentenceId: $sentenceId, surfaceForm: $surfaceForm, vocabularyItemId: $vocabularyItemId, lemma: $lemma, easierKey: $easierKey)';
 }
 
 
@@ -255,7 +257,7 @@ abstract mixin class _$SaveWordRequestCopyWith<$Res> implements $SaveWordRequest
   factory _$SaveWordRequestCopyWith(_SaveWordRequest value, $Res Function(_SaveWordRequest) _then) = __$SaveWordRequestCopyWithImpl;
 @override @useResult
 $Res call({
- int sourceContentItemId, int sentenceId, String surfaceForm, int? vocabularyItemId, String? lemma
+ int sourceContentItemId, int sentenceId, String surfaceForm, int? vocabularyItemId, String? lemma, String? easierKey
 });
 
 
@@ -272,13 +274,14 @@ class __$SaveWordRequestCopyWithImpl<$Res>
 
 /// Create a copy of SaveWordRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? sourceContentItemId = null,Object? sentenceId = null,Object? surfaceForm = null,Object? vocabularyItemId = freezed,Object? lemma = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? sourceContentItemId = null,Object? sentenceId = null,Object? surfaceForm = null,Object? vocabularyItemId = freezed,Object? lemma = freezed,Object? easierKey = freezed,}) {
   return _then(_SaveWordRequest(
 sourceContentItemId: null == sourceContentItemId ? _self.sourceContentItemId : sourceContentItemId // ignore: cast_nullable_to_non_nullable
 as int,sentenceId: null == sentenceId ? _self.sentenceId : sentenceId // ignore: cast_nullable_to_non_nullable
 as int,surfaceForm: null == surfaceForm ? _self.surfaceForm : surfaceForm // ignore: cast_nullable_to_non_nullable
 as String,vocabularyItemId: freezed == vocabularyItemId ? _self.vocabularyItemId : vocabularyItemId // ignore: cast_nullable_to_non_nullable
 as int?,lemma: freezed == lemma ? _self.lemma : lemma // ignore: cast_nullable_to_non_nullable
+as String?,easierKey: freezed == easierKey ? _self.easierKey : easierKey // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

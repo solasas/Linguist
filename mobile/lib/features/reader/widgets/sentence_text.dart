@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/hindi_english.dart';
 import '../../../core/widgets/hindi_text.dart';
 import '../../../design/design.dart';
+import '../reader_providers.dart';
 import '../tokenizer.dart';
 
 /// One sentence: every word is tappable; a long press selects the whole sentence. Words probably new to the
@@ -18,6 +19,7 @@ class SentenceText extends ConsumerStatefulWidget {
     required this.onLongPress,
     this.newWords = const [],
     this.tappedWord,
+    this.trailing,
   });
 
   final String text;
@@ -26,6 +28,7 @@ class SentenceText extends ConsumerStatefulWidget {
   final VoidCallback onLongPress;
   final List<(int, int)> newWords;
   final String? tappedWord;
+  final Widget? trailing; // after the last word
 
   @override
   ConsumerState<SentenceText> createState() => _SentenceTextState();
@@ -74,6 +77,7 @@ class _SentenceTextState extends ConsumerState<SentenceText> {
 
   @override
   Widget build(BuildContext context) {
+    final knownNow = ref.watch(knownNowProvider);
     var word = 0;
     var offset = 0;
     final spans = <InlineSpan>[];
@@ -91,7 +95,7 @@ class _SentenceTextState extends ConsumerState<SentenceText> {
       final TextStyle? style;
       if (token.text == widget.tappedWord) {
         style = const TextStyle(backgroundColor: Signal.signal, color: Signal.ink);
-      } else if (!english && _isNew(start, offset)) {
+      } else if (!english && !knownNow.contains(token.text.toLowerCase()) && _isNew(start, offset)) {
         style = const TextStyle(
           color: Signal.text,
           decoration: TextDecoration.underline,
@@ -102,6 +106,9 @@ class _SentenceTextState extends ConsumerState<SentenceText> {
         style = null;
       }
       spans.add(TextSpan(text: shown, recognizer: recognizer, style: style));
+    }
+    if (widget.trailing != null) {
+      spans.add(WidgetSpan(alignment: PlaceholderAlignment.middle, child: widget.trailing!));
     }
     return GestureDetector(
       onLongPress: widget.onLongPress,

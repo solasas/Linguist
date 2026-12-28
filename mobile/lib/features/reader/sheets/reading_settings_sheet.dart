@@ -5,7 +5,7 @@ import '../../../design/design.dart';
 import '../reader_settings.dart';
 import 'reader_sheet.dart';
 
-/// "Aa": text size, read-aloud speed and English under every sentence.
+/// "Aa": text size, read-aloud speed, easier sentences and English under every sentence.
 class ReadingSettingsSheet extends ConsumerWidget {
   const ReadingSettingsSheet({super.key, required this.explanationLanguage, this.articleLanguage = ''});
 
@@ -18,23 +18,17 @@ class ReadingSettingsSheet extends ConsumerWidget {
     final controller = ref.read(readerSettingsProvider.notifier);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SheetHeader('Reading'),
-      Semantics(
-        enabled: true,
-        toggled: settings.showTranslations,
-        child: InkWell(
-          key: const Key('translation-mode'),
-          onTap: () => controller.setShowTranslations(!settings.showTranslations),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(children: [
-              Expanded(
-                child: Text('$explanationLanguage under every sentence',
-                    style: Typo.body(16, weight: 600, color: Signal.textOnPaper)),
-              ),
-              _Box(on: settings.showTranslations),
-            ]),
-          ),
-        ),
+      _Switch(
+        key: const Key('easier-mode'),
+        label: 'Make hard sentences easier',
+        on: settings.easier,
+        onTap: () => controller.setEasier(!settings.easier),
+      ),
+      _Switch(
+        key: const Key('translation-mode'),
+        label: '$explanationLanguage under every sentence',
+        on: settings.showTranslations,
+        onTap: () => controller.setShowTranslations(!settings.showTranslations),
       ),
       if (articleLanguage == 'hi') ...[
         const SizedBox(height: 8),
@@ -76,6 +70,30 @@ class ReadingSettingsSheet extends ConsumerWidget {
       ]),
     ]);
   }
+}
+
+class _Switch extends StatelessWidget {
+  const _Switch({super.key, required this.label, required this.on, required this.onTap});
+
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        enabled: true,
+        toggled: on,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(children: [
+              Expanded(child: Text(label, style: Typo.body(16, weight: 600, color: Signal.textOnPaper))),
+              _Box(on: on),
+            ]),
+          ),
+        ),
+      );
 }
 
 class _Box extends StatelessWidget {

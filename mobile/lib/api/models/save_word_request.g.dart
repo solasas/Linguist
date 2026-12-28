@@ -13,6 +13,7 @@ _SaveWordRequest _$SaveWordRequestFromJson(Map<String, dynamic> json) =>
       surfaceForm: json['surfaceForm'] as String,
       vocabularyItemId: (json['vocabularyItemId'] as num?)?.toInt(),
       lemma: json['lemma'] as String?,
+      easierKey: json['easierKey'] as String?,
     );
 
 Map<String, dynamic> _$SaveWordRequestToJson(_SaveWordRequest instance) =>
@@ -22,4 +23,5 @@ Map<String, dynamic> _$SaveWordRequestToJson(_SaveWordRequest instance) =>
       'surfaceForm': instance.surfaceForm,
       'vocabularyItemId': instance.vocabularyItemId,
       'lemma': instance.lemma,
+      'easierKey': instance.easierKey,
     };

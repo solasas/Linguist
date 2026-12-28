@@ -15,6 +15,7 @@ abstract class SaveWordRequest with _$SaveWordRequest {
     required String surfaceForm,
     int? vocabularyItemId,
     String? lemma,
+    String? easierKey,
   }) = _SaveWordRequest;
   
   factory SaveWordRequest.fromJson(Map<String, Object?> json) => _$SaveWordRequestFromJson(json);

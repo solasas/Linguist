@@ -11,6 +11,7 @@ import '../../design/design.dart';
 import '../onboarding/profile_repository.dart';
 import 'reader_article.dart';
 import 'reader_providers.dart';
+import 'reader_repository.dart';
 import 'reader_settings.dart';
 import 'sheets/reader_sheet.dart';
 import 'sheets/reading_settings_sheet.dart';
@@ -18,8 +19,7 @@ import 'sheets/sentence_sheet.dart';
 import 'sheets/summary_sheet.dart';
 import 'sheets/word_sheet.dart';
 import 'speech.dart';
-import 'widgets/sentence_text.dart';
-import 'widgets/sentence_translation.dart';
+import 'widgets/article_sentence.dart';
 import 'widgets/start_lesson_button.dart';
 
 /// The AI article reader.
@@ -81,8 +81,36 @@ class _ReaderState extends ConsumerState<_Reader> {
   int? _highlighted; // long-pressed sentence
   ({int sentence, String word})? _tapped; // filled signal while its sheet is open
   bool _speaking = false;
+  final _originals = <int>{}; // sentences switched back to the original
+  late final Map<int, int> _batches = _easierBatches(); // too-hard sentence id → its easierProvider batch
 
   ReaderArticle get article => widget.article;
+
+  Map<int, int> _easierBatches() {
+    final hard = [for (final s in article.sentences) if (s.tooHard) s.id];
+    return {for (var i = 0; i < hard.length; i++) hard[i]: i ~/ easierBatch};
+  }
+
+  /// The text on screen for a sentence, which is what Listen reads.
+  String _shownText(ReaderSentence sentence) {
+    final batch = _batches[sentence.id];
+    if (batch == null || _originals.contains(sentence.id) || !ref.read(readerSettingsProvider).easier) {
+      return sentence.text;
+    }
+    return ref.read(easierProvider((articleId: article.id, batch: batch))).value?[sentence.id]?.text ?? sentence.text;
+  }
+
+  /// The line under the title: what the marks mean, and whether easier sentences are on their way.
+  String _hint({required bool hasNewWords}) {
+    final words = hasNewWords ? 'Yellow line = new word. Tap it.' : 'Tap any word. Hold a sentence to explain it.';
+    if (_batches.isEmpty || !ref.watch(readerSettingsProvider).easier) return words;
+    return switch (ref.watch(easierProvider((articleId: article.id, batch: 0)))) {
+      AsyncData(:final value) when value.isNotEmpty => '$words\n⇄ = made easier for you. Tap it for the original.',
+      AsyncData() => words,
+      AsyncError() => "$words\nHard sentences couldn't be made easier right now.",
+      _ => '$words\nMaking hard sentences easier…',
+    };
+  }
 
   @override
   void initState() {
@@ -100,7 +128,7 @@ class _ReaderState extends ConsumerState<_Reader> {
     super.dispose();
   }
 
-  Future<void> _openWord(int index, String surfaceForm) async {
+  Future<void> _openWord(int index, String surfaceForm, String? easierKey) async {
     setState(() {
       _current = index;
       _tapped = (sentence: index, word: surfaceForm);
@@ -108,7 +136,8 @@ class _ReaderState extends ConsumerState<_Reader> {
     final id = article.sentences[index].id;
     await showReaderSheet(
       context,
-      WordSheet(word: (articleId: article.id, sentenceId: id, surfaceForm: surfaceForm), language: article.language),
+      WordSheet(word: (articleId: article.id, sentenceId: id, surfaceForm: surfaceForm, easierKey: easierKey),
+          language: article.language),
     );
     if (mounted) setState(() => _tapped = null);
   }
@@ -131,7 +160,7 @@ class _ReaderState extends ConsumerState<_Reader> {
     setState(() => _speaking = true);
     try {
       await ref.read(speechProvider).speak(
-            article.sentences[_current].text,
+            _shownText(article.sentences[_current]),
             language: article.language,
             speed: ref.read(readerSettingsProvider).speed,
           );
@@ -209,8 +238,8 @@ class _ReaderState extends ConsumerState<_Reader> {
                             Text('This article has no text to read yet.', key: const Key('reader-empty'), style: Typo.bodyText),
                           ] else ...[
                             const SizedBox(height: 10),
-                            Text(hasNewWords ? 'Yellow line = new word. Tap it.' : 'Tap any word. Hold a sentence to explain it.',
-                                style: Typo.body(13, color: Signal.textMuted)),
+                            Text(_hint(hasNewWords: hasNewWords), key: const Key('reader-hint'),
+                                style: Typo.body(13, height: 1.5, color: Signal.textMuted)),
                           ],
                         ]),
                       );
@@ -229,23 +258,17 @@ class _ReaderState extends ConsumerState<_Reader> {
                     return Padding(
                       key: Key('sentence-${sentence.id}'),
                       padding: const EdgeInsets.only(bottom: 4),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SentenceText(
-                            text: sentence.text,
-                            newWords: sentence.newWords,
-                            tappedWord: _tapped?.sentence == index ? _tapped!.word : null,
-                            highlighted: _highlighted == index || (_speaking && _current == index),
-                            onWordTap: (word) => _openWord(index, word),
-                            onLongPress: () => _explainSentence(index),
-                          ),
-                          ScriptLine(sentence.text,
-                              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                              style: Typo.body(15, height: 1.45, color: Signal.textMuted)),
-                          if (settings.showTranslations)
-                            SentenceTranslation(sentence: (articleId: article.id, sentenceId: sentence.id)),
-                        ],
+                      child: ArticleSentence(
+                        articleId: article.id,
+                        sentence: sentence,
+                        batch: _batches[sentence.id],
+                        showOriginal: _originals.contains(sentence.id),
+                        onToggleOriginal: () => setState(() =>
+                            _originals.remove(sentence.id) || _originals.add(sentence.id)),
+                        tappedWord: _tapped?.sentence == index ? _tapped!.word : null,
+                        highlighted: _highlighted == index || (_speaking && _current == index),
+                        onWordTap: (word, easierKey) => _openWord(index, word, easierKey),
+                        onLongPress: () => _explainSentence(index),
                       ),
                     );
                   },

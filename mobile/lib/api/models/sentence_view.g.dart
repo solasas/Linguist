@@ -14,6 +14,7 @@ _SentenceView _$SentenceViewFromJson(Map<String, dynamic> json) =>
       newWords: (json['newWords'] as List<dynamic>?)
           ?.map((e) => WordSpan.fromJson(e as Map<String, dynamic>))
           .toList(),
+      tooHard: json['tooHard'] as bool?,
     );
 
 Map<String, dynamic> _$SentenceViewToJson(_SentenceView instance) =>
@@ -22,4 +23,5 @@ Map<String, dynamic> _$SentenceViewToJson(_SentenceView instance) =>
       'position': instance.position,
       'text': instance.text,
       'newWords': instance.newWords,
+      'tooHard': instance.tooHard,
     };
