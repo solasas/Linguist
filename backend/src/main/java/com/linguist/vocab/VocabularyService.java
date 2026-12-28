@@ -1,6 +1,7 @@
 package com.linguist.vocab;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -59,36 +60,69 @@ public class VocabularyService {
      * language; 409: already saved; 422: no vocabulary item for the word (stop words, names, numbers).
      */
     public VocabularyWord save(UUID userId, SaveWordRequest request) {
-        ContentItem article = reader.readable(request.sourceContentItemId());
-        ContentSentence sentence = sentences.findById(request.sentenceId())
-                .filter(s -> s.getContentItemId().equals(article.getId()))
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Sentence " + request.sentenceId() + " not found in article " + article.getId()));
-        String surfaceForm = request.surfaceForm().strip();
-        if (!ReaderService.containsWord(sentence.getText(), surfaceForm)) {
-            throw new InvalidRequestException("'" + surfaceForm + "' does not occur in sentence " + sentence.getId());
-        }
-        VocabularyItem item = item(request, article, surfaceForm);
+        Picked picked = pick(request);
+        ContentItem article = picked.article();
+        VocabularyItem item = picked.item();
+        String surfaceForm = picked.surfaceForm();
+        // The word may not be in the original sentence when it was saved from the easier version: link none then.
+        ContentSentence source = request.easierKey() == null ? picked.sentence() : null;
+        Long sourceId = source == null ? null : source.getId();
         if (progress.findByUserIdAndVocabularyItemId(userId, item.getId()).isPresent()) {
             throw conflict(item);
         }
 
         // The same key ReaderService.word -> ExplainService.wordMeaning used when the learner looked the word up.
         String meaningKey = explain.wordMeaningKey(new ExplainService.WordInput(article.getId(),
-                article.getOriginalLang(), sentence.getId(), sentence.getText(), surfaceForm),
+                article.getOriginalLang(), picked.sentence().getId(), picked.shownText(), surfaceForm),
                 reader.learner(userId, article));
         try {
             VocabularyProgress saved = progress.saveAndFlush(new VocabularyProgress(userId, item.getId(), Instant.now(),
-                    article.getId(), sentence.getId(), surfaceForm, meaningKey));
+                    article.getId(), sourceId, surfaceForm, meaningKey));
             WordMeaning meaning = explain.cachedWordMeanings(List.of(meaningKey)).get(meaningKey);
             return new VocabularyWord(saved.getId(), item.getId(), item.getLang(), item.getLemma(), item.getPos(),
-                    surfaceForm, article.getId(), article.getTitle(), sentence.getId(), sentence.getText(), meaning, null,
+                    surfaceForm, article.getId(), article.getTitle(), sourceId,
+                    source == null ? null : source.getText(), meaning, null,
                     saved.getEase(),
                     saved.getIntervalDays(), saved.getRepetitions(), saved.getDueAt(), null, true, Instant.now(),
                     nextReview(saved.getEase(), saved.getIntervalDays(), saved.getRepetitions()));
         } catch (DataIntegrityViolationException ex) { // saved by a parallel request
             throw conflict(item);
         }
+    }
+
+    private record Picked(ContentItem article, ContentSentence sentence, String shownText, String surfaceForm,
+                          VocabularyItem item) {}
+
+    private Picked pick(SaveWordRequest request) {
+        ContentItem article = reader.readable(request.sourceContentItemId());
+        ContentSentence sentence = sentences.findById(request.sentenceId())
+                .filter(s -> s.getContentItemId().equals(article.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Sentence " + request.sentenceId() + " not found in article " + article.getId()));
+        String shown = reader.shownText(sentence, request.easierKey());
+        String surfaceForm = request.surfaceForm().strip();
+        if (!ReaderService.containsWord(shown, surfaceForm)) {
+            throw new InvalidRequestException("'" + surfaceForm + "' does not occur in sentence " + sentence.getId());
+        }
+        return new Picked(article, sentence, shown, surfaceForm, item(request, article, surfaceForm));
+    }
+
+    /**
+     * The learner says they know this word: it is scheduled like a learned word (KnownWords counts it as known from
+     * now on) and comes back once after that interval to confirm. Errors as in {@link #save}, except 409.
+     */
+    @Transactional
+    public void markKnown(UUID userId, SaveWordRequest request) {
+        Picked picked = pick(request);
+        Instant now = Instant.now();
+        VocabularyProgress word = progress.findByUserIdAndVocabularyItemId(userId, picked.item().getId())
+                .orElseGet(() -> new VocabularyProgress(userId, picked.item().getId(), now, picked.article().getId(),
+                        request.easierKey() == null ? picked.sentence().getId() : null, picked.surfaceForm(), null));
+        if (word.getIntervalDays() < KnownWords.LEARNED_INTERVAL_DAYS) {
+            word.recordReview(word.getEase(), KnownWords.LEARNED_INTERVAL_DAYS, Math.max(word.getRepetitions(), 3),
+                    now.plus(KnownWords.LEARNED_INTERVAL_DAYS, ChronoUnit.DAYS), word.getLastReviewedAt());
+        }
+        progress.save(word);
     }
 
     /**

@@ -25,7 +25,7 @@ public class KnownWords {
     /** The same threshold the app uses for "mastered". */
     public static final int LEARNED_INTERVAL_DAYS = 21;
 
-    private static final String KNOWN = """
+    static final String KNOWN = """
             ((vi.frequency_rank IS NOT NULL AND vi.frequency_rank <= :maxRank)
              OR EXISTS (SELECT 1 FROM vocabulary_progress vp
                         WHERE vp.user_id = :userId AND vp.vocabulary_item_id = vi.id
@@ -98,7 +98,7 @@ public class KnownWords {
         return (int) Math.round(100.0 * known / totalWords);
     }
 
-    private static MapSqlParameterSource params(UUID userId, CefrLevel level) {
+    static MapSqlParameterSource params(UUID userId, CefrLevel level) {
         return new MapSqlParameterSource().addValue("userId", userId).addValue("maxRank", maxKnownRank(level))
                 .addValue("learnedDays", LEARNED_INTERVAL_DAYS);
     }

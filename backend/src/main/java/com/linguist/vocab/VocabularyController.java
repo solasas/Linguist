@@ -38,6 +38,13 @@ class VocabularyController {
         return ResponseEntity.created(URI.create("/api/vocabulary/" + saved.id())).body(saved);
     }
 
+    /** "I know this word": it no longer counts as new in articles → 204. */
+    @PostMapping("/known")
+    ResponseEntity<Void> known(CurrentUser user, @Valid @RequestBody SaveWordRequest request) {
+        vocabulary.markKnown(user.id(), request);
+        return ResponseEntity.noContent().build();
+    }
+
     /** GET /api/vocabulary?status=DUE|ALL (default ALL)&lang=de (default: every language). */
     @GetMapping
     VocabularyList list(CurrentUser user, @RequestParam(defaultValue = "ALL") Status status,

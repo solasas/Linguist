@@ -14,6 +14,8 @@ import com.linguist.ai.ReaderAiDtos.SentenceExplanation;
 import com.linguist.ai.ReaderAiDtos.WordMeaning;
 import com.linguist.auth.CurrentUser;
 import com.linguist.reader.ReaderDtos.ArticleView;
+import com.linguist.reader.ReaderDtos.EasierRequest;
+import com.linguist.reader.ReaderDtos.EasierView;
 import com.linguist.reader.ReaderDtos.ExplainSentenceRequest;
 import com.linguist.reader.ReaderDtos.WordRequest;
 
@@ -42,6 +44,12 @@ class ArticleController {
     @PostMapping("/word")
     WordMeaning word(CurrentUser user, @PathVariable long id, @Valid @RequestBody WordRequest request) {
         return reader.word(user.id(), id, request);
+    }
+
+    /** Easier versions of up to 6 sentences marked tooHard, fitted to the words this learner knows. */
+    @PostMapping("/easier")
+    EasierView easier(CurrentUser user, @PathVariable long id, @Valid @RequestBody EasierRequest request) {
+        return new EasierView(reader.easier(user.id(), id, request.sentenceIds()));
     }
 
     @GetMapping("/summary")

@@ -63,6 +63,10 @@ mvn spring-boot:run
 - `POST /api/articles/{id}/explain-sentence` — `{"sentenceId":123}` → translation, explanation, key words, grammar note
 - `POST /api/articles/{id}/word` — `{"surfaceForm":"Preise","sentenceId":123}` → lemma, part of speech, gender,
   meaning in context, example, CEFR level (400 if the word is not in that sentence)
+- `POST /api/articles/{id}/easier` — `{"sentenceIds":[1,2]}` (up to 6 marked `tooHard`) → easier versions fitted to the
+  words this learner knows; a sentence without a good one is left out. Plain code picks the sentences (`EasierReading`)
+  and checks the rewrites (`SentenceSimplifier`, `NewWordFinder`); a second model call checks the meaning.
+- `POST /api/vocabulary/known` — "I know this word": same body as saving a word; it no longer counts as new
 - `GET /api/articles/{id}/summary` — summary in the explanation language + simplified version in the article's language
 - Reader answers use the learner's explanation language and their level in the article's language (else the
   article's estimate). They are cached in `llm_cache`, so a repeated request never calls the model again; an

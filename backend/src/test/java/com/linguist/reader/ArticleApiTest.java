@@ -43,6 +43,7 @@ import com.linguist.ai.ReaderAiDtos.Example;
 import com.linguist.ai.ReaderAiDtos.KeyWord;
 import com.linguist.ai.ReaderAiDtos.SentenceExplanation;
 import com.linguist.ai.ReaderAiDtos.WordMeaning;
+import com.linguist.ai.SentenceSimplifier;
 
 /** Reader endpoints through the real security chain, database and llm_cache; only the models are mocked. */
 @SpringBootTest
@@ -256,5 +257,53 @@ class ArticleApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.summary").value("Train prices rise."))
                 .andExpect(jsonPath("$.simplifiedVersion").value("Die Bahn wird teurer."));
+    }
+
+    @Test
+    void easierSentencesCanBeReadTappedSavedAndMarkedKnown() throws Exception {
+        postJson(userId, "/api/articles/" + articleId + "/easier", "{\"sentenceIds\":[]}").andExpect(status().isBadRequest());
+        // "Kunden sind verärgert.": 1 new word in 3; the other sentences have none
+        TestData.word(jdbc, articleId, 2, "verärgert", "ADJ", 30_000, "verärgert");
+        TestData.word(jdbc, articleId, 2, "kunde", "NOUN", 500, "Kunden");
+        jdbc.update("INSERT INTO vocabulary_items (lang, lemma, pos, frequency_rank) VALUES ('de', 'böse', 'ADJ', 25000) "
+                + "ON CONFLICT DO NOTHING"); // the first rewrite is no easier
+        mvc.perform(as(userId, get("/api/articles/" + articleId)))
+                .andExpect(jsonPath("$.sentences[0].tooHard").value(false))
+                .andExpect(jsonPath("$.sentences[2].tooHard").value(true));
+
+        ChatClient.CallResponseSpec model = modelCall(); // one deep stub for all three answers
+        when(model.entity(SentenceSimplifier.Rewrites.class)).thenReturn(new SentenceSimplifier.Rewrites(
+                List.of(new SentenceSimplifier.Rewrite(1, "Die Kunden sind böse."))),
+                new SentenceSimplifier.Rewrites(List.of(new SentenceSimplifier.Rewrite(1, "Die Kunden sind teurer."))));
+        when(model.entity(SentenceSimplifier.MeaningCheck.class))
+                .thenReturn(new SentenceSimplifier.MeaningCheck(List.of(
+                        new SentenceSimplifier.Verdict(1, "Customers are angry.", "Customers are angry.", "same"))));
+        String body = postJson(userId, "/api/articles/" + articleId + "/easier",
+                "{\"sentenceIds\":[%d,%d]}".formatted(sentenceIds[0], sentenceIds[2])).andExpect(status().isOk())
+                .andExpect(jsonPath("$.sentences.length()").value(1))
+                .andExpect(jsonPath("$.sentences[0].sentenceId").value(sentenceIds[2]))
+                .andExpect(jsonPath("$.sentences[0].text").value("Die Kunden sind teurer."))
+                .andExpect(jsonPath("$.sentences[0].newWords.length()").value(0))
+                .andReturn().getResponse().getContentAsString();
+        String key = com.jayway.jsonpath.JsonPath.read(body, "$.sentences[0].easierKey");
+
+        when(model.entity(WordMeaning.class)).thenReturn(WORD);
+        String word = "\"surfaceForm\":\"teurer\",\"sentenceId\":" + sentenceIds[2];
+        postJson(userId, "/api/articles/" + articleId + "/word", "{" + word + "}").andExpect(status().isBadRequest());
+        postJson(userId, "/api/articles/" + articleId + "/word", "{" + word + ",\"easierKey\":\"" + key + "\"}")
+                .andExpect(status().isOk());
+        postJson(userId, "/api/articles/" + articleId + "/word",
+                "{" + word + ",\"easierKey\":\"" + "0".repeat(64) + "\"}").andExpect(status().isNotFound());
+        postJson(userId, "/api/vocabulary", "{\"surfaceForm\":\"Kunden\",\"lemma\":\"Kunde\",\"sentenceId\":"
+                + sentenceIds[2] + ",\"sourceContentItemId\":" + articleId + ",\"easierKey\":\"" + key + "\"}")
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.meaning").doesNotExist());
+
+        String known = "{\"surfaceForm\":\"verärgert\",\"sentenceId\":" + sentenceIds[2]
+                + ",\"sourceContentItemId\":" + articleId + "}";
+        postJson(userId, "/api/vocabulary/known", known).andExpect(status().isNoContent());
+        postJson(userId, "/api/vocabulary/known", known).andExpect(status().isNoContent()); // again: no conflict
+        mvc.perform(as(userId, get("/api/articles/" + articleId)))
+                .andExpect(jsonPath("$.sentences[2].newWords.length()").value(0))
+                .andExpect(jsonPath("$.sentences[2].tooHard").value(false));
     }
 }

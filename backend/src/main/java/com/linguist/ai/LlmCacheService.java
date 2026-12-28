@@ -83,11 +83,23 @@ public class LlmCacheService {
         misses.incrementAndGet();
         count(operation, "miss");
         T value = compute.get();
+        store(key, operation, model, value);
+        return value;
+    }
+
+    /** Counts lookups made with {@link #findAll} by a caller that then generates the missing answers itself. */
+    public void recordLookups(String operation, int hit, int missed) {
+        hits.addAndGet(hit);
+        misses.addAndGet(missed);
+        meters.counter(CACHE_METRIC, "operation", operation, "result", "hit").increment(hit);
+        meters.counter(CACHE_METRIC, "operation", operation, "result", "miss").increment(missed);
+    }
+
+    public void store(String key, String operation, String model, Object value) {
         jdbc.update("""
                 INSERT INTO llm_cache (cache_key, operation, value, model) VALUES (?, ?, CAST(? AS jsonb), ?)
                 ON CONFLICT (cache_key) DO UPDATE SET value = EXCLUDED.value, model = EXCLUDED.model, created_at = now()
                 """, key, operation, json.writeValueAsString(value), model);
-        return value;
     }
 
     /** Cached values for these keys (missing or unreadable ones are left out); never generates anything. */

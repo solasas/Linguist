@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
@@ -20,13 +21,15 @@ public final class VocabularyDtos {
      * POST /api/vocabulary. surfaceForm: the word as written in the sentence (finds the cached meaning).
      * vocabularyItemId is optional: without it the server uses the pipeline's item for that word form in the
      * article, else the item with lemma (the lemma the reader showed) in the article's language.
+     * easierKey: set when the word is from the easier version of the sentence. Also the body of POST /api/vocabulary/known.
      */
     public record SaveWordRequest(
             @NotNull @Positive Long sourceContentItemId,
             @NotNull @Positive Long sentenceId,
             @NotBlank @Size(max = 100) String surfaceForm,
             @Positive Long vocabularyItemId,
-            @Size(max = 100) String lemma) {}
+            @Size(max = 100) String lemma,
+            @Pattern(regexp = "[0-9a-f]{64}") String easierKey) {}
 
     /** POST /api/vocabulary/{id}/review: 0–5 (SM-2). */
     public record ReviewRequest(@NotNull @Min(0) @Max(5) Integer grade) {}

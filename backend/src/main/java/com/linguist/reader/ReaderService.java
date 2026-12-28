@@ -28,7 +28,9 @@ import com.linguist.profile.CefrLevel;
 import com.linguist.profile.ProfileService;
 import com.linguist.vocab.KnownWords;
 import com.linguist.profile.ProfileService.ReadingPreferences;
+import com.linguist.ai.SentenceSimplifier;
 import com.linguist.reader.ReaderDtos.ArticleView;
+import com.linguist.reader.ReaderDtos.EasierSentenceView;
 import com.linguist.reader.ReaderDtos.SentenceView;
 import com.linguist.reader.ReaderDtos.WordSpan;
 import com.linguist.reader.ReaderDtos.SourceView;
@@ -48,10 +50,14 @@ public class ReaderService {
     private final ExplainService explain;
     private final ArticleViewRepository views;
     private final KnownWords knownWords;
+    private final EasierReading easierReading;
+    private final SentenceSimplifier simplifier;
 
     public ReaderService(ContentItemRepository items, ContentSentenceRepository sentences,
                          ProfileService profiles, ExplainService explain, ArticleViewRepository views,
-                         KnownWords knownWords) {
+                         KnownWords knownWords, EasierReading easierReading, SentenceSimplifier simplifier) {
+        this.easierReading = easierReading;
+        this.simplifier = simplifier;
         this.views = views;
         this.knownWords = knownWords;
         this.items = items;
@@ -70,14 +76,35 @@ public class ReaderService {
         views.record(userId, id);
         Map<Long, List<KnownWords.Span>> newWords =
                 knownWords.newWordSpans(userId, CefrLevel.valueOf(learner(userId, item).level()), id);
+        List<ContentSentence> all = sentences.findByContentItemIdOrderByPositionAsc(id);
+        Set<Long> tooHard = EasierReading.tooHard(all, newWords);
         return new ArticleView(item.getId(), item.getTitle(), item.getUrl(), item.getOriginalLang(),
                 new SourceView(item.getSource().getId(), item.getSource().getName()),
                 item.getPublishedAt(), item.getCefrEstimate(),
-                sentences.findByContentItemIdOrderByPositionAsc(id).stream()
+                all.stream()
                         .map(s -> new SentenceView(s.getId(), s.getPosition(), s.getText(),
                                 newWords.getOrDefault(s.getId(), List.of()).stream()
-                                        .map(w -> new WordSpan(w.start(), w.end())).toList()))
+                                        .map(w -> new WordSpan(w.start(), w.end())).toList(),
+                                tooHard.contains(s.getId())))
                         .toList());
+    }
+
+    /** Easier versions of these sentences for this learner (EasierReading). */
+    public List<EasierSentenceView> easier(UUID userId, long articleId, List<Long> sentenceIds) {
+        ContentItem item = readable(articleId);
+        return easierReading.easier(userId, item, learner(userId, item), sentenceIds);
+    }
+
+    /** The sentence as the learner sees it: the original, or the easier version easierKey stands for. */
+    public String shownText(ContentSentence sentence, String easierKey) {
+        if (easierKey == null) {
+            return sentence.getText();
+        }
+        String easier = simplifier.find(easierKey, sentence.getId());
+        if (easier == null) {
+            throw new ResourceNotFoundException("No such easier version of sentence " + sentence.getId());
+        }
+        return easier;
     }
 
     public SentenceExplanation explainSentence(UUID userId, long articleId, long sentenceId) {
@@ -93,7 +120,7 @@ public class ReaderService {
     public WordMeaning word(UUID userId, long articleId, WordRequest request) {
         ContentItem item = readable(articleId);
         List<ContentSentence> all = sentences.findByContentItemIdOrderByPositionAsc(articleId);
-        String sentence = all.get(indexOf(all, request.sentenceId(), articleId)).getText();
+        String sentence = shownText(all.get(indexOf(all, request.sentenceId(), articleId)), request.easierKey());
         String surfaceForm = request.surfaceForm().strip();
         if (!containsWord(sentence, surfaceForm)) {
             throw new InvalidRequestException("'" + surfaceForm + "' does not occur in sentence " + request.sentenceId());
