@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/hindi_english.dart';
 import '../../../core/widgets/hindi_text.dart';
 import '../../../design/design.dart';
 import '../tokenizer.dart';
@@ -84,10 +85,13 @@ class _SentenceTextState extends ConsumerState<SentenceText> {
         continue;
       }
       final recognizer = _recognizers[word++];
+      final shown = ref.shown(token.text, sentence: word == 1);
+      // "news" or "BBC" in English letters is nothing new to learn
+      final english = shown != token.text && englishSpelling(token.text) != null;
       final TextStyle? style;
       if (token.text == widget.tappedWord) {
         style = const TextStyle(backgroundColor: Signal.signal, color: Signal.ink);
-      } else if (_isNew(start, offset)) {
+      } else if (!english && _isNew(start, offset)) {
         style = const TextStyle(
           color: Signal.text,
           decoration: TextDecoration.underline,
@@ -97,7 +101,7 @@ class _SentenceTextState extends ConsumerState<SentenceText> {
       } else {
         style = null;
       }
-      spans.add(TextSpan(text: ref.shown(token.text), recognizer: recognizer, style: style));
+      spans.add(TextSpan(text: shown, recognizer: recognizer, style: style));
     }
     return GestureDetector(
       onLongPress: widget.onLongPress,

@@ -6,12 +6,12 @@ void main() {
     // the unwritten "a"
     'किसान': 'kisaan', 'सरकार': 'sarkaar', 'सरकारी': 'sarkaari', 'नमक': 'namak', 'नमकीन': 'namkeen', 'जनता': 'janta',
     'योजना': 'yojna', 'समझना': 'samajhna', 'राजनीति': 'raajneeti', 'बुधवार': 'budhvaar', 'अदालत': 'adaalat',
-    'भारत': 'bhaarat', 'लगभग': 'lagbhag', 'बचपन': 'bachpan', 'शहर': 'shehar', 'न': 'na', 'गई': 'gayi', 'कई': 'kai',
+    'भारत': 'Bharat', 'लगभग': 'lagbhag', 'बचपन': 'bachpan', 'शहर': 'shehar', 'न': 'na', 'गई': 'gayi', 'कई': 'kai',
     // clusters keep it
     'मित्र': 'mitra', 'राज्य': 'raajya', 'भारतीय': 'bhaartiya', 'धर्म': 'dharm', 'प्रधानमंत्री': 'pradhaanmantri',
-    'नमस्ते': 'namaste', 'क्या': 'kya', 'स्कूल': 'skool',
+    'नमस्ते': 'namaste', 'क्या': 'kya', 'स्कूल': 'school',
     // nasal vowels
-    'हैं': 'hain', 'में': 'mein', 'मुंबई': 'mumbai', 'हिंदी': 'hindi', 'हिन्दी': 'hindi', 'किसानों': 'kisaanon',
+    'हैं': 'hain', 'में': 'mein', 'मुंबई': 'Mumbai', 'हिंदी': 'hindi', 'हिन्दी': 'hindi', 'किसानों': 'kisaanon',
     'पाँच': 'paanch', 'नवंबर': 'navambar',
     'हाँ': 'haan', 'हूँ': 'hoon', 'नहीं': 'nahin', 'नेताओं': 'netaon',
     // vowels next to each other
@@ -19,12 +19,26 @@ void main() {
     // everyday spellings the rules don't give
     'यह': 'yeh', 'वह': 'woh', 'पहले': 'pehle',
     // dotted letters
-    'पढ़ना': 'padhna', 'लड़की': 'ladki', 'ज़रूरत': 'zaroorat', 'फ़ैसला': 'faisla', 'डॉक्टर': 'doktar',
+    'पढ़ना': 'padhna', 'लड़की': 'ladki', 'ज़रूरत': 'zaroorat', 'फ़ैसला': 'faisla', 'डॉक्टर': 'doctor',
     'ज्ञान': 'gyaan', 'दुःख': 'duhkh',
   };
   for (final e in words.entries) {
     test('${e.key} is ${e.value}', () => expect(romanize(e.key), e.value));
   }
+
+  test('English words, initials and names get their usual spelling', () {
+    expect(romanize('यूपी में टीचर भर्ती के कैंडिडेट्स'), 'UP mein teacher bharti ke candidates');
+    expect(romanize('सीएम योगी बाराबंकी पहुंचे'), 'CM Yogi Barabanki pahunche');
+    expect(romanize('बीबीसी न्यूज़, एफआईआर, डब्ल्यूएचओ'), 'BBC news, FIR, WHO');
+    expect(romanize('न्यू\u095B'), isNotEmpty);
+    expect(romanize('न्यूज\u093C'), romanize('न्यू\u095B')); // both ways of writing the dot
+  });
+
+  test('Hindi words that look like letters or names stay Hindi', () {
+    expect(romanize('वह आई'), 'woh aayi');
+    expect(romanize('बीवी के साथ'), 'beevi ke saath');
+    expect(romanize('कमल का फूल'), 'kamal ka phool');
+  });
 
   test('letters with a dot below read the same as one or two characters', () {
     expect(romanize('\u095D'), romanize('\u0922\u093C'));
