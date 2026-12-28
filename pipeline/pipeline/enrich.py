@@ -172,6 +172,8 @@ def analyze_hindi(text: str, thresholds: Sequence[float] = DEFAULT_CEFR_THRESHOL
             lemma = hindi.lemma(word, ranks)
             if word in hindi.stop_words() or lemma in hindi.stop_words() or lemma not in ranks:
                 continue
+            if hindi.is_name(word) or hindi.is_name(lemma):
+                continue
             if hindi.letters(word) > 1 and lemma not in seen:
                 seen.add(lemma)
                 data.words.append(VocabWord(word, lemma, hindi.POS_UNKNOWN, match.start(), match.end()))

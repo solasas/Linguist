@@ -4,15 +4,18 @@
     and at line breaks; titles and initials ("डॉ. सिंह", "पी. चिदंबरम") do not end one;
   - words are runs of Devanagari letters with their vowel signs;
   - vocabulary skips stop words (spaCy's list plus auxiliaries) and words missing from wordfreq's Hindi list:
-    without part-of-speech tags those are mostly names, which German and French skip as proper nouns
-    (names famous enough to be in that list still count as words);
+    without part-of-speech tags those are mostly names, which German and French skip as proper nouns;
+    well-known names in that list are skipped by hindi_names.tsv (Hindi has no capital letters to go by);
+    names that are also ordinary words, like कमल "lotus", are left out of it on purpose;
   - the lemma undoes only regular plural endings, and only when the result is itself a known word. Other
     forms (verbs above all) stay as written, so two forms of a verb are two vocabulary items.
 """
 
 import re
+import unicodedata
 from collections.abc import Container
 from functools import lru_cache
+from pathlib import Path
 
 # Universal POS tag "X" = not determined.
 POS_UNKNOWN = "X"
@@ -42,6 +45,21 @@ _PLURALS = (("ियों", "ी"), ("ियों", "ि"), ("ियां", "
 def stop_words() -> frozenset[str]:
     from spacy.lang.hi.stop_words import STOP_WORDS
     return frozenset(STOP_WORDS) | _AUXILIARIES
+
+
+@lru_cache(maxsize=1)
+def names() -> frozenset[str]:
+    """Well-known people and places, without the dot below (sites write names both ways)."""
+    lines = (Path(__file__).parent / "hindi_names.tsv").read_text(encoding="utf-8").splitlines()
+    return frozenset(_plain(line.split("\t")[0]) for line in lines if line)
+
+
+def is_name(word: str) -> bool:
+    return _plain(word) in names()
+
+
+def _plain(word: str) -> str:
+    return unicodedata.normalize("NFD", word).replace("\u093C", "")
 
 
 def sentence_spans(text: str) -> list[tuple[int, int]]:

@@ -51,6 +51,14 @@ def test_analyze_links_each_word_once_with_offsets_and_skips_stop_words_and_name
         assert (NEWS + " रुबेल बेनापोल गए।")[s.char_start:s.char_end] == s.text
 
 
+def test_well_known_names_are_not_vocabulary_but_ordinary_words_that_are_also_names_are():
+    analysis = analyze("मुख्यमंत्री योगी रविवार को बाराबंकी पहुंचे। अख़िलेश यादव ने कमल का फूल दिखाया।", "hi")
+    lemmas = {w.lemma for s in analysis.sentences for w in s.words}
+    assert not {"योगी", "बाराबंकी", "यादव"} & lemmas
+    assert {"मुख्यमंत्री", "रविवार", "कमल", "फूल"} <= lemmas
+    assert hindi.is_name(normalize_text("ख़ान")) and hindi.is_name("खान")
+
+
 def test_harder_hindi_scores_higher():
     assert analyze(NEWS, "hi").difficulty > analyze(EASY, "hi").difficulty
 
