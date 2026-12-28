@@ -8,14 +8,36 @@ import '../feed/feed_controller.dart';
 import '../feed/widgets/feed_empty_view.dart';
 import '../feed/widgets/feed_list.dart';
 import '../progress/progress_repository.dart';
+import 'greeting.dart';
 import 'widgets/today_header.dart';
 
 /// Today tab: greeting, today's figures and the personalized stories, with pull to refresh and paging.
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _visible = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Tickers stop when another tab or page covers this one: the learner has moved on, so the greeting is over.
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (_visible && !visible) {
+      final greeting = ref.read(greetingProvider.notifier);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) greeting.dismiss();
+      });
+    }
+    _visible = visible;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final feed = ref.watch(feedControllerProvider);
     final controller = ref.read(feedControllerProvider.notifier);
     return Scaffold(
@@ -24,8 +46,9 @@ class HomeScreen extends ConsumerWidget {
         child: RefreshIndicator(
           onRefresh: () {
             ref.invalidate(progressProvider);
+            final greeting = ref.read(greetingProvider.notifier);
             return refreshKeepingContent(context, controller.refresh,
-                fallback: "Couldn't refresh your stories. Please try again.");
+                fallback: "Couldn't refresh your stories. Please try again.").whenComplete(greeting.dismiss);
           },
           child: switch (feed) {
             AsyncData(:final value) when value.articles.isNotEmpty =>

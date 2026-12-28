@@ -138,7 +138,7 @@ void main() {
     expect(find.textContaining('Your answer: —'), findsOneWidget);
 
     await tap(tester, 'back-to-feed');
-    expect(find.byKey(const Key('greeting')), findsOneWidget);
+    expect(find.byKey(const Key('home-streak')), findsOneWidget);
   });
 
   testWidgets('a lesson that fails to generate can be retried', (tester) async {

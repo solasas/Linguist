@@ -46,7 +46,7 @@ void main() {
     expect(find.text('Read Hindi'), findsOneWidget);
     await tap(tester, 'language-save');
 
-    expect(find.byKey(const Key('greeting')), findsOneWidget);
+    expect(find.byKey(const Key('home-streak')), findsOneWidget);
     expect(feed.requests, ['de:0', 'hi:0']);
     expect(progress.loads.last.$1, 'hi');
     await tap(tester, 'nav-vocabulary');

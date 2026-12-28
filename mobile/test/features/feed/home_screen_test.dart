@@ -61,6 +61,26 @@ void main() {
     expect(find.byKey(const Key('open-profile')), findsOneWidget);
   });
 
+  testWidgets('the greeting goes after a refresh and stays away', (tester) async {
+    await start(tester, FakeFeedRepository(total: 1));
+    expect(find.byKey(const Key('greeting')), findsOneWidget);
+
+    await tester.fling(find.text('Article 1'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('greeting')), findsNothing);
+    expect(find.byKey(const Key('home-streak')), findsOneWidget);
+  });
+
+  testWidgets('the greeting goes when the learner opens another tab', (tester) async {
+    await start(tester, FakeFeedRepository(total: 1));
+    await tester.tap(find.byKey(const Key('nav-vocabulary')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('nav-home')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-streak')), findsOneWidget);
+    expect(find.byKey(const Key('greeting')), findsNothing);
+  });
+
   testWidgets('shows a spinner while loading', (tester) async {
     final feed = SlowFeed();
     await tester.pumpWidget(app(profiles: FakeProfileRepository(stored: learner), feed: feed));

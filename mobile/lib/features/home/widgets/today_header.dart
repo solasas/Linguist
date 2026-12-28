@@ -8,11 +8,12 @@ import '../../../core/labels.dart';
 import '../../../design/design.dart';
 import '../../onboarding/profile_repository.dart';
 import '../../progress/progress_repository.dart';
+import '../greeting.dart';
 
 /// "Good morning", "Good afternoon" or "Good evening" for the local hour.
 String partOfDay(DateTime now) => now.hour < 12 ? 'Good morning' : (now.hour < 18 ? 'Good afternoon' : 'Good evening');
 
-/// Wordmark, date and language, profile button, greeting and the Today / Practise / Streak strip.
+/// Wordmark, date and language, profile button, greeting (see [greetingProvider]) and the Today / Practise / Streak strip.
 class TodayHeader extends ConsumerWidget {
   const TodayHeader({super.key});
 
@@ -20,7 +21,7 @@ class TodayHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider).value;
     final progress = ref.watch(progressProvider).value;
-    final now = DateTime.now();
+    final now = ref.watch(clockProvider)();
     final name = profile?.displayName;
     final goal = progress?.dailyGoalMinutes ?? profile?.dailyGoalMinutes ?? 10;
     final minutes = progress?.todayMinutes ?? 0;
@@ -40,8 +41,17 @@ class TodayHeader extends ConsumerWidget {
         ),
       ]),
       const SizedBox(height: 20),
-      Text(name == null ? partOfDay(now) : '${partOfDay(now)}, $name', key: const Key('greeting'), style: Typo.greeting),
-      const SizedBox(height: 4),
+      AnimatedSize(
+        duration: const Duration(milliseconds: 200),
+        alignment: Alignment.topLeft,
+        child: ref.watch(greetingProvider)
+            ? Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(name == null ? partOfDay(now) : '${partOfDay(now)}, $name',
+                    key: const Key('greeting'), style: Typo.greeting),
+              )
+            : const SizedBox(width: double.infinity),
+      ),
       Label([dateline(now), if (profile != null) languageName(profile.targetLanguage)].join(' · ')),
       const SizedBox(height: 22),
       StatStrip(cells: [
