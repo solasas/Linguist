@@ -92,6 +92,20 @@ public class ProfileService {
         return profiles.findById(userId).map(ProfileService::view).orElseThrow();
     }
 
+    /** The learner's choice to have their taps recorded (off by default). Off deletes everything recorded so far. */
+    @Transactional
+    public ProfileView setTapSharing(CurrentUser currentUser, boolean enabled) {
+        LearnerProfile profile = profiles.findById(currentUser.id())
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found"));
+        profile.shareTaps(enabled, Instant.now());
+        profiles.saveAndFlush(profile); // locks the row first, so ReadingLog cannot add rows after the delete
+        if (!enabled) {
+            profiles.deleteWordTaps(currentUser.id());
+            profiles.deleteSentencesSeen(currentUser.id());
+        }
+        return view(profile);
+    }
+
     /** Adds a target language. 409 if the learner already studies it. */
     public LanguageView addLanguage(CurrentUser currentUser, AddLanguageRequest request) {
         checkSupported(request.targetLanguage(), properties.languages().target(), "targetLanguage");
@@ -211,7 +225,8 @@ public class ProfileService {
 
     private static ProfileView view(LearnerProfile p) {
         return new ProfileView(p.getExplanationLang(), p.getInterfaceLang(), List.copyOf(p.getInterests()),
-                p.getDailyGoalMinutes(), p.getEmbeddingModel() != null, p.getDisplayName());
+                p.getDailyGoalMinutes(), p.getEmbeddingModel() != null, p.getDisplayName(),
+                p.getShareTapsSince() != null);
     }
 
     private static LanguageView view(LearnerLanguage l) {

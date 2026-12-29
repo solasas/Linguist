@@ -1,5 +1,6 @@
 package com.linguist.profile;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -37,6 +38,9 @@ public class LearnerProfile {
     @Column(name = "display_name")
     private String displayName;
 
+    @Column(name = "share_taps_since")
+    private Instant shareTapsSince;
+
     @Column(name = "embedding_model", insertable = false, updatable = false)
     private String embeddingModel;
 
@@ -53,6 +57,13 @@ public class LearnerProfile {
     public int getDailyGoalMinutes() { return dailyGoalMinutes; }
     public String getEmbeddingModel() { return embeddingModel; }
     public String getDisplayName() { return displayName; }
+
+    /** When the learner agreed to have their taps recorded for predictions; null = not agreed. */
+    public Instant getShareTapsSince() { return shareTapsSince; }
+
+    public void shareTaps(boolean share, Instant now) {
+        this.shareTapsSince = !share ? null : shareTapsSince == null ? now : shareTapsSince;
+    }
 
     /** null or blank clears it. */
     public void setDisplayName(String name) {

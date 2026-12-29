@@ -21,6 +21,7 @@ import com.linguist.profile.ProfileDtos.MeResponse;
 import com.linguist.profile.ProfileDtos.Options;
 import com.linguist.profile.ProfileDtos.ProfileRequest;
 import com.linguist.profile.ProfileDtos.ProfileView;
+import com.linguist.profile.ProfileDtos.TapSharingRequest;
 import com.linguist.profile.ProfileDtos.UpdateLanguageRequest;
 
 /** The signed-in learner. Every endpoint needs a Supabase access token. */
@@ -43,6 +44,12 @@ class MeController {
     @PutMapping("/profile")
     ProfileView saveProfile(CurrentUser user, @Valid @RequestBody ProfileRequest request) {
         return service.saveProfile(user, request);
+    }
+
+    /** Turns recording of looked-up words and sentences seen on or off. Off also deletes what was recorded. */
+    @PutMapping("/tap-sharing")
+    ProfileView setTapSharing(CurrentUser user, @Valid @RequestBody TapSharingRequest request) {
+        return service.setTapSharing(user, request.enabled());
     }
 
     @PostMapping("/languages")

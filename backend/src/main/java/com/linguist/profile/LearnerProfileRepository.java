@@ -30,6 +30,14 @@ public interface LearnerProfileRepository extends JpaRepository<LearnerProfile, 
             """, nativeQuery = true)
     Optional<InterestEmbedding> findInterestEmbedding(@Param("userId") UUID userId);
 
+    @Modifying
+    @Query(value = "DELETE FROM word_taps WHERE user_id = :userId", nativeQuery = true)
+    void deleteWordTaps(@Param("userId") UUID userId);
+
+    @Modifying
+    @Query(value = "DELETE FROM sentences_seen WHERE user_id = :userId", nativeQuery = true)
+    void deleteSentencesSeen(@Param("userId") UUID userId);
+
     interface InterestEmbedding {
         String getVector();
         String getModel();

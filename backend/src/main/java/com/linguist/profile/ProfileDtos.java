@@ -32,7 +32,11 @@ public final class ProfileDtos {
             List<String> interests,
             int dailyGoalMinutes,
             boolean personalized,
-            String displayName) {}
+            String displayName,
+            boolean shareTaps) {}
+
+    /** PUT /api/me/tap-sharing */
+    public record TapSharingRequest(@NotNull Boolean enabled) {}
 
     public record LanguageView(long id, String targetLanguage, CefrLevel cefrLevel, Instant addedAt) {}
 
