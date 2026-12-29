@@ -14,7 +14,8 @@ from sqlalchemy.engine import Engine
 from .config import Settings
 from .db import TAP_TABLES, SchemaNotReadyError, check_schema, make_engine
 from .embed import Embedder, NvidiaEmbedder, ProviderUnavailableError, embed
-from .enrich import enrich, relink
+from .enrich import enrich, load_nlp, relink
+from .genders import learn_genders, none_learned
 from .ingest import Fetcher, ingest, make_http_client
 from .taps import train_taps
 
@@ -51,6 +52,8 @@ def run(stages: list[str], settings: Settings, engine: Engine, embedder: Embedde
         done, failed = drain(lambda: enrich(engine, batch_size=settings.batch_size,
                                           thresholds=settings.cefr_thresholds))
         log.info("enrich: %d enriched, %d failed", done, failed)
+        if done or none_learned(engine):
+            learn_genders(engine, load_nlp)
         exit_code |= 1 if failed else 0
 
     if "embed" in stages:

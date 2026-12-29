@@ -7,7 +7,7 @@ from enum import StrEnum
 
 from sqlalchemy import (
     BigInteger, Boolean, Column, DateTime, Float, ForeignKey, Integer, MetaData, String, Table, Text,
-    create_engine, inspect,
+    create_engine, inspect, text,
 )
 from sqlalchemy.dialects.postgresql import JSON, JSONB, UUID
 from sqlalchemy.engine import Engine
@@ -65,6 +65,7 @@ vocabulary_items = Table(
     Column("lemma", Text, nullable=False),
     Column("pos", String(8), nullable=False),
     Column("frequency_rank", Integer),
+    Column("gender", String(9)),  # nouns only, see genders.py; NULL = unknown
 )
 
 content_vocabulary = Table(
@@ -131,6 +132,17 @@ def missing_tables(engine: Engine, extra: frozenset[str] = frozenset()) -> set[s
     return set(EXPECTED_TABLES | extra) - set(inspect(engine).get_table_names())
 
 
+def missing_columns(engine: Engine) -> set[str]:
+    """Columns the pipeline uses that an older schema does not have yet (missing tables are not listed)."""
+    with engine.connect() as conn:
+        rows = conn.execute(text("SELECT table_name, column_name FROM information_schema.columns "
+                                 "WHERE table_schema = current_schema()")).all()
+    found = {(row.table_name, row.column_name) for row in rows}
+    tables = {table for table, _ in found}
+    return {f"{table.name}.{column.name}" for table in metadata.sorted_tables if table.name in tables
+            for column in table.columns if (table.name, column.name) not in found}
+
+
 def check_schema(engine: Engine, extra: frozenset[str] = frozenset()) -> None:
     """Fail fast, with instructions, when the backend has not created the schema yet."""
     missing = missing_tables(engine, extra)
@@ -139,4 +151,9 @@ def check_schema(engine: Engine, extra: frozenset[str] = frozenset()) -> None:
             f"Database is missing tables: {', '.join(sorted(missing))}. "
             "The backend's Flyway migrations create them: start the database "
             "(`docker compose up -d db`) and run the backend once (`cd backend && mvn spring-boot:run`)."
+        )
+    if outdated := missing_columns(engine):
+        raise SchemaNotReadyError(
+            f"Database is missing columns: {', '.join(sorted(outdated))}. Restart the backend: its Flyway migrations "
+            "add them (`cd backend && mvn spring-boot:run`)."
         )
