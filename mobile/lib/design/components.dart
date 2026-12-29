@@ -2,19 +2,58 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// "linguist." with a signal-yellow dot.
+/// The logo's symbol: an "L" that ends in a speech bubble's tail, with a dot for the word being said, on the yellow
+/// that marks new words. Same shape as the app icon (tool/make_icons.py).
+class LogoMark extends StatelessWidget {
+  const LogoMark({super.key, this.size = 28});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: const _LogoPainter());
+}
+
+class _LogoPainter extends CustomPainter {
+  const _LogoPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 1024);
+    canvas.drawRRect(RRect.fromLTRBR(0, 0, 1024, 1024, const Radius.circular(230)), Paint()..color = Signal.signal);
+    // the mark is 500 x 672 units, a little larger here than in the app icon because it is shown small
+    canvas.translate(512 - 250 * 1.15, 520 - 336 * 1.15);
+    canvas.scale(1.15);
+    final ink = Paint()..color = Signal.ink;
+    final letter = Path()
+      ..addPolygon(const [
+        Offset(18, 18), Offset(158, 18), Offset(158, 390), Offset(482, 390), //
+        Offset(482, 530), Offset(172, 530), Offset(18, 654),
+      ], true);
+    canvas.drawPath(letter, ink);
+    canvas.drawPath(
+        letter,
+        Paint() // rounds the outer corners
+          ..color = Signal.ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 36
+          ..strokeJoin = StrokeJoin.round);
+    canvas.drawCircle(const Offset(400, 152), 100, ink);
+  }
+
+  @override
+  bool shouldRepaint(_LogoPainter oldDelegate) => false;
+}
+
+/// The logo: the symbol and the name.
 class Wordmark extends StatelessWidget {
   const Wordmark({super.key});
 
   @override
-  Widget build(BuildContext context) => Text.rich(
-        TextSpan(children: [
-          const TextSpan(text: 'linguist'),
-          TextSpan(text: '.', style: Typo.wordmark.copyWith(color: Signal.signal)),
-        ]),
-        style: Typo.wordmark,
-        semanticsLabel: 'Linguist',
-      );
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        const LogoMark(),
+        const SizedBox(width: 9),
+        Text('linguist', style: Typo.wordmark, semanticsLabel: 'Linguist'),
+      ]);
 }
 
 /// Small quiet label over a section, e.g. "Minutes a day".
