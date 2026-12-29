@@ -33,6 +33,7 @@ import com.linguist.content.FeedService;
 import com.linguist.profile.CefrLevel;
 import com.linguist.profile.ProfileService;
 import com.linguist.vocab.KnownWords;
+import com.linguist.vocab.NounGenders;
 import com.linguist.vocab.TapPredictor;
 import com.linguist.vocab.TapPredictor.LikelyTap;
 import com.linguist.profile.ProfileService.ReadingPreferences;
@@ -66,16 +67,19 @@ public class ReaderService {
     private final TapPredictor predictor;
     private final ReadingLog readingLog;
     private final AiBudget budget;
+    private final NounGenders nounGenders;
     private final int preloadWords;
 
     public ReaderService(ContentItemRepository items, ContentSentenceRepository sentences,
                          ProfileService profiles, ExplainService explain, ArticleViewRepository views,
                          KnownWords knownWords, EasierReading easierReading, SentenceSimplifier simplifier,
                          FeedService feed, TapPredictor predictor, ReadingLog readingLog, AiBudget budget,
+                         NounGenders nounGenders,
                          @Value("${linguist.reader.preload-words}") int preloadWords) {
         this.predictor = predictor;
         this.readingLog = readingLog;
         this.budget = budget;
+        this.nounGenders = nounGenders;
         this.preloadWords = preloadWords;
         this.feed = feed;
         this.easierReading = easierReading;
@@ -181,8 +185,8 @@ public class ReaderService {
         if (!containsWord(sentence, surfaceForm)) {
             throw new InvalidRequestException("'" + surfaceForm + "' does not occur in sentence " + request.sentenceId());
         }
-        return explain.wordMeaning(new ExplainService.WordInput(articleId, item.getOriginalLang(),
-                request.sentenceId(), sentence, surfaceForm), learner(userId, item));
+        return nounGenders.apply(item.getOriginalLang(), explain.wordMeaning(new ExplainService.WordInput(articleId,
+                item.getOriginalLang(), request.sentenceId(), sentence, surfaceForm), learner(userId, item)));
     }
 
     public ArticleSummary summary(UUID userId, long articleId) {

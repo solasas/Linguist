@@ -2,11 +2,13 @@ package com.linguist.vocab;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -41,17 +43,19 @@ public class VocabularyService {
     private final ContentVocabularyRepository articleWords;
     private final VocabularyItemRepository items;
     private final VocabularyProgressRepository progress;
+    private final NounGenders nounGenders;
     private final Sm2Scheduler scheduler = new Sm2Scheduler();
 
     public VocabularyService(ReaderService reader, ExplainService explain, ContentSentenceRepository sentences,
                              ContentVocabularyRepository articleWords, VocabularyItemRepository items,
-                             VocabularyProgressRepository progress) {
+                             VocabularyProgressRepository progress, NounGenders nounGenders) {
         this.reader = reader;
         this.explain = explain;
         this.sentences = sentences;
         this.articleWords = articleWords;
         this.items = items;
         this.progress = progress;
+        this.nounGenders = nounGenders;
     }
 
     /**
@@ -78,7 +82,8 @@ public class VocabularyService {
         try {
             VocabularyProgress saved = progress.saveAndFlush(new VocabularyProgress(userId, item.getId(), Instant.now(),
                     article.getId(), sourceId, surfaceForm, meaningKey));
-            WordMeaning meaning = explain.cachedWordMeanings(List.of(meaningKey)).get(meaningKey);
+            WordMeaning meaning = nounGenders.apply(item.getLang(),
+                    explain.cachedWordMeanings(List.of(meaningKey)).get(meaningKey));
             return new VocabularyWord(saved.getId(), item.getId(), item.getLang(), item.getLemma(), item.getPos(),
                     surfaceForm, article.getId(), article.getTitle(), sourceId,
                     source == null ? null : source.getText(), meaning, null,
@@ -194,12 +199,17 @@ public class VocabularyService {
     private List<VocabularyWord> words(UUID userId, boolean dueOnly, String lang) {
         Instant now = Instant.now();
         List<SavedWordRow> rows = progress.findWords(userId, dueOnly, lang, now);
-        Map<String, WordMeaning> meanings = explain.cachedWordMeanings(
+        Map<String, WordMeaning> cached = explain.cachedWordMeanings(
                 rows.stream().map(SavedWordRow::getMeaningCacheKey).filter(Objects::nonNull).distinct().toList());
+        Map<String, WordMeaning> meanings = new HashMap<>();
+        rows.stream().filter(r -> cached.containsKey(r.getMeaningCacheKey()))
+                .collect(Collectors.groupingBy(SavedWordRow::getLanguage,
+                        Collectors.toMap(SavedWordRow::getMeaningCacheKey, r -> cached.get(r.getMeaningCacheKey()), (x, y) -> x)))
+                .forEach((language, found) -> meanings.putAll(nounGenders.applyAll(language, found)));
         return rows.stream().map(r -> new VocabularyWord(r.getId(), r.getVocabularyItemId(), r.getLanguage(),
                 r.getLemma(), r.getPartOfSpeech(), r.getSurfaceForm(), r.getSourceContentItemId(), r.getSourceTitle(),
                 r.getSentenceId(),
-                r.getSentence(), r.getMeaningCacheKey() == null ? null : meanings.get(r.getMeaningCacheKey()),
+                r.getSentence(), meanings.get(r.getMeaningCacheKey()),
                 r.getMeaningText(), r.getEase(), r.getIntervalDays(), r.getRepetitions(), r.getDueAt(), r.getLastReviewedAt(),
                 !r.getDueAt().isAfter(now), r.getSavedAt(), nextReview(r.getEase(), r.getIntervalDays(), r.getRepetitions())))
                 .toList();

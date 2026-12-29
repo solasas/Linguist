@@ -203,6 +203,23 @@ class VocabularyApiTest {
     }
 
     @Test
+    void savedWordsShowThePipelinesGenderAndNeverTheModels() throws Exception {
+        when(chatClient.prompt().user(any(Consumer.class)).call().entity(WordMeaning.class))
+                .thenReturn(MEANING.withLemmaAndGender("der Preis", "feminine"));
+        mvc.perform(as(userId, post("/api/articles/" + article + "/word")).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"surfaceForm\":\"Preise\",\"sentenceId\":" + first + "}"))
+                .andExpect(jsonPath("$.lemma").value("Preis"))
+                .andExpect(jsonPath("$.gender").doesNotExist()); // the pipeline is not sure: no gender
+
+        // The pipeline decides later: the meaning in the cache is corrected without a new model call.
+        jdbc.update("UPDATE vocabulary_items SET gender = 'masculine' WHERE id = ?", preis);
+        save(userId, body(article, first, "Preise", null)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.meaning.gender").value("masculine"));
+        list(null).andExpect(jsonPath("$.words[0].meaning.gender").value("masculine"))
+                .andExpect(jsonPath("$.words[0].meaning.lemma").value("Preis"));
+    }
+
+    @Test
     void theListAndDueCountCanBeLimitedToOneLanguage() throws Exception {
         saveId(body(article, first, "Preise", null)); // German
         for (String lang : List.of("de", "fr")) {

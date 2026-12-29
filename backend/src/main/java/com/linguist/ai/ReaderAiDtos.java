@@ -37,7 +37,8 @@ public final class ReaderAiDtos {
             @NotBlank String exampleFromSentence) {}
 
     /**
-     * gender is null for words without grammatical gender. parts: the word split into meaningful pieces with their
+     * gender: the model's guess, replaced by the pipeline's before it is served (NounGenders); null when that is
+     * not known or the word has none. parts: the word split into meaningful pieces with their
      * meanings (empty when it does not split); sentenceTranslation: the tapped sentence translated; tip: a short
      * memory hint (may be null). Meanings stored before parts, sentenceTranslation and tip existed have them null.
      */
@@ -61,6 +62,11 @@ public final class ReaderAiDtos {
         @AssertTrue(message = "parts and sentenceTranslation are required")
         public boolean isComplete() {
             return parts != null && sentenceTranslation != null && !sentenceTranslation.isBlank();
+        }
+
+        public WordMeaning withLemmaAndGender(String lemma, String gender) {
+            return new WordMeaning(lemma, partOfSpeech, gender, meaningInContext, otherMeanings, example, cefrLevel,
+                    parts, sentenceTranslation, tip);
         }
     }
 

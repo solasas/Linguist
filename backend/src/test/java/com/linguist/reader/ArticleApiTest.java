@@ -231,6 +231,8 @@ class ArticleApiTest {
     @Test
     void explainsAWordFromTheSentence() throws Exception {
         when(modelCall().entity(WordMeaning.class)).thenReturn(WORD);
+        jdbc.update("INSERT INTO vocabulary_items (lang, lemma, pos, gender) VALUES ('de', 'preis', 'NOUN', 'masculine') "
+                + "ON CONFLICT (lang, lemma, pos) DO UPDATE SET gender = EXCLUDED.gender");
 
         postJson(userId, "/api/articles/" + articleId + "/word",
                 "{\"surfaceForm\":\"Preise\",\"sentenceId\":" + sentenceIds[1] + "}")

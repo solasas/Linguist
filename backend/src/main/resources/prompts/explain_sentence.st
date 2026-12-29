@@ -16,5 +16,5 @@ Related passages from the same article (context only, may be empty):
 Give:
 - translation: a natural translation of the sentence.
 - explanation: what the sentence says and why it is phrased this way, in two to four short sentences suited to level {level}.
-- keyWords: up to 6 words from the sentence that a {level} learner may not know. word is the form used in the sentence, lemma its dictionary form, meaning its meaning here, note anything useful (gender, plural, register) or empty.
+- keyWords: up to 6 words from the sentence that a {level} learner may not know. word is the form used in the sentence, lemma its dictionary form, meaning its meaning here, note anything useful (plural, register) or empty; never state the gender or article.
 - grammarNote: the most useful grammar pattern in the sentence for a {level} learner, with exampleFromSentence copied exactly from the sentence; null if there is none worth explaining.
