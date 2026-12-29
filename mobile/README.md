@@ -43,7 +43,8 @@ Supabase project and the deployed API's https URL).
    storeFile=/Users/<you>/linguist-upload.jks
    ```
    Without `key.properties` release builds are signed with the debug key (Gradle warns); fine for a smoke test only.
-2. **Icon (optional):** replace `assets/icon.png` (1024 px square) and run `python3 tool/make_icons.py`.
+2. **Icon:** drawn by `python3 tool/make_icons.py` (needs Pillow), which writes `assets/icon.png` and every Android and
+   iOS size. The script names the two other files that draw the same logo.
 3. **Build the signed APK** (the version comes from `pubspec.yaml`, `version: 1.0.0+1`):
    ```bash
    cd mobile
