@@ -63,6 +63,13 @@ public class AiBudget {
         }
     }
 
+    /** Whether the learner has used less than half of today's calls: only then are answers fetched ahead of a tap. */
+    public boolean allowsPreloading(UUID userId) {
+        List<Integer> used = jdbc.queryForList("SELECT calls FROM ai_usage WHERE user_id = ? AND day = ?",
+                Integer.class, userId, Date.valueOf(LocalDate.now(ZoneOffset.UTC)));
+        return used.isEmpty() || used.getFirst() < dailyCalls / 2;
+    }
+
     public int dailyCalls() {
         return dailyCalls;
     }

@@ -2,11 +2,13 @@ package com.linguist.reader;
 
 import jakarta.validation.Valid;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.linguist.ai.ReaderAiDtos.ArticleSummary;
@@ -17,6 +19,7 @@ import com.linguist.reader.ReaderDtos.ArticleView;
 import com.linguist.reader.ReaderDtos.EasierRequest;
 import com.linguist.reader.ReaderDtos.EasierView;
 import com.linguist.reader.ReaderDtos.ExplainSentenceRequest;
+import com.linguist.reader.ReaderDtos.ReadingRequest;
 import com.linguist.reader.ReaderDtos.WordRequest;
 
 /** AI article reader. Explanations use the learner's explanation language and level; answers are cached. */
@@ -50,6 +53,13 @@ class ArticleController {
     @PostMapping("/easier")
     EasierView easier(CurrentUser user, @PathVariable long id, @Valid @RequestBody EasierRequest request) {
         return new EasierView(reader.easier(user.id(), id, request.sentenceIds()));
+    }
+
+    /** What the learner saw and tapped. Kept only if they share their taps; the answer is 204 either way. */
+    @PostMapping("/reading")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void reading(CurrentUser user, @PathVariable long id, @Valid @RequestBody ReadingRequest request) {
+        reader.recordReading(user.id(), id, request);
     }
 
     @GetMapping("/summary")

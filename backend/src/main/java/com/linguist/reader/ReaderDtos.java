@@ -3,6 +3,7 @@ package com.linguist.reader;
 import java.time.Instant;
 import java.util.List;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -16,12 +17,15 @@ public final class ReaderDtos {
     /** GET /api/articles/{id}. language is the article's BCP 47 tag. */
     public record ArticleView(long id, String title, String url, String language, SourceView source,
                               Instant publishedAt, String cefrEstimate, int readingMinutes,
-                              List<SentenceView> sentences) {}
+                              List<SentenceView> sentences, List<PreloadWord> preload) {}
+
+    /** A word worth asking /word for before the learner taps it, most useful first. */
+    public record PreloadWord(long sentenceId, String surfaceForm) {}
 
     public record SourceView(long id, String name) {}
 
     /**
-     * newWords: words probably new to the learner, as character ranges into text (in text order). tooHard: has so many
+     * newWords: words the learner will probably look up (TapPredictor, or KnownWords without a trained model), as character ranges into text (in text order). tooHard: has so many
      * that POST /api/articles/{id}/easier should be asked for an easier version.
      */
     public record SentenceView(long id, int position, String text, List<WordSpan> newWords, boolean tooHard) {}
@@ -37,6 +41,12 @@ public final class ReaderDtos {
 
     /** [start, end) character offsets into the sentence text. */
     public record WordSpan(int start, int end) {}
+
+    /** POST /api/articles/{id}/reading: sentences that were on screen in their original wording, and words tapped there. */
+    public record ReadingRequest(@NotNull @Size(max = 500) List<@NotNull @Positive Long> seenSentenceIds,
+                                 @NotNull @Size(max = 100) List<@NotNull @Valid WordTap> taps) {}
+
+    public record WordTap(@NotNull @Positive Long sentenceId, @NotBlank @Size(max = 100) String surfaceForm) {}
 
     /** POST /api/articles/{id}/explain-sentence */
     public record ExplainSentenceRequest(@NotNull @Positive Long sentenceId) {}
