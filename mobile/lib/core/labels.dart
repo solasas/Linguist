@@ -44,14 +44,16 @@ String mistakeCategoryLabel(String category) => mistakeCategoryLabels[category] 
 /// The level the learner chose; nothing measures it yet.
 String selfReportedLevel(String level) => '$level (self-reported)';
 
-/// The definite article to show before a noun ("das Haushaltsvolumen"), from the gender the reader returned.
-/// Null when unknown or not a noun.
-String? definiteArticle(String language, String? gender, {String? partOfSpeech}) {
+/// The article to show before a noun ("das Haushaltsvolumen"), from the gender the backend is sure about.
+/// French words that would hide it behind "l'" get un or une ("une école"). Null when unknown or not a noun.
+String? articleFor(String language, String lemma, String? gender, {String? partOfSpeech}) {
   if (gender == null) return null;
   if (partOfSpeech != null && !partOfSpeech.toLowerCase().startsWith('noun')) return null;
   final g = gender.toLowerCase();
   return switch (language) {
     'de' => g.startsWith('m') ? 'der' : g.startsWith('f') ? 'die' : g.startsWith('n') ? 'das' : null,
+    'fr' when RegExp('^[aeiouyhàâäæéèêëîïôöœùûü]', caseSensitive: false).hasMatch(lemma) =>
+      g.startsWith('m') ? 'un' : g.startsWith('f') ? 'une' : null,
     'fr' => g.startsWith('m') ? 'le' : g.startsWith('f') ? 'la' : null,
     _ => null,
   };

@@ -52,7 +52,7 @@ class _Meaning extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final article = definiteArticle(language, meaning.gender, partOfSpeech: meaning.partOfSpeech);
+    final article = articleFor(language, meaning.lemma, meaning.gender, partOfSpeech: meaning.partOfSpeech);
     final parts = meaning.parts ?? const <WordPart>[];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 6),

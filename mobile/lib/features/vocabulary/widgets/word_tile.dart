@@ -14,7 +14,7 @@ class WordTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final meaning = word.shortMeaning;
-    final article = definiteArticle(word.language, word.meaning?.gender,
+    final article = articleFor(word.language, word.headword, word.meaning?.gender,
         partOfSpeech: word.meaning?.partOfSpeech ?? word.partOfSpeech);
     final seenAs = word.surfaceForm != word.headword ? word.surfaceForm : null;
     return Container(
