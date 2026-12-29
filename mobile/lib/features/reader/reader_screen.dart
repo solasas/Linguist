@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +17,7 @@ import 'reader_article.dart';
 import 'reader_providers.dart';
 import 'reader_repository.dart';
 import 'reader_settings.dart';
+import 'reading_tracker.dart';
 import 'sheets/reader_sheet.dart';
 import 'sheets/reading_settings_sheet.dart';
 import 'sheets/sentence_sheet.dart';
@@ -91,6 +94,8 @@ class _ReaderState extends ConsumerState<_Reader> {
   final _originals = <int>{}; // sentences switched back to the original
   late final Map<int, int> _batches = _easierBatches(); // too-hard sentence id → its easierProvider batch
 
+  ReadingTracker? _tracker; // null unless the learner shares what they look up
+
   ReaderArticle get article => widget.article;
 
   Map<int, int> _easierBatches() {
@@ -119,9 +124,35 @@ class _ReaderState extends ConsumerState<_Reader> {
     };
   }
 
+  /// Asks for the explanations of the words the learner will probably tap, one after the other, so those sheets open
+  /// at once. Stops at the first failure or when the reader is closed; a tap then asks as usual.
+  Future<void> _preload() async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    for (final word in article.preload) {
+      if (!mounted) return;
+      final meaning = wordMeaningProvider(
+          (articleId: article.id, sentenceId: word.sentenceId, surfaceForm: word.surfaceForm, easierKey: null));
+      try {
+        await container.read(meaning.future);
+      } catch (_) {
+        container.invalidate(meaning); // so a tap does not find the old error
+        return;
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    if (ref.read(profileProvider).value?.shareTaps ?? false) {
+      _tracker = ReadingTracker(
+        repository: ref.read(readerRepositoryProvider),
+        articleId: article.id,
+        isReading: () => mounted && (ModalRoute.of(context)?.isCurrent ?? true),
+        isOriginal: (id) => article.sentences.any((s) => s.id == id && _shownText(s) == s.text),
+      )..start();
+    }
+    unawaited(_preload());
     _scroll.addListener(() {
       final max = _scroll.position.maxScrollExtent;
       final value = max <= 0 ? 1.0 : (_scroll.offset / max).clamp(0.0, 1.0);
@@ -131,6 +162,7 @@ class _ReaderState extends ConsumerState<_Reader> {
 
   @override
   void dispose() {
+    _tracker?.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -141,6 +173,7 @@ class _ReaderState extends ConsumerState<_Reader> {
       _tapped = (sentence: index, word: surfaceForm);
     });
     final id = article.sentences[index].id;
+    if (easierKey == null) _tracker?.tapped(id, surfaceForm);
     await showReaderSheet(
       context,
       WordSheet(word: (articleId: article.id, sentenceId: id, surfaceForm: surfaceForm, easierKey: easierKey),
@@ -289,6 +322,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                       key: Key('sentence-${sentence.id}'),
                       padding: const EdgeInsets.only(bottom: 4),
                       child: ArticleSentence(
+                        key: _tracker?.keyFor(sentence.id),
                         articleId: article.id,
                         sentence: sentence,
                         batch: _batches[sentence.id],

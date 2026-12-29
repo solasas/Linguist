@@ -20,6 +20,9 @@ abstract class ReaderRepository {
   Future<SentenceExplanation> explainSentence(int articleId, int sentenceId);
   Future<ArticleSummary> summary(int articleId);
 
+  /// Sentences seen and words tapped, for the word predictions. Kept only if the learner shares them.
+  Future<void> recordReading(int articleId, ReadingRequest request);
+
   /// POST /api/vocabulary. Throws ApiException 409 (already saved) or 422 (not a vocabulary word).
   Future<VocabularyWord> saveWord(SaveWordRequest request);
 
@@ -67,6 +70,10 @@ class ApiReaderRepository implements ReaderRepository {
   @override
   Future<ArticleSummary> summary(int articleId) =>
       apiCall(() async => ArticleSummary.fromJson(await _get('/api/articles/$articleId/summary')));
+
+  @override
+  Future<void> recordReading(int articleId, ReadingRequest request) =>
+      apiCall(() async => _dio.post<void>('/api/articles/$articleId/reading', data: request.toJson()));
 
   @override
   Future<VocabularyWord> saveWord(SaveWordRequest request) =>

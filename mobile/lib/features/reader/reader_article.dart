@@ -1,4 +1,5 @@
 import '../../api/export.dart';
+import 'tokenizer.dart';
 
 class ReaderSentence {
   const ReaderSentence({required this.id, required this.text, this.newWords = const [], this.tooHard = false});
@@ -6,7 +7,7 @@ class ReaderSentence {
   final int id;
   final String text;
 
-  /// Words probably new to the learner, as [start, end) offsets into [text].
+  /// Words the learner will probably look up, as [start, end) offsets into [text].
   final List<(int, int)> newWords;
 
   /// Has so many new words that an easier version is asked for.
@@ -35,6 +36,12 @@ Map<int, EasierSentence> easierFromApi(EasierView view) => {
           s.sentenceId!: EasierSentence(text: s.text!, key: s.easierKey!, newWords: _spans(s.newWords, s.text!)),
     };
 
+/// Whether a tap would ask for exactly this word: the app also taps "E-Auto", of which the backend may know "Auto".
+bool _isTappable(ArticleView view, PreloadWord word) {
+  final text = view.sentences?.where((s) => s.id == word.sentenceId).firstOrNull?.text;
+  return text != null && tokenize(text).contains(Token(word.surfaceForm!, isWord: true));
+}
+
 /// GET /api/articles/{id} for the reader. Sentences without id or text are skipped.
 class ReaderArticle {
   const ReaderArticle({
@@ -45,6 +52,7 @@ class ReaderArticle {
     required this.sentences,
     this.cefrEstimate,
     this.readingMinutes = 1,
+    this.preload = const [],
   });
 
   final int id;
@@ -54,6 +62,9 @@ class ReaderArticle {
   final String? cefrEstimate;
   final int readingMinutes; // the backend's estimate, the same as in the feed
   final List<ReaderSentence> sentences;
+
+  /// Words to fetch the explanation of before they are tapped, most useful first.
+  final List<({int sentenceId, String surfaceForm})> preload;
 
   factory ReaderArticle.fromApi(ArticleView view) => ReaderArticle(
         id: view.id ?? 0,
@@ -66,6 +77,11 @@ class ReaderArticle {
           for (final s in view.sentences ?? const <SentenceView>[])
             if (s.id != null && s.text != null)
               ReaderSentence(id: s.id!, text: s.text!, newWords: _spans(s.newWords, s.text!), tooHard: s.tooHard ?? false),
+        ],
+        preload: [
+          for (final w in view.preload ?? const <PreloadWord>[])
+            if (w.sentenceId != null && w.surfaceForm != null && _isTappable(view, w))
+              (sentenceId: w.sentenceId!, surfaceForm: w.surfaceForm!),
         ],
       );
 }

@@ -84,6 +84,15 @@ class FakeReaderRepository implements ReaderRepository {
     return {for (final id in sentenceIds) if (easierById[id] != null) id: easierById[id]!};
   }
 
+  final readings = <ReadingRequest>[];
+  bool failReading = false;
+
+  @override
+  Future<void> recordReading(int articleId, ReadingRequest request) async {
+    if (failReading) throw _error(503, 'down');
+    readings.add(request);
+  }
+
   @override
   Future<void> knowWord(SaveWordRequest request) async => calls.add('know ${request.surfaceForm} ${request.easierKey}');
 
