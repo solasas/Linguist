@@ -60,6 +60,25 @@ two variables (a pipeline test fails if their defaults differ).
 Docker Desktop must be running, and on macOS the Mac must be awake (cron skips runs while it sleeps).
 Check runs with `tail /tmp/linguist-pipeline.log`; remove the line with `crontab -e` to stop.
 
+**Predicting which words a learner will look up.** Learners who turn on "Help predict new words" in Profile (off by
+default) have the sentences they see and the words they tap recorded (`sentences_seen`, `word_taps`). Turning it off
+deletes their rows. To train on them:
+
+```bash
+cd pipeline
+uv run linguist-pipeline train-taps
+```
+
+It trains on the earlier 80% of the reading, tests on the later 20%, and prints how many of the looked-up words were
+marked, by the model and by today's rule (words beyond the learner's level), with the same number of marks. The app
+uses the model only when the test has at least 20 learners and 300 taps and the model is clearly better (the 95%
+interval of the gain is above zero); otherwise it keeps the rule. Every result is kept in `tap_models`. The command is
+not part of `run`: schedule it separately, for example weekly. The app also fetches the explanations of an opened
+article's 3 likeliest words in advance (`PRELOAD_WORDS` in the backend's environment, 0 = off); each is one model call
+unless cached.
+
+Learners tap words partly because they are underlined, which favors whatever marked them. Say so when publishing results.
+
 **4. Run the app** (needs a Supabase project for sign-in):
 
 ```bash
