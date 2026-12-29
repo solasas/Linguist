@@ -2,14 +2,14 @@
 
 Reads active rows from `sources` (seeded by the backend's Flyway V2), fetches each RSS feed,
 downloads the articles (httpx, 15 s timeout, 3 retries with exponential backoff via tenacity),
-extracts the main text (trafilatura), normalizes it (Unicode NFC + whitespace), skips short texts,
+extracts the main text (trafilatura), normalizes it (Unicode NFC + whitespace), removes website
+text such as licence notices (clean.py), skips short texts,
 duplicates (same URL or same SHA-256 of the normalized text) and texts not in the source's language
 (lingua), and inserts the rest into `content_items` with status INGESTED.
 Every run is recorded in `ingestion_jobs` with its counts and errors.
 """
 
 import calendar
-import hashlib
 import html
 import logging
 import re
@@ -29,6 +29,7 @@ from sqlalchemy.engine import Engine
 from tenacity import Retrying, retry_if_exception, stop_after_attempt, wait_exponential
 from tenacity.wait import wait_base
 
+from .clean import clean_text, content_hash, word_count
 from .db import ContentStatus, content_items, ingestion_jobs, sources
 
 log = logging.getLogger(__name__)
@@ -77,14 +78,6 @@ def normalize_text(text: str) -> str:
 def clean_title(title: str) -> str:
     """Some feeds escape titles twice, leaving &#039; or &amp; after parsing."""
     return normalize_text(html.unescape(title))
-
-
-def word_count(text: str) -> int:
-    return len(text.split())
-
-
-def content_hash(normalized_text: str) -> str:
-    return hashlib.sha256(normalized_text.encode("utf-8")).hexdigest()
 
 
 def _published_at(entry) -> datetime | None:
@@ -206,7 +199,7 @@ def _ingest_entry(engine, fetcher, entry, source, min_words, extract, detect, re
     if not raw:
         result.skip("no_text")
         return
-    text = normalize_text(raw)
+    text = clean_text(normalize_text(raw))
     if word_count(text) < min_words:
         result.skip("too_short")
         return

@@ -168,6 +168,13 @@ def test_ingest_stores_only_new_long_articles_in_the_source_language(db):
     assert "download https://news.example.de/geloescht" in job.error
 
 
+def test_ingest_removes_website_text_before_counting_the_words(db):
+    add_source(db, DE_FEED, "de")
+    notice = "Automatisch erstellt mit KI. " + "Mehr dazu hier. " * 60
+    result = ingest(db, FakeWeb().fetcher(), extract=lambda html, url: f"Das ist nur ein Teaser.\n{notice}")
+    assert result.added == 0 and result.skipped["too_short"] >= 1
+
+
 def test_rerun_skips_known_urls_and_records_a_new_job(db):
     add_source(db, DE_FEED, "de")
     ingest(db, FakeWeb().fetcher())
