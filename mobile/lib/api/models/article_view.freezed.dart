@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ArticleView {
 
- int? get id; String? get title; String? get url; String? get language; SourceView? get source; DateTime? get publishedAt; String? get cefrEstimate; int? get readingMinutes; List<SentenceView>? get sentences;
+ int? get id; String? get title; String? get url; String? get language; SourceView? get source; DateTime? get publishedAt; String? get cefrEstimate; int? get readingMinutes; List<SentenceView>? get sentences; List<PreloadWord>? get preload;
 /// Create a copy of ArticleView
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $ArticleViewCopyWith<ArticleView> get copyWith => _$ArticleViewCopyWithImpl<Arti
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ArticleView&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.url, url) || other.url == url)&&(identical(other.language, language) || other.language == language)&&(identical(other.source, source) || other.source == source)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.cefrEstimate, cefrEstimate) || other.cefrEstimate == cefrEstimate)&&(identical(other.readingMinutes, readingMinutes) || other.readingMinutes == readingMinutes)&&const DeepCollectionEquality().equals(other.sentences, sentences));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ArticleView&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.url, url) || other.url == url)&&(identical(other.language, language) || other.language == language)&&(identical(other.source, source) || other.source == source)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.cefrEstimate, cefrEstimate) || other.cefrEstimate == cefrEstimate)&&(identical(other.readingMinutes, readingMinutes) || other.readingMinutes == readingMinutes)&&const DeepCollectionEquality().equals(other.sentences, sentences)&&const DeepCollectionEquality().equals(other.preload, preload));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,url,language,source,publishedAt,cefrEstimate,readingMinutes,const DeepCollectionEquality().hash(sentences));
+int get hashCode => Object.hash(runtimeType,id,title,url,language,source,publishedAt,cefrEstimate,readingMinutes,const DeepCollectionEquality().hash(sentences),const DeepCollectionEquality().hash(preload));
 
 @override
 String toString() {
-  return 'ArticleView(id: $id, title: $title, url: $url, language: $language, source: $source, publishedAt: $publishedAt, cefrEstimate: $cefrEstimate, readingMinutes: $readingMinutes, sentences: $sentences)';
+  return 'ArticleView(id: $id, title: $title, url: $url, language: $language, source: $source, publishedAt: $publishedAt, cefrEstimate: $cefrEstimate, readingMinutes: $readingMinutes, sentences: $sentences, preload: $preload)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $ArticleViewCopyWith<$Res>  {
   factory $ArticleViewCopyWith(ArticleView value, $Res Function(ArticleView) _then) = _$ArticleViewCopyWithImpl;
 @useResult
 $Res call({
- int? id, String? title, String? url, String? language, SourceView? source, DateTime? publishedAt, String? cefrEstimate, int? readingMinutes, List<SentenceView>? sentences
+ int? id, String? title, String? url, String? language, SourceView? source, DateTime? publishedAt, String? cefrEstimate, int? readingMinutes, List<SentenceView>? sentences, List<PreloadWord>? preload
 });
 
 
@@ -65,7 +65,7 @@ class _$ArticleViewCopyWithImpl<$Res>
 
 /// Create a copy of ArticleView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? title = freezed,Object? url = freezed,Object? language = freezed,Object? source = freezed,Object? publishedAt = freezed,Object? cefrEstimate = freezed,Object? readingMinutes = freezed,Object? sentences = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? title = freezed,Object? url = freezed,Object? language = freezed,Object? source = freezed,Object? publishedAt = freezed,Object? cefrEstimate = freezed,Object? readingMinutes = freezed,Object? sentences = freezed,Object? preload = freezed,}) {
   return _then(_self.copyWith(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -76,7 +76,8 @@ as SourceView?,publishedAt: freezed == publishedAt ? _self.publishedAt : publish
 as DateTime?,cefrEstimate: freezed == cefrEstimate ? _self.cefrEstimate : cefrEstimate // ignore: cast_nullable_to_non_nullable
 as String?,readingMinutes: freezed == readingMinutes ? _self.readingMinutes : readingMinutes // ignore: cast_nullable_to_non_nullable
 as int?,sentences: freezed == sentences ? _self.sentences : sentences // ignore: cast_nullable_to_non_nullable
-as List<SentenceView>?,
+as List<SentenceView>?,preload: freezed == preload ? _self.preload : preload // ignore: cast_nullable_to_non_nullable
+as List<PreloadWord>?,
   ));
 }
 /// Create a copy of ArticleView
@@ -173,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String? title,  String? url,  String? language,  SourceView? source,  DateTime? publishedAt,  String? cefrEstimate,  int? readingMinutes,  List<SentenceView>? sentences)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String? title,  String? url,  String? language,  SourceView? source,  DateTime? publishedAt,  String? cefrEstimate,  int? readingMinutes,  List<SentenceView>? sentences,  List<PreloadWord>? preload)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ArticleView() when $default != null:
-return $default(_that.id,_that.title,_that.url,_that.language,_that.source,_that.publishedAt,_that.cefrEstimate,_that.readingMinutes,_that.sentences);case _:
+return $default(_that.id,_that.title,_that.url,_that.language,_that.source,_that.publishedAt,_that.cefrEstimate,_that.readingMinutes,_that.sentences,_that.preload);case _:
   return orElse();
 
 }
@@ -194,10 +195,10 @@ return $default(_that.id,_that.title,_that.url,_that.language,_that.source,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String? title,  String? url,  String? language,  SourceView? source,  DateTime? publishedAt,  String? cefrEstimate,  int? readingMinutes,  List<SentenceView>? sentences)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String? title,  String? url,  String? language,  SourceView? source,  DateTime? publishedAt,  String? cefrEstimate,  int? readingMinutes,  List<SentenceView>? sentences,  List<PreloadWord>? preload)  $default,) {final _that = this;
 switch (_that) {
 case _ArticleView():
-return $default(_that.id,_that.title,_that.url,_that.language,_that.source,_that.publishedAt,_that.cefrEstimate,_that.readingMinutes,_that.sentences);case _:
+return $default(_that.id,_that.title,_that.url,_that.language,_that.source,_that.publishedAt,_that.cefrEstimate,_that.readingMinutes,_that.sentences,_that.preload);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -214,10 +215,10 @@ return $default(_that.id,_that.title,_that.url,_that.language,_that.source,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String? title,  String? url,  String? language,  SourceView? source,  DateTime? publishedAt,  String? cefrEstimate,  int? readingMinutes,  List<SentenceView>? sentences)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String? title,  String? url,  String? language,  SourceView? source,  DateTime? publishedAt,  String? cefrEstimate,  int? readingMinutes,  List<SentenceView>? sentences,  List<PreloadWord>? preload)?  $default,) {final _that = this;
 switch (_that) {
 case _ArticleView() when $default != null:
-return $default(_that.id,_that.title,_that.url,_that.language,_that.source,_that.publishedAt,_that.cefrEstimate,_that.readingMinutes,_that.sentences);case _:
+return $default(_that.id,_that.title,_that.url,_that.language,_that.source,_that.publishedAt,_that.cefrEstimate,_that.readingMinutes,_that.sentences,_that.preload);case _:
   return null;
 
 }
@@ -229,7 +230,7 @@ return $default(_that.id,_that.title,_that.url,_that.language,_that.source,_that
 @JsonSerializable()
 
 class _ArticleView implements ArticleView {
-  const _ArticleView({this.id, this.title, this.url, this.language, this.source, this.publishedAt, this.cefrEstimate, this.readingMinutes, final  List<SentenceView>? sentences}): _sentences = sentences;
+  const _ArticleView({this.id, this.title, this.url, this.language, this.source, this.publishedAt, this.cefrEstimate, this.readingMinutes, final  List<SentenceView>? sentences, final  List<PreloadWord>? preload}): _sentences = sentences,_preload = preload;
   factory _ArticleView.fromJson(Map<String, dynamic> json) => _$ArticleViewFromJson(json);
 
 @override final  int? id;
@@ -249,6 +250,15 @@ class _ArticleView implements ArticleView {
   return EqualUnmodifiableListView(value);
 }
 
+ final  List<PreloadWord>? _preload;
+@override List<PreloadWord>? get preload {
+  final value = _preload;
+  if (value == null) return null;
+  if (_preload is EqualUnmodifiableListView) return _preload;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
 
 /// Create a copy of ArticleView
 /// with the given fields replaced by the non-null parameter values.
@@ -263,16 +273,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ArticleView&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.url, url) || other.url == url)&&(identical(other.language, language) || other.language == language)&&(identical(other.source, source) || other.source == source)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.cefrEstimate, cefrEstimate) || other.cefrEstimate == cefrEstimate)&&(identical(other.readingMinutes, readingMinutes) || other.readingMinutes == readingMinutes)&&const DeepCollectionEquality().equals(other._sentences, _sentences));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ArticleView&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.url, url) || other.url == url)&&(identical(other.language, language) || other.language == language)&&(identical(other.source, source) || other.source == source)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.cefrEstimate, cefrEstimate) || other.cefrEstimate == cefrEstimate)&&(identical(other.readingMinutes, readingMinutes) || other.readingMinutes == readingMinutes)&&const DeepCollectionEquality().equals(other._sentences, _sentences)&&const DeepCollectionEquality().equals(other._preload, _preload));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,url,language,source,publishedAt,cefrEstimate,readingMinutes,const DeepCollectionEquality().hash(_sentences));
+int get hashCode => Object.hash(runtimeType,id,title,url,language,source,publishedAt,cefrEstimate,readingMinutes,const DeepCollectionEquality().hash(_sentences),const DeepCollectionEquality().hash(_preload));
 
 @override
 String toString() {
-  return 'ArticleView(id: $id, title: $title, url: $url, language: $language, source: $source, publishedAt: $publishedAt, cefrEstimate: $cefrEstimate, readingMinutes: $readingMinutes, sentences: $sentences)';
+  return 'ArticleView(id: $id, title: $title, url: $url, language: $language, source: $source, publishedAt: $publishedAt, cefrEstimate: $cefrEstimate, readingMinutes: $readingMinutes, sentences: $sentences, preload: $preload)';
 }
 
 
@@ -283,7 +293,7 @@ abstract mixin class _$ArticleViewCopyWith<$Res> implements $ArticleViewCopyWith
   factory _$ArticleViewCopyWith(_ArticleView value, $Res Function(_ArticleView) _then) = __$ArticleViewCopyWithImpl;
 @override @useResult
 $Res call({
- int? id, String? title, String? url, String? language, SourceView? source, DateTime? publishedAt, String? cefrEstimate, int? readingMinutes, List<SentenceView>? sentences
+ int? id, String? title, String? url, String? language, SourceView? source, DateTime? publishedAt, String? cefrEstimate, int? readingMinutes, List<SentenceView>? sentences, List<PreloadWord>? preload
 });
 
 
@@ -300,7 +310,7 @@ class __$ArticleViewCopyWithImpl<$Res>
 
 /// Create a copy of ArticleView
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? title = freezed,Object? url = freezed,Object? language = freezed,Object? source = freezed,Object? publishedAt = freezed,Object? cefrEstimate = freezed,Object? readingMinutes = freezed,Object? sentences = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? title = freezed,Object? url = freezed,Object? language = freezed,Object? source = freezed,Object? publishedAt = freezed,Object? cefrEstimate = freezed,Object? readingMinutes = freezed,Object? sentences = freezed,Object? preload = freezed,}) {
   return _then(_ArticleView(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -311,7 +321,8 @@ as SourceView?,publishedAt: freezed == publishedAt ? _self.publishedAt : publish
 as DateTime?,cefrEstimate: freezed == cefrEstimate ? _self.cefrEstimate : cefrEstimate // ignore: cast_nullable_to_non_nullable
 as String?,readingMinutes: freezed == readingMinutes ? _self.readingMinutes : readingMinutes // ignore: cast_nullable_to_non_nullable
 as int?,sentences: freezed == sentences ? _self._sentences : sentences // ignore: cast_nullable_to_non_nullable
-as List<SentenceView>?,
+as List<SentenceView>?,preload: freezed == preload ? _self._preload : preload // ignore: cast_nullable_to_non_nullable
+as List<PreloadWord>?,
   ));
 }
 

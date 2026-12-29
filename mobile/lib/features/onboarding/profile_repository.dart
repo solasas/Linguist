@@ -13,6 +13,9 @@ abstract class ProfileRepository {
 
   /// Makes [language] the one to learn now, at [level]; adds it if it is new to the learner.
   Future<void> switchLanguage(String language, String level);
+
+  /// Whether the words the learner looks up are recorded. Off also deletes what was recorded.
+  Future<void> setTapSharing(bool enabled);
 }
 
 /// Backend /api/me endpoints, parsed with the generated API models.
@@ -39,6 +42,10 @@ class ApiProfileRepository implements ProfileRepository {
         final id = await _setLevel(language, level);
         await _dio.post<Map<String, dynamic>>('/api/me/languages/$id/select');
       });
+
+  @override
+  Future<void> setTapSharing(bool enabled) => apiCall(() async => _dio
+      .put<Map<String, dynamic>>('/api/me/tap-sharing', data: TapSharingRequest(enabled: enabled).toJson()));
 
   /// Adds the language, or changes its level if the learner already has it. Returns its id.
   Future<int> _setLevel(String language, String level) async {

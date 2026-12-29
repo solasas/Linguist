@@ -11,6 +11,36 @@
         }
     ],
     "paths": {
+        "/api/me/tap-sharing": {
+            "put": {
+                "tags": [
+                    "me-controller"
+                ],
+                "operationId": "setTapSharing",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TapSharingRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/profile": {
             "put": {
                 "tags": [
@@ -664,6 +694,40 @@
                 }
             }
         },
+        "/api/articles/{id}/reading": {
+            "post": {
+                "tags": [
+                    "article-controller"
+                ],
+                "operationId": "reading",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReadingRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
         "/api/articles/{id}/lesson": {
             "post": {
                 "tags": [
@@ -1153,6 +1217,47 @@
     },
     "components": {
         "schemas": {
+            "TapSharingRequest": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "enabled"
+                ]
+            },
+            "ProfileView": {
+                "type": "object",
+                "properties": {
+                    "explanationLanguage": {
+                        "type": "string"
+                    },
+                    "interfaceLanguage": {
+                        "type": "string"
+                    },
+                    "interests": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "dailyGoalMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "personalized": {
+                        "type": "boolean"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "shareTaps": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "ProfileRequest": {
                 "type": "object",
                 "properties": {
@@ -1192,33 +1297,6 @@
                     "explanationLanguage",
                     "interests"
                 ]
-            },
-            "ProfileView": {
-                "type": "object",
-                "properties": {
-                    "explanationLanguage": {
-                        "type": "string"
-                    },
-                    "interfaceLanguage": {
-                        "type": "string"
-                    },
-                    "interests": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "dailyGoalMinutes": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "personalized": {
-                        "type": "boolean"
-                    },
-                    "displayName": {
-                        "type": "string"
-                    }
-                }
             },
             "SaveWordRequest": {
                 "type": "object",
@@ -1992,6 +2070,50 @@
                     "surfaceForm"
                 ]
             },
+            "ReadingRequest": {
+                "type": "object",
+                "properties": {
+                    "seenSentenceIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "maxItems": 500,
+                        "minItems": 0
+                    },
+                    "taps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WordTap"
+                        },
+                        "maxItems": 100,
+                        "minItems": 0
+                    }
+                },
+                "required": [
+                    "seenSentenceIds",
+                    "taps"
+                ]
+            },
+            "WordTap": {
+                "type": "object",
+                "properties": {
+                    "sentenceId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "surfaceForm": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "sentenceId",
+                    "surfaceForm"
+                ]
+            },
             "FillBlankView": {
                 "type": "object",
                 "properties": {
@@ -2664,6 +2786,24 @@
                         "items": {
                             "$ref": "#/components/schemas/SentenceView"
                         }
+                    },
+                    "preload": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PreloadWord"
+                        }
+                    }
+                }
+            },
+            "PreloadWord": {
+                "type": "object",
+                "properties": {
+                    "sentenceId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "surfaceForm": {
+                        "type": "string"
                     }
                 }
             },

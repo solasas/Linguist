@@ -22,6 +22,9 @@ _ArticleView _$ArticleViewFromJson(Map<String, dynamic> json) => _ArticleView(
   sentences: (json['sentences'] as List<dynamic>?)
       ?.map((e) => SentenceView.fromJson(e as Map<String, dynamic>))
       .toList(),
+  preload: (json['preload'] as List<dynamic>?)
+      ?.map((e) => PreloadWord.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$ArticleViewToJson(_ArticleView instance) =>
@@ -35,4 +38,5 @@ Map<String, dynamic> _$ArticleViewToJson(_ArticleView instance) =>
       'cefrEstimate': instance.cefrEstimate,
       'readingMinutes': instance.readingMinutes,
       'sentences': instance.sentences,
+      'preload': instance.preload,
     };

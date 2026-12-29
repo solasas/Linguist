@@ -13,6 +13,7 @@ class Profile {
     this.displayName,
     this.memberSince,
     this.otherLevels = const {},
+    this.shareTaps = false,
   });
 
   final String explanationLanguage; // BCP 47, e.g. "en"
@@ -24,6 +25,9 @@ class Profile {
   final String? displayName; // "Priya" (optional)
   final DateTime? memberSince; // numbers the daily edition
   final Map<String, String> otherLevels; // languages the learner also studies → CEFR level
+
+  /// The learner agreed that the words they look up are recorded for predictions.
+  final bool shareTaps;
 
   /// CEFR level per language studied, the current one included.
   Map<String, String> get levels => {...otherLevels, targetLanguage: cefrLevel};
@@ -45,6 +49,7 @@ class Profile {
       personalized: profile.personalized ?? false,
       displayName: profile.displayName,
       memberSince: me.user?.memberSince,
+      shareTaps: profile.shareTaps ?? false,
       otherLevels: {
         for (final l in me.languages!.skip(1))
           if (l.targetLanguage != null && l.cefrLevel?.json != null) l.targetLanguage!: l.cefrLevel!.json!,

@@ -79,6 +79,23 @@ class FakeProfileRepository implements ProfileRepository {
   @override
   Future<OnboardingOptions> options() async => testOptions;
 
+  Object? sharingError;
+
+  @override
+  Future<void> setTapSharing(bool enabled) async {
+    final error = sharingError;
+    if (error != null) throw error;
+    final old = stored!;
+    stored = Profile(
+      explanationLanguage: old.explanationLanguage,
+      targetLanguage: old.targetLanguage,
+      cefrLevel: old.cefrLevel,
+      interests: old.interests,
+      dailyGoalMinutes: old.dailyGoalMinutes,
+      shareTaps: enabled,
+    );
+  }
+
   Object? switchError;
 
   @override

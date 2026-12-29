@@ -4,8 +4,9 @@
 
 // Clients
 // Data classes
-export 'models/profile_request.dart';
+export 'models/tap_sharing_request.dart';
 export 'models/profile_view.dart';
+export 'models/profile_request.dart';
 export 'models/save_word_request.dart';
 export 'models/example.dart';
 export 'models/next_review.dart';
@@ -36,6 +37,8 @@ export 'models/message_request.dart';
 export 'models/turn_result.dart';
 export 'models/hint_view.dart';
 export 'models/word_request.dart';
+export 'models/reading_request.dart';
+export 'models/word_tap.dart';
 export 'models/fill_blank_view.dart';
 export 'models/grammar_note.dart';
 export 'models/lesson_view.dart';
@@ -64,6 +67,7 @@ export 'models/health_response.dart';
 export 'models/feed_item.dart';
 export 'models/feed_page.dart';
 export 'models/article_view.dart';
+export 'models/preload_word.dart';
 export 'models/sentence_view.dart';
 export 'models/source_view.dart';
 export 'models/story_version.dart';

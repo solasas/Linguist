@@ -6,6 +6,7 @@ import '../../design/design.dart';
 import '../auth/auth_repository.dart';
 import '../onboarding/profile_repository.dart';
 import 'profile_summary.dart';
+import 'tap_sharing.dart';
 
 /// Profile, opened from Today: the learner's settings, feedback and sign out.
 class ProfileScreen extends ConsumerWidget {
@@ -28,6 +29,7 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: 22),
             if (profile != null) ProfileSummary(profile: profile),
             const SizedBox(height: 26),
+            if (profile != null) TapSharing(on: profile.shareTaps),
             _Row(key: const Key('send-feedback'), label: 'Send feedback', onTap: () => context.push('/feedback?from=profile')),
             _Row(key: const Key('sign-out'), label: 'Sign out', onTap: () => ref.read(authRepositoryProvider).signOut()),
           ]),
