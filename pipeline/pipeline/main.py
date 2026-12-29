@@ -12,7 +12,7 @@ import sys
 
 from sqlalchemy.engine import Engine
 
-from .clean import clean_stored
+from .clean import clean_stored, repeated_text
 from .config import Settings
 from .db import TAP_TABLES, SchemaNotReadyError, check_schema, make_engine
 from .embed import Embedder, NvidiaEmbedder, ProviderUnavailableError, embed
@@ -50,6 +50,9 @@ def run(stages: list[str], settings: Settings, engine: Engine, embedder: Embedde
         log.info("ingest (job %d): %d sources, %d entries, %d new, skipped %s, %d errors",
                  result.job_id, result.sources, result.found, result.added, result.skipped, len(result.errors))
 
+        for name, paragraph, articles in repeated_text(engine):
+            log.warning("ingest: %s repeats this in %d articles, website text? (rules: clean.py) %.100s",
+                        name, articles, paragraph)
 
     if "enrich" in stages:
         done, failed = drain(lambda: enrich(engine, batch_size=settings.batch_size,

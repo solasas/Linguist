@@ -3,7 +3,7 @@
 import pytest
 from sqlalchemy import insert, select, update
 
-from pipeline.clean import CleanResult, clean_stored, clean_text, content_hash
+from pipeline.clean import CleanResult, clean_stored, clean_text, content_hash, repeated_text
 from pipeline.db import content_items, content_sentences, content_vocabulary
 from pipeline.enrich import enrich
 
@@ -142,3 +142,11 @@ def test_articles_that_are_not_enriched_yet_only_change_their_text(db):
     assert clean_stored(db, min_words=5) == CleanResult(cleaned=1)
     assert item(db, item_id).status == "INGESTED"
     assert item(db, item_id).clean_text == text(*STORY)
+
+
+def test_unknown_repeated_paragraphs_are_reported(db):
+    source = add_source(db, lang="de")
+    for n in range(3):
+        add_item(db, source, n, text(f"Geschichte Nummer {n} ist neu und anders als {'x' * n}.",
+                                     f"Lesen Sie auch unseren Newsletter {n}", "Kurze Überschrift"))
+    assert repeated_text(db) == [("Test", "Lesen Sie auch unseren Newsletter 0", 3)]

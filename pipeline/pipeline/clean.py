@@ -3,11 +3,13 @@ messages, app promotion, lists of links to other stories, bylines and agency cod
 
 Works on whole paragraphs of the normalized text and never changes one it keeps. Ingest cleans every new article
 before counting its words, so a paid article that is only a teaser and notices is skipped. `linguist-pipeline clean`
-does the same for the articles already stored: run it once after changing the rules.
+does the same for the articles already stored: run it once after changing the rules. repeated_text() finds notices no
+rule covers yet.
 """
 
 import hashlib
 import re
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -15,7 +17,7 @@ from sqlalchemy import select, update
 from sqlalchemy.engine import Engine
 
 from .config import DEFAULT_CEFR_THRESHOLDS
-from .db import ContentStatus, content_items
+from .db import ContentStatus, content_items, sources
 from .embed import DELETE_CHUNKS
 from .enrich import analyze, replace_sentences
 
@@ -77,6 +79,9 @@ NOTICES = re.compile("|".join((
 END_OF_STORY = re.compile(r"(Shorts|Voir les autres épisodes|So funktioniert das Quiz des Tages)$")
 
 MAX_LINK_WORDS = 39
+REPEATED_IN = 3  # articles of one source
+MIN_REPEATED_WORDS = 4  # shorter ones are mostly headings
+RECENT_ARTICLES = 100
 
 
 def word_count(text: str) -> int:
@@ -142,3 +147,19 @@ def clean_stored(engine: Engine, *, min_words: int, thresholds: Sequence[float] 
         else:
             result.cleaned += 1
     return result
+
+
+def repeated_text(engine: Engine) -> list[tuple[str, str, int]]:
+    """(source, paragraph, articles) for paragraphs in several recent articles of a source: probably website text."""
+    found = []
+    with engine.connect() as conn:
+        for source_id, name in conn.execute(select(sources.c.id, sources.c.name).order_by(sources.c.id)).all():
+            texts = conn.scalars(
+                select(content_items.c.clean_text)
+                .where(content_items.c.source_id == source_id, content_items.c.status != ContentStatus.FAILED)
+                .order_by(content_items.c.id.desc()).limit(RECENT_ARTICLES)
+            )
+            counts = Counter(p for text in texts for p in {re.sub(r"\d+", "0", p) for p in text.split("\n")}
+                             if word_count(p) >= MIN_REPEATED_WORDS)
+            found += [(name, p, n) for p, n in counts.most_common() if n >= REPEATED_IN]
+    return found
