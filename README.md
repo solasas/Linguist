@@ -60,6 +60,11 @@ two variables (a pipeline test fails if their defaults differ).
 Docker Desktop must be running, and on macOS the Mac must be awake (cron skips runs while it sleeps).
 Check runs with `tail /tmp/linguist-pipeline.log`; remove the line with `crontab -e` to stop.
 
+**Articles of nouns (der/die/das, le/la).** The app shows the gender the pipeline worked out from all stored articles
+(`vocabulary_items.gender`), never the AI's guess, and no article when the evidence is unclear. The enrich stage updates
+it by itself, also for stories stored before the column existed. To correct a wrong one, add it to `CORRECTIONS` in
+`pipeline/pipeline/genders.py`; it takes effect with the next run that brings new stories.
+
 **Predicting which words a learner will look up.** Learners who turn on "Help predict new words" in Profile (off by
 default) have the sentences they see and the words they tap recorded (`sentences_seen`, `word_taps`). Turning it off
 deletes their rows. To train on them:
