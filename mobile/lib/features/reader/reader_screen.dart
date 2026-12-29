@@ -124,21 +124,22 @@ class _ReaderState extends ConsumerState<_Reader> {
     };
   }
 
-  /// Asks for the explanations of the words the learner will probably tap, one after the other, so those sheets open
-  /// at once. Stops at the first failure or when the reader is closed; a tap then asks as usual.
+  /// Asks for the explanations of the words the learner will probably tap, all at once, so those sheets open at once.
+  /// A tap on a word still on its way waits for the same request; one that failed is asked again on a tap.
   Future<void> _preload() async {
     final container = ProviderScope.containerOf(context, listen: false);
-    for (final word in article.preload) {
-      if (!mounted) return;
-      final meaning = wordMeaningProvider(
-          (articleId: article.id, sentenceId: word.sentenceId, surfaceForm: word.surfaceForm, easierKey: null));
-      try {
-        await container.read(meaning.future);
-      } catch (_) {
-        container.invalidate(meaning); // so a tap does not find the old error
-        return;
-      }
-    }
+    await Future.wait([
+      for (final word in article.preload)
+        () async {
+          final meaning = wordMeaningProvider(
+              (articleId: article.id, sentenceId: word.sentenceId, surfaceForm: word.surfaceForm, easierKey: null));
+          try {
+            await container.read(meaning.future);
+          } catch (_) {
+            container.invalidate(meaning); // so a tap does not find the old error
+          }
+        }(),
+    ]);
   }
 
   @override

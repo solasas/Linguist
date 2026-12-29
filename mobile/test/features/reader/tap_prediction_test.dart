@@ -136,15 +136,33 @@ void main() {
       expect(find.byKey(const Key('word-meaning')), findsOneWidget);
     });
 
-    testWidgets('after a failure it stops, and a tap still works', (tester) async {
+    testWidgets('all are asked for at once, and a tap waits for the same request', (tester) async {
+      final answers = Completer<void>();
+      await openReader(tester, profile: learner, setUp: () {
+        reader.articleToReturn = article(preload: words);
+        reader.hold = answers; // no answer yet
+      });
+      expect(reader.calls.where((c) => c.startsWith('word')), ['word 12 verärgert', 'word 11 Preise']);
+      await tester.tapOnText(find.textRange.ofSubstring('Preise'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(const Key('word-meaning')), findsNothing);
+      answers.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('word-meaning')), findsOneWidget);
+      expect(reader.calls.where((c) => c.startsWith('word')), hasLength(2));
+    });
+
+    testWidgets('one failure does not stop the others, and a tap still works', (tester) async {
       await openReader(tester, profile: learner, setUp: () {
         reader.articleToReturn = article(preload: words);
         reader.failWord = true;
       });
-      expect(reader.calls.where((c) => c.startsWith('word')), ['word 12 verärgert']);
+      expect(reader.calls.where((c) => c.startsWith('word')), ['word 12 verärgert', 'word 11 Preise']);
       await tester.tapOnText(find.textRange.ofSubstring('verärgert'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('word-meaning')), findsOneWidget);
+      expect(reader.calls.where((c) => c == 'word 12 verärgert'), hasLength(2)); // only the failed one again
+      expect(reader.calls.where((c) => c == 'word 11 Preise'), hasLength(1));
     });
 
     test('only words that can be tapped as they are', () {
