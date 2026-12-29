@@ -20,6 +20,7 @@ abstract class ArticleView with _$ArticleView {
     SourceView? source,
     DateTime? publishedAt,
     String? cefrEstimate,
+    int? readingMinutes,
     List<SentenceView>? sentences,
   }) = _ArticleView;
   

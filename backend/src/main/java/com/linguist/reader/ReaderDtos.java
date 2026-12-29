@@ -15,7 +15,8 @@ public final class ReaderDtos {
 
     /** GET /api/articles/{id}. language is the article's BCP 47 tag. */
     public record ArticleView(long id, String title, String url, String language, SourceView source,
-                              Instant publishedAt, String cefrEstimate, List<SentenceView> sentences) {}
+                              Instant publishedAt, String cefrEstimate, int readingMinutes,
+                              List<SentenceView> sentences) {}
 
     public record SourceView(long id, String name) {}
 

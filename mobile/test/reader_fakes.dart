@@ -12,6 +12,7 @@ const testReaderArticle = ReaderArticle(
   language: 'de',
   source: 'Tagesschau',
   cefrEstimate: 'B1',
+  readingMinutes: 2,
   sentences: [
     ReaderSentence(id: 11, text: 'Die Bahn erhöht die Preise.'),
     ReaderSentence(id: 12, text: 'Viele Kunden sind verärgert.'),

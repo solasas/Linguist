@@ -18,6 +18,7 @@ _ArticleView _$ArticleViewFromJson(Map<String, dynamic> json) => _ArticleView(
       ? null
       : DateTime.parse(json['publishedAt'] as String),
   cefrEstimate: json['cefrEstimate'] as String?,
+  readingMinutes: (json['readingMinutes'] as num?)?.toInt(),
   sentences: (json['sentences'] as List<dynamic>?)
       ?.map((e) => SentenceView.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -32,5 +33,6 @@ Map<String, dynamic> _$ArticleViewToJson(_ArticleView instance) =>
       'source': instance.source,
       'publishedAt': instance.publishedAt?.toIso8601String(),
       'cefrEstimate': instance.cefrEstimate,
+      'readingMinutes': instance.readingMinutes,
       'sentences': instance.sentences,
     };

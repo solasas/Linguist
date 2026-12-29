@@ -20,7 +20,7 @@ class _Backend implements HttpClientAdapter {
     final Object body = switch (call) {
       'GET /api/articles/1' => {
           'id': 1, 'title': 'Bahn', 'language': 'de', 'source': {'id': 3, 'name': 'Tagesschau'},
-          'cefrEstimate': 'B1', 'sentences': [{'id': 11, 'position': 0, 'text': 'Die Bahn.'}, {'id': 12}],
+          'cefrEstimate': 'B1', 'readingMinutes': 3, 'sentences': [{'id': 11, 'position': 0, 'text': 'Die Bahn.'}, {'id': 12}],
         },
       'POST /api/articles/1/word' => {
           'lemma': 'Bahn', 'partOfSpeech': 'noun', 'gender': 'feminine', 'meaningInContext': 'railway',
@@ -65,6 +65,7 @@ void main() {
     final article = await repository.article(1);
     expect(article.language, 'de');
     expect(article.source, 'Tagesschau');
+    expect(article.readingMinutes, 3);
     expect(article.sentences.map((s) => s.id), [11]);
   });
 

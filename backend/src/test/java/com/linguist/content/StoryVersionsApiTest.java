@@ -92,6 +92,14 @@ class StoryVersionsApiTest {
     }
 
     @Test
+    void theReaderTheListAndTheFeedShowTheSameReadingTime() throws Exception {
+        jdbc.update("UPDATE content_items SET clean_text = repeat('Wort ', 160) WHERE id = ?", easy); // 150 a minute
+        call("/api/feed?lang=de").andExpect(jsonPath("$.items[?(@.id == " + easy + ")].readingMinutes").value(2));
+        call("/api/articles/" + easy).andExpect(jsonPath("$.readingMinutes").value(2));
+        call("/api/articles/" + easy + "/versions").andExpect(jsonPath("$.versions[?(@.id == " + easy + ")].readingMinutes").value(2));
+    }
+
+    @Test
     void learnedWordsChangeTheOrder() throws Exception {
         jdbc.update("INSERT INTO users (id, email) VALUES (?, ?)", userId, userId + "@example.com");
         jdbc.update("""

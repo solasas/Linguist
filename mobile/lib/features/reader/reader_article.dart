@@ -44,6 +44,7 @@ class ReaderArticle {
     required this.source,
     required this.sentences,
     this.cefrEstimate,
+    this.readingMinutes = 1,
   });
 
   final int id;
@@ -51,13 +52,8 @@ class ReaderArticle {
   final String language; // BCP 47
   final String source;
   final String? cefrEstimate;
+  final int readingMinutes; // the backend's estimate, the same as in the feed
   final List<ReaderSentence> sentences;
-
-  /// About how long the article takes to read (200 words a minute, at least 1).
-  int get readingMinutes {
-    final words = sentences.fold(0, (n, s) => n + s.text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length);
-    return (words / 200).ceil().clamp(1, 999);
-  }
 
   factory ReaderArticle.fromApi(ArticleView view) => ReaderArticle(
         id: view.id ?? 0,
@@ -65,6 +61,7 @@ class ReaderArticle {
         language: view.language ?? '',
         source: view.source?.name ?? '',
         cefrEstimate: view.cefrEstimate,
+        readingMinutes: view.readingMinutes ?? 1,
         sentences: [
           for (final s in view.sentences ?? const <SentenceView>[])
             if (s.id != null && s.text != null)

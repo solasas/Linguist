@@ -142,6 +142,12 @@ public class FeedService {
         return unknown == null ? 0 : unknown.distinctWords();
     }
 
+    /** The same estimate the feed shows, for an article opened in the reader. */
+    public int readingMinutes(long articleId) {
+        int words = repository.rows(List.of(articleId)).stream().mapToInt(FeedRow::words).findFirst().orElse(0);
+        return readingMinutes(words, properties.readingWordsPerMinute());
+    }
+
     static int readingMinutes(int words, int wordsPerMinute) {
         return Math.max(1, (int) Math.ceil(words / (double) wordsPerMinute));
     }

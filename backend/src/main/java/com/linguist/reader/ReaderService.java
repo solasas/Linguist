@@ -24,6 +24,7 @@ import com.linguist.content.ContentItemRepository;
 import com.linguist.content.ContentSentence;
 import com.linguist.content.ContentSentenceRepository;
 import com.linguist.content.ContentStatus;
+import com.linguist.content.FeedService;
 import com.linguist.profile.CefrLevel;
 import com.linguist.profile.ProfileService;
 import com.linguist.vocab.KnownWords;
@@ -52,10 +53,13 @@ public class ReaderService {
     private final KnownWords knownWords;
     private final EasierReading easierReading;
     private final SentenceSimplifier simplifier;
+    private final FeedService feed;
 
     public ReaderService(ContentItemRepository items, ContentSentenceRepository sentences,
                          ProfileService profiles, ExplainService explain, ArticleViewRepository views,
-                         KnownWords knownWords, EasierReading easierReading, SentenceSimplifier simplifier) {
+                         KnownWords knownWords, EasierReading easierReading, SentenceSimplifier simplifier,
+                         FeedService feed) {
+        this.feed = feed;
         this.easierReading = easierReading;
         this.simplifier = simplifier;
         this.views = views;
@@ -80,7 +84,7 @@ public class ReaderService {
         Set<Long> tooHard = EasierReading.tooHard(all, newWords);
         return new ArticleView(item.getId(), item.getTitle(), item.getUrl(), item.getOriginalLang(),
                 new SourceView(item.getSource().getId(), item.getSource().getName()),
-                item.getPublishedAt(), item.getCefrEstimate(),
+                item.getPublishedAt(), item.getCefrEstimate(), feed.readingMinutes(id),
                 all.stream()
                         .map(s -> new SentenceView(s.getId(), s.getPosition(), s.getText(),
                                 newWords.getOrDefault(s.getId(), List.of()).stream()
