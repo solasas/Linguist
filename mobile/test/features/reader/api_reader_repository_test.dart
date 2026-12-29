@@ -30,6 +30,9 @@ class _Backend implements HttpClientAdapter {
       'POST /api/articles/1/explain-sentence' => {
           'translation': 'The railway.', 'explanation': 'Short.', 'keyWords': [], 'grammarNote': null,
         },
+      'GET /api/articles/1/versions' => {
+          'versions': [{'id': 2, 'title': 'Leicht', 'source': 'DW', 'knownPercent': 92, 'opened': false}, {'id': 3}],
+        },
       'GET /api/articles/1/summary' => {'summary': 'S', 'simplifiedVersion': 'V'},
       'POST /api/vocabulary' => {'id': 9, 'vocabularyItemId': 4, 'lemma': 'bahn', 'partOfSpeech': 'NOUN'},
       _ => {'title': 'Resource not found', 'status': 404, 'detail': 'Article 2 not found'},
@@ -50,6 +53,12 @@ void main() {
   setUp(() {
     backend = _Backend();
     repository = ApiReaderRepository(Dio()..httpClientAdapter = backend);
+  });
+
+  test('versions come easiest first; entries without a title are skipped', () async {
+    final versions = await repository.versions(1);
+    expect(versions.map((v) => (v.id, v.source, v.knownPercent)), [(2, 'DW', 92)]);
+    await expectLater(repository.versions(2), throwsA(isA<ApiException>()));
   });
 
   test('article keeps sentences that have id and text', () async {

@@ -18,6 +18,11 @@ final articleProvider = FutureProvider.family<ReaderArticle, int>(
     (ref, id) => ref.watch(readerRepositoryProvider).article(id),
     retry: _noRetry);
 
+/// Other sources' versions of this story. Asked again on every visit: opening one changes which is next.
+final versionsProvider = FutureProvider.autoDispose.family<List<StoryVersion>, int>(
+    (ref, id) => ref.watch(readerRepositoryProvider).versions(id),
+    retry: _noRetry);
+
 final wordMeaningProvider = FutureProvider.family<WordMeaning, WordKey>((ref, key) =>
     ref.watch(readerRepositoryProvider).word(key.articleId, key.sentenceId, key.surfaceForm, easierKey: key.easierKey),
     retry: _noRetry);

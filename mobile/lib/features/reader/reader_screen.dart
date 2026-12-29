@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../api/export.dart';
 import '../../core/labels.dart';
 import '../../core/session_tracker.dart';
 import '../../core/widgets/error_view.dart';
@@ -17,6 +18,7 @@ import 'sheets/reader_sheet.dart';
 import 'sheets/reading_settings_sheet.dart';
 import 'sheets/sentence_sheet.dart';
 import 'sheets/summary_sheet.dart';
+import 'sheets/versions_sheet.dart';
 import 'sheets/word_sheet.dart';
 import 'speech.dart';
 import 'widgets/article_sentence.dart';
@@ -155,6 +157,16 @@ class _ReaderState extends ConsumerState<_Reader> {
     if (mounted) setState(() => _highlighted = null);
   }
 
+  /// Takes this article's place, so Back still leads to the feed.
+  void _openVersion(int id) => context.pushReplacement('/articles/$id');
+
+  String _versionsLabel(List<StoryVersion> versions) {
+    final easiest = versions.first;
+    return easiest.id == article.id
+        ? 'In ${versions.length} sources. This is the easiest for you.'
+        : 'In ${versions.length} sources. Easiest for you: ${easiest.source ?? ''}';
+  }
+
   Future<void> _play() async {
     if (article.sentences.isEmpty) return;
     setState(() => _speaking = true);
@@ -181,6 +193,7 @@ class _ReaderState extends ConsumerState<_Reader> {
     final settings = ref.watch(readerSettingsProvider);
     final explanation = ref.watch(profileProvider).value?.explanationLanguage ?? 'en';
     final sentences = article.sentences;
+    final versions = ref.watch(versionsProvider(article.id)).value ?? const [];
     final hasNewWords = sentences.any((s) => s.newWords.isNotEmpty);
     final label = [article.source, ?article.cefrEstimate, '${article.readingMinutes} min'].join(' · ');
     return SessionScope(
@@ -241,6 +254,17 @@ class _ReaderState extends ConsumerState<_Reader> {
                             Text(_hint(hasNewWords: hasNewWords), key: const Key('reader-hint'),
                                 style: Typo.body(13, height: 1.5, color: Signal.textMuted)),
                           ],
+                          if (versions.length > 1)
+                            TextButton(
+                              key: const Key('versions'),
+                              style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+                              onPressed: () => showReaderSheet(
+                                  context, VersionsSheet(articleId: article.id, onOpen: _openVersion)),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Flexible(child: Text(_versionsLabel(versions), style: Typo.body(14, weight: 700))),
+                                const Icon(Icons.chevron_right, size: 20, color: Signal.textMuted),
+                              ]),
+                            ),
                         ]),
                       );
                     }
@@ -250,6 +274,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                         child: StartLessonButton(
                           articleId: article.id,
                           onSummary: () => showReaderSheet(context, SummarySheet(articleId: article.id)),
+                          onOpenVersion: _openVersion,
                         ),
                       );
                     }

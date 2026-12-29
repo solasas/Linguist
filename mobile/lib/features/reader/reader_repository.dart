@@ -9,6 +9,9 @@ import 'reader_article.dart';
 abstract class ReaderRepository {
   Future<ReaderArticle> article(int id);
 
+  /// The same story from several sources, easiest for the learner first, [id] included; empty when only one has it.
+  Future<List<StoryVersion>> versions(int id);
+
   /// Easier versions by sentence id, at most [easierBatch] at a time; sentences without a good one are missing.
   Future<Map<int, EasierSentence>> easier(int articleId, List<int> sentenceIds);
 
@@ -39,6 +42,12 @@ class ApiReaderRepository implements ReaderRepository {
   @override
   Future<ReaderArticle> article(int id) =>
       apiCall(() async => ReaderArticle.fromApi(ArticleView.fromJson(await _get('/api/articles/$id'))));
+
+  @override
+  Future<List<StoryVersion>> versions(int id) => apiCall(() async {
+        final list = StoryVersionList.fromJson(await _get('/api/articles/$id/versions'));
+        return [for (final v in list.versions ?? const <StoryVersion>[]) if (v.id != null && v.title != null) v];
+      });
 
   @override
   Future<Map<int, EasierSentence>> easier(int articleId, List<int> sentenceIds) => apiCall(() async =>

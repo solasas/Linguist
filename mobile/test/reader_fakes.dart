@@ -48,6 +48,8 @@ class FakeReaderRepository implements ReaderRepository {
   bool failWord = false;
   bool failEasier = false;
   Map<int, EasierSentence> easierById = const {};
+  List<StoryVersion> storyVersions = const [];
+  bool failVersions = false;
   int? saveStatus; // e.g. 409 or 422 to make saveWord fail
 
   Future<void> _wait() async {
@@ -65,6 +67,13 @@ class FakeReaderRepository implements ReaderRepository {
       throw _error(404, 'Article $id not found');
     }
     return articleToReturn;
+  }
+
+  @override
+  Future<List<StoryVersion>> versions(int id) async {
+    calls.add('versions $id');
+    if (failVersions) throw _error(503, 'down');
+    return storyVersions;
   }
 
   @override
