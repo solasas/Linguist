@@ -13,6 +13,8 @@ class FeedArticle {
     this.topic,
     this.knownPercent = 100,
     this.newWordCount = 0,
+    this.sources = 1,
+    this.openedVersions = 0,
   });
 
   final int id;
@@ -25,6 +27,8 @@ class FeedArticle {
   final String? topic; // e.g. "politics"; null when unknown
   final int knownPercent; // share of the words the learner probably knows
   final int newWordCount; // different words that are probably new
+  final int sources; // how many sources have this story; this is the easiest version not opened yet
+  final int openedVersions; // how many of them the learner has opened
 
   static FeedArticle? fromApi(FeedItem item) {
     final id = item.id;
@@ -41,6 +45,8 @@ class FeedArticle {
       topic: item.topic,
       knownPercent: item.knownPercent ?? 100,
       newWordCount: item.newWordCount ?? 0,
+      sources: item.sources ?? 1,
+      openedVersions: item.openedVersions ?? 0,
     );
   }
 }

@@ -20,6 +20,8 @@ abstract class FeedItem with _$FeedItem {
     String? topic,
     int? knownPercent,
     int? newWordCount,
+    int? sources,
+    int? openedVersions,
   }) = _FeedItem;
   
   factory FeedItem.fromJson(Map<String, Object?> json) => _$FeedItemFromJson(json);

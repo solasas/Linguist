@@ -19,6 +19,8 @@ _FeedItem _$FeedItemFromJson(Map<String, dynamic> json) => _FeedItem(
   topic: json['topic'] as String?,
   knownPercent: (json['knownPercent'] as num?)?.toInt(),
   newWordCount: (json['newWordCount'] as num?)?.toInt(),
+  sources: (json['sources'] as num?)?.toInt(),
+  openedVersions: (json['openedVersions'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$FeedItemToJson(_FeedItem instance) => <String, dynamic>{
@@ -32,4 +34,6 @@ Map<String, dynamic> _$FeedItemToJson(_FeedItem instance) => <String, dynamic>{
   'topic': instance.topic,
   'knownPercent': instance.knownPercent,
   'newWordCount': instance.newWordCount,
+  'sources': instance.sources,
+  'openedVersions': instance.openedVersions,
 };

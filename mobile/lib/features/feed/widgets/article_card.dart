@@ -9,7 +9,13 @@ import '../feed_article.dart';
 
 
 /// "Politics · 3 min".
-String storyLabel(FeedArticle a) => [if (a.topic != null) capitalize(a.topic!), '${a.readingMinutes} min'].join(' · ');
+String storyLabel(FeedArticle a) =>
+    [if (a.topic != null) capitalize(a.topic!), '${a.readingMinutes} min', ?sourcesLabel(a)].join(' · ');
+
+/// "3 sources", "Read 1 of 3 sources", or null when only one source has the story.
+String? sourcesLabel(FeedArticle a) => a.sources < 2
+    ? null
+    : a.openedVersions > 0 ? 'Read ${a.openedVersions} of ${a.sources} sources' : '${a.sources} sources';
 
 /// The lead story on paper: label row with the level, headline, a one-line teaser in the explanation language
 /// (from the article summary; the first German sentence until it loads), how many words the learner knows, Read.
@@ -82,6 +88,7 @@ class StoryRow extends StatelessWidget {
       if (article.topic != null) capitalize(article.topic!),
       '${article.readingMinutes} min',
       if (article.newWordCount > 0) '${article.newWordCount} new ${article.newWordCount == 1 ? 'word' : 'words'}',
+      ?sourcesLabel(article),
     ].join(' · ');
     return InkWell(
       onTap: onTap,

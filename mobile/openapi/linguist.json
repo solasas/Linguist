@@ -1037,6 +1037,37 @@
                 }
             }
         },
+        "/api/articles/{id}/versions": {
+            "get": {
+                "tags": [
+                    "feed-controller"
+                ],
+                "operationId": "versions",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StoryVersionList"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/articles/{id}/summary": {
             "get": {
                 "tags": [
@@ -2565,6 +2596,14 @@
                     "newWordCount": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "sources": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "openedVersions": {
+                        "type": "integer",
+                        "format": "int32"
                     }
                 }
             },
@@ -2658,6 +2697,54 @@
                     },
                     "name": {
                         "type": "string"
+                    }
+                }
+            },
+            "StoryVersion": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "publishedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "cefrEstimate": {
+                        "type": "string"
+                    },
+                    "readingMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "knownPercent": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "newWordCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "opened": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "StoryVersionList": {
+                "type": "object",
+                "properties": {
+                    "versions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StoryVersion"
+                        }
                     }
                 }
             },

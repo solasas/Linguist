@@ -66,6 +66,8 @@ export 'models/feed_page.dart';
 export 'models/article_view.dart';
 export 'models/sentence_view.dart';
 export 'models/source_view.dart';
+export 'models/story_version.dart';
+export 'models/story_version_list.dart';
 export 'models/article_summary.dart';
 export 'models/status.dart';
 export 'models/start_session_request_kind.dart';
