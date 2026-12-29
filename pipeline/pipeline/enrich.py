@@ -184,15 +184,46 @@ def analyze_hindi(text: str, thresholds: Sequence[float] = DEFAULT_CEFR_THRESHOL
 def _store(conn, item_id: int, lang: str, analysis: Analysis) -> None:
     # Rerun safety: links go with their sentences (ON DELETE CASCADE).
     conn.execute(delete(content_sentences).where(content_sentences.c.content_item_id == item_id))
+    _store_sentences(conn, item_id, lang, analysis, {})
 
+
+def replace_sentences(conn, item_id: int, lang: str, analysis: Analysis) -> None:
+    """Store a changed article again. A sentence that was stored before, alone or as part of a longer one, keeps that
+    row and its id."""
+    sentences, in_item = content_sentences.c, content_sentences.c.content_item_id == item_id
+    stored = {row.id: _words(row.text) for row in conn.execute(
+        select(sentences.id, sentences.text).where(in_item).order_by(sentences.position))}
+    kept: dict[int, int] = {}
+    for same in (str.__eq__, str.__contains__):
+        for s in analysis.sentences:
+            if s.position not in kept:
+                row_id = next((i for i, old in stored.items() if same(old, _words(s.text))), None)
+                if row_id is not None:
+                    kept[s.position] = row_id
+                    del stored[row_id]
+
+    conn.execute(delete(content_vocabulary).where(content_vocabulary.c.content_item_id == item_id))
+    conn.execute(delete(content_sentences).where(in_item, sentences.id.not_in(kept.values())))
+    # Positions are unique per article: move the old ones out of the way first.
+    conn.execute(update(content_sentences).where(in_item).values(position=-1 - sentences.position))
+    _store_sentences(conn, item_id, lang, analysis, kept)
+
+
+def _words(sentence: str) -> str:
+    return " ".join(sentence.split())
+
+
+def _store_sentences(conn, item_id: int, lang: str, analysis: Analysis, kept: dict[int, int]) -> None:
+    """kept: ids of the stored rows to reuse, by new position."""
     vocab_ids = _upsert_vocabulary(conn, lang, analysis)
     for s in analysis.sentences:
-        sentence_id = conn.execute(
-            insert(content_sentences).values(
-                content_item_id=item_id, position=s.position, text=s.text,
-                char_start=s.char_start, char_end=s.char_end,
-            ).returning(content_sentences.c.id)
-        ).scalar_one()
+        values = {"position": s.position, "text": s.text, "char_start": s.char_start, "char_end": s.char_end}
+        sentence_id = kept.get(s.position)
+        if sentence_id is None:
+            sentence_id = conn.execute(insert(content_sentences).values(content_item_id=item_id, **values)
+                                       .returning(content_sentences.c.id)).scalar_one()
+        else:
+            conn.execute(update(content_sentences).where(content_sentences.c.id == sentence_id).values(**values))
         _link_words(conn, item_id, sentence_id, s.words, vocab_ids)
 
     conn.execute(update(content_items).where(content_items.c.id == item_id).values(

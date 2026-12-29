@@ -2,11 +2,22 @@
 messages, app promotion, lists of links to other stories, bylines and agency codes.
 
 Works on whole paragraphs of the normalized text and never changes one it keeps. Ingest cleans every new article
-before counting its words, so a paid article that is only a teaser and notices is skipped.
+before counting its words, so a paid article that is only a teaser and notices is skipped. `linguist-pipeline clean`
+does the same for the articles already stored: run it once after changing the rules.
 """
 
 import hashlib
 import re
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from sqlalchemy import select, update
+from sqlalchemy.engine import Engine
+
+from .config import DEFAULT_CEFR_THRESHOLDS
+from .db import ContentStatus, content_items
+from .embed import DELETE_CHUNKS
+from .enrich import analyze, replace_sentences
 
 # A paragraph that starts like one of these is not part of the story.
 NOTICES = re.compile("|".join((
@@ -91,3 +102,43 @@ def clean_text(text: str) -> str:
     if len(kept) == len(paragraphs):
         return text
     return "\n\n".join(kept)
+
+
+@dataclass
+class CleanResult:
+    cleaned: int = 0
+    hidden: int = 0  # too little text left, or the same text as another article
+
+
+def clean_stored(engine: Engine, *, min_words: int, thresholds: Sequence[float] = DEFAULT_CEFR_THRESHOLDS) -> CleanResult:
+    """Clean the articles stored before the current rules, each in its own transaction. Sentences that stay keep their
+    ids, because learners' saved words point at them. A cleaned article goes back to ENRICHED, so the embed stage
+    replaces its vectors. One with too little text left becomes FAILED: out of the feed, but saved words still find
+    their sentence."""
+    with engine.connect() as conn:
+        items = conn.execute(
+            select(content_items.c.id, content_items.c.original_lang, content_items.c.clean_text, content_items.c.status)
+            .where(content_items.c.status != ContentStatus.FAILED).order_by(content_items.c.id)
+        ).all()
+    result = CleanResult()
+    for item_id, lang, stored, status in items:
+        text = clean_text(stored)
+        if text == stored:
+            continue
+        digest = content_hash(text)
+        this_item = update(content_items).where(content_items.c.id == item_id)
+        with engine.begin() as conn:
+            copy = conn.scalar(select(content_items.c.id).where(content_items.c.content_hash == digest)) is not None
+            hide = copy or word_count(text) < min_words
+            if not copy:  # the hash is unique, so a copy keeps its old text
+                conn.execute(this_item.values(clean_text=text, content_hash=digest))
+                if status != ContentStatus.INGESTED:  # an INGESTED one has no sentences yet
+                    replace_sentences(conn, item_id, lang, analyze(text, lang, thresholds=thresholds))
+            if hide:
+                conn.execute(this_item.values(status=ContentStatus.FAILED))
+                conn.execute(DELETE_CHUNKS, {"id": item_id})
+        if hide:
+            result.hidden += 1
+        else:
+            result.cleaned += 1
+    return result

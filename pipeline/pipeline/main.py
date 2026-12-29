@@ -1,5 +1,6 @@
 """Entry point: `uv run linguist-pipeline run [ingest enrich embed]` (default: all stages, in that order).
 `uv run linguist-pipeline relink` rebuilds the word links of stored articles after the word rules change.
+`uv run linguist-pipeline clean` removes website text from stored articles after the rules in clean.py change.
 `uv run linguist-pipeline train-taps` trains and tests the model that predicts which words learners look up.
 The ingest stage records itself in ingestion_jobs.
 
@@ -11,6 +12,7 @@ import sys
 
 from sqlalchemy.engine import Engine
 
+from .clean import clean_stored
 from .config import Settings
 from .db import TAP_TABLES, SchemaNotReadyError, check_schema, make_engine
 from .embed import Embedder, NvidiaEmbedder, ProviderUnavailableError, embed
@@ -48,6 +50,7 @@ def run(stages: list[str], settings: Settings, engine: Engine, embedder: Embedde
         log.info("ingest (job %d): %d sources, %d entries, %d new, skipped %s, %d errors",
                  result.job_id, result.sources, result.found, result.added, result.skipped, len(result.errors))
 
+
     if "enrich" in stages:
         done, failed = drain(lambda: enrich(engine, batch_size=settings.batch_size,
                                           thresholds=settings.cefr_thresholds))
@@ -77,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd = sub.add_parser("run", help="run pipeline stages (default: all)")
     run_cmd.add_argument("stages", nargs="*", choices=STAGES, help="default: all stages")
     sub.add_parser("relink", help="rebuild the word links of articles that are already enriched")
+    sub.add_parser("clean", help="remove website text from articles that are already stored")
     sub.add_parser("train-taps", help="train and test the model that predicts which words learners look up")
     args = parser.parse_args(argv)
 
@@ -88,6 +92,12 @@ def main(argv: list[str] | None = None) -> int:
             check_schema(engine)
             done, skipped = relink(engine)
             log.info("relink: %d articles, %d skipped", done, skipped)
+            return 0
+        if args.command == "clean":
+            engine = make_engine(settings.database_url)
+            check_schema(engine)
+            result = clean_stored(engine, min_words=settings.min_article_words, thresholds=settings.cefr_thresholds)
+            log.info("clean: %d articles cleaned, %d hidden (too little text left)", result.cleaned, result.hidden)
             return 0
         if args.command == "train-taps":
             engine = make_engine(settings.database_url)
