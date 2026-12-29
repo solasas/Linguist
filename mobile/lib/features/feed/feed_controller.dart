@@ -55,8 +55,39 @@ class FeedController extends AsyncNotifier<FeedState> {
     state = next;
   }
 
+  Future<void>? _more; // the loadMore request on its way
+  int _opened = 0;
+
+  /// An article was opened: reloads the pages already shown, so it leaves the feed (or gives way to the story's next
+  /// version) without the list getting shorter. Runs behind the reader, so a failure just keeps the current list.
+  Future<void> articleOpened() async {
+    final run = ++_opened;
+    try {
+      while (true) {
+        final profile = await ref.read(profileProvider.future);
+        await _more;
+        final shown = state.value;
+        if (profile == null || shown == null || shown.nextPage == 0) return;
+        final feed = ref.read(feedRepositoryProvider);
+        final pages = await Future.wait(
+            [for (var i = 0; i < shown.nextPage; i++) feed.page(language: profile.targetLanguage, page: i)]);
+        if (!ref.mounted || run != _opened) return;
+        if (!identical(state.value, shown)) continue; // the list changed meanwhile: start from the new one
+        final seen = <int>{};
+        state = AsyncData(FeedState(
+          articles: [for (final p in pages) ...p.articles.where((a) => seen.add(a.id))],
+          nextPage: shown.nextPage,
+          hasMore: pages.last.hasMore,
+        ));
+        return;
+      }
+    } catch (_) {}
+  }
+
   /// Appends the next page; does nothing while loading, at the end, or after an error until [retryMore].
-  Future<void> loadMore() async {
+  Future<void> loadMore() => _more = _loadMore();
+
+  Future<void> _loadMore() async {
     final current = state.value;
     if (current == null || !current.hasMore || current.loadingMore || current.loadMoreError != null) return;
     final profile = await ref.read(profileProvider.future);

@@ -125,6 +125,7 @@ class FakeFeedRepository implements FeedRepository {
 
   int total;
   final Set<int> failPages;
+  final opened = <int>{}; // left out, like the backend does
   final requests = <String>[];
 
   @override
@@ -134,7 +135,8 @@ class FakeFeedRepository implements FeedRepository {
     if (always != null) throw always;
     if (failPages.remove(page)) throw Exception('network down');
     final start = page * limit;
-    final ids = [for (var i = start; i < total && i < start + limit; i++) i + 1];
-    return FeedPageResult(articles: ids.map(testArticle).toList(), hasMore: start + limit < total);
+    final unread = [for (var id = 1; id <= total; id++) if (!opened.contains(id)) id];
+    final ids = unread.skip(start).take(limit);
+    return FeedPageResult(articles: ids.map(testArticle).toList(), hasMore: start + limit < unread.length);
   }
 }

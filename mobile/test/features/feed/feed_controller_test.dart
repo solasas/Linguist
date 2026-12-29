@@ -75,6 +75,46 @@ void main() {
     expect(feed.requests.last, 'de:0');
   });
 
+  test('an opened article leaves the feed, and the pages already shown stay', () async {
+    final feed = FakeFeedRepository(total: 50);
+    final c = container(feed);
+    await c.read(feedControllerProvider.future);
+    final controller = c.read(feedControllerProvider.notifier);
+    await controller.loadMore();
+
+    feed.opened.add(5);
+    await controller.articleOpened();
+    var state = c.read(feedControllerProvider).value!;
+    expect(state.articles.map((a) => a.id), [for (var i = 1; i <= 41; i++) if (i != 5) i]);
+
+    await controller.loadMore(); // no story is skipped on the next page
+    state = c.read(feedControllerProvider).value!;
+    expect(state.articles, hasLength(49));
+    expect(state.hasMore, isFalse);
+  });
+
+  test('a page loading while an article is opened is kept', () async {
+    final feed = FakeFeedRepository(total: 50);
+    final c = container(feed);
+    await c.read(feedControllerProvider.future);
+    final controller = c.read(feedControllerProvider.notifier);
+    feed.opened.add(1);
+    await Future.wait([controller.articleOpened(), controller.loadMore()]);
+    final state = c.read(feedControllerProvider).value!;
+    expect(state.articles.map((a) => a.id), [for (var i = 2; i <= 41; i++) i]);
+    expect(state.loadingMore, isFalse);
+  });
+
+  test('when that reload fails the list stays as it was', () async {
+    final feed = FakeFeedRepository(total: 5);
+    final c = container(feed);
+    await c.read(feedControllerProvider.future);
+    feed.alwaysFail = Exception('offline');
+    await c.read(feedControllerProvider.notifier).articleOpened();
+    expect(c.read(feedControllerProvider).value!.articles, hasLength(5));
+    expect(c.read(feedControllerProvider).hasError, isFalse);
+  });
+
   test('no profile yet means an empty feed without requests', () async {
     final feed = FakeFeedRepository(total: 5);
     final c = container(feed, profiles: FakeProfileRepository());

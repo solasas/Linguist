@@ -9,6 +9,7 @@ import '../../core/widgets/error_view.dart';
 import '../../core/widgets/hindi_text.dart';
 import '../../core/widgets/snack.dart';
 import '../../design/design.dart';
+import '../feed/feed_controller.dart';
 import '../onboarding/profile_repository.dart';
 import 'reader_article.dart';
 import 'reader_providers.dart';
@@ -32,6 +33,10 @@ class ReaderScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The backend now counts the article as opened, so the feed behind this screen is out of date.
+    ref.listen(articleProvider(articleId), (_, next) {
+      if (next is AsyncData) ref.read(feedControllerProvider.notifier).articleOpened();
+    });
     return switch (ref.watch(articleProvider(articleId))) {
       AsyncData(:final value) => _Reader(article: value),
       AsyncError(:final error) => Scaffold(

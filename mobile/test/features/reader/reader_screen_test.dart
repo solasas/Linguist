@@ -55,6 +55,21 @@ void main() {
     expect(find.byKey(const Key('start-lesson')), findsOneWidget);
   });
 
+  testWidgets('going back to Today, the story just read is gone without a refresh', (tester) async {
+    final feed = FakeFeedRepository(total: 3);
+    await tester.pumpWidget(app(
+        profiles: FakeProfileRepository(stored: learner), feed: feed, reader: FakeReaderRepository()));
+    await tester.pumpAndSettle();
+    feed.opened.add(1); // what the backend records when the article is loaded
+    await tester.tap(find.byKey(const Key('article-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Tagesschau · B1 · 2 min'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('article-1')), findsNothing);
+    expect(find.byKey(const Key('article-2')), findsOneWidget);
+  });
+
   testWidgets('tapping a word shows a skeleton, then the meaning; a re-tap is instant', (tester) async {
     await openReader(tester);
     reader.hold = Completer<void>();
