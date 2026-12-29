@@ -38,6 +38,7 @@ cp .env.example .env        # then set NVIDIA_API_KEY in .env
 uv sync
 uv run linguist-pipeline run            # or: run ingest enrich   (skip embeddings)
 uv run linguist-pipeline relink         # once, for stories stored before every occurrence of a word was linked
+uv run linguist-pipeline clean          # once after the rules in clean.py change: removes website text from stored stories
 ```
 
 Exit code 0 = all fine, 1 = an article failed or a stage crashed, 2 = tables missing (run the backend first).

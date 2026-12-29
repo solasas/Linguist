@@ -75,6 +75,9 @@ One PostgreSQL + pgvector database (Supabase; local via `docker-compose.yml`) sh
 - Pipeline run (all stages, or name some: `ingest enrich embed`): `cd pipeline && uv run linguist-pipeline run`
 - Train the tap model (which words a learner will look up; `taps.py`, inputs mirrored in the backend's `TapFeatures`):
   `cd pipeline && uv run linguist-pipeline train-taps`
+- Website text (licence notices, video messages, links to other stories) is removed by the rules in `clean.py` during
+  ingest; `cd pipeline && uv run linguist-pipeline clean` applies them to stored stories. Ingest logs a warning when a
+  source repeats a paragraph no rule covers.
 - Noun genders (der/die/das, le/la): decided by `genders.py` after each enrich stage, stored in
   `vocabulary_items.gender`, served by the backend's `NounGenders`; never the LLM's guess. NULL = show no article.
 - Pipeline tests: `cd pipeline && uv run pytest` (needs the DB; builds a separate `linguist_pipeline_test` DB
