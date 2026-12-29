@@ -62,6 +62,12 @@ class StoryGroupsTest {
     }
 
     @Test
+    void aLongTickerIsNotEasierThanAShortReportBecauseOfOnePercent() {
+        assertThat(StoryVersions.effort(73, 193)).isGreaterThan(StoryVersions.effort(72, 61));
+        assertThat(StoryVersions.effort(90, 60)).isLessThan(StoryVersions.effort(80, 40)); // density still leads
+    }
+
+    @Test
     void hindiSpellingsWithAndWithoutTheDotAreTheSameWord() {
         WordOverlap overlap = new WordOverlap(List.of(
                 new WordOverlap.Text(1, "शेख़ हसीना", ""), new WordOverlap.Text(2, "शेख हसीना", ""),
