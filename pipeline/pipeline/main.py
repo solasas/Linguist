@@ -1,5 +1,6 @@
 """Entry point: `uv run linguist-pipeline run [ingest enrich embed]` (default: all stages, in that order).
 `uv run linguist-pipeline relink` rebuilds the word links of stored articles after the word rules change.
+`uv run linguist-pipeline train-taps` trains and tests the model that predicts which words learners look up.
 The ingest stage records itself in ingestion_jobs.
 
 Exit codes: 0 = everything worked, 1 = an article failed or a stage crashed, 2 = tables missing."""
@@ -11,10 +12,11 @@ import sys
 from sqlalchemy.engine import Engine
 
 from .config import Settings
-from .db import SchemaNotReadyError, check_schema, make_engine
+from .db import TAP_TABLES, SchemaNotReadyError, check_schema, make_engine
 from .embed import Embedder, NvidiaEmbedder, ProviderUnavailableError, embed
 from .enrich import enrich, relink
 from .ingest import Fetcher, ingest, make_http_client
+from .taps import train_taps
 
 log = logging.getLogger("pipeline")
 
@@ -72,6 +74,7 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd = sub.add_parser("run", help="run pipeline stages (default: all)")
     run_cmd.add_argument("stages", nargs="*", choices=STAGES, help="default: all stages")
     sub.add_parser("relink", help="rebuild the word links of articles that are already enriched")
+    sub.add_parser("train-taps", help="train and test the model that predicts which words learners look up")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -82,6 +85,11 @@ def main(argv: list[str] | None = None) -> int:
             check_schema(engine)
             done, skipped = relink(engine)
             log.info("relink: %d articles, %d skipped", done, skipped)
+            return 0
+        if args.command == "train-taps":
+            engine = make_engine(settings.database_url)
+            check_schema(engine, TAP_TABLES)
+            print(train_taps(engine))
             return 0
         return run(args.stages or list(STAGES), settings, make_engine(settings.database_url))
     except SchemaNotReadyError as exc:

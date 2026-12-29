@@ -9,7 +9,7 @@ from sqlalchemy import (
     BigInteger, Boolean, Column, DateTime, Float, ForeignKey, Integer, MetaData, String, Table, Text,
     create_engine, inspect,
 )
-from sqlalchemy.dialects.postgresql import JSON, UUID
+from sqlalchemy.dialects.postgresql import JSON, JSONB, UUID
 from sqlalchemy.engine import Engine
 
 metadata = MetaData()
@@ -97,6 +97,21 @@ vector_store = Table(
     Column("metadata", JSON),
 )
 
+# Trained by taps.py, read by the backend's TapPredictor.
+tap_models = Table(
+    "tap_models", metadata,
+    Column("id", BigInteger, primary_key=True),
+    Column("trained_at", DateTime(timezone=True)),
+    Column("base_rate", Float, nullable=False),
+    Column("threshold", Float, nullable=False),
+    Column("weights", JSONB, nullable=False),
+    Column("metrics", JSONB, nullable=False),
+    Column("active", Boolean, nullable=False),
+)
+
+# Only the train-taps command needs these; ingest, enrich and embed also run against an older schema.
+TAP_TABLES = frozenset({"sentences_seen", "word_taps", "tap_models"})
+
 # Every table the Flyway schema creates (including ones only the backend writes).
 EXPECTED_TABLES = frozenset({
     "users", "learner_profiles", "learner_languages", "sources", "content_items", "content_sentences",
@@ -112,13 +127,13 @@ def make_engine(database_url: str) -> Engine:
     return create_engine(database_url, pool_pre_ping=True)
 
 
-def missing_tables(engine: Engine) -> set[str]:
-    return set(EXPECTED_TABLES) - set(inspect(engine).get_table_names())
+def missing_tables(engine: Engine, extra: frozenset[str] = frozenset()) -> set[str]:
+    return set(EXPECTED_TABLES | extra) - set(inspect(engine).get_table_names())
 
 
-def check_schema(engine: Engine) -> None:
+def check_schema(engine: Engine, extra: frozenset[str] = frozenset()) -> None:
     """Fail fast, with instructions, when the backend has not created the schema yet."""
-    missing = missing_tables(engine)
+    missing = missing_tables(engine, extra)
     if missing:
         raise SchemaNotReadyError(
             f"Database is missing tables: {', '.join(sorted(missing))}. "

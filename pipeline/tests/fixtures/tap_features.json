@@ -1,0 +1,230 @@
+{
+ "base_rate": 0.08,
+ "weights": {
+  "bias": -2.4,
+  "beyond_level": 0.6,
+  "rank_gap": 0.35,
+  "length": 0.4,
+  "verb": 0.2,
+  "adjective": 0.1,
+  "adverb": -0.3,
+  "unknown_pos": 0.05,
+  "learner_rate": 0.9,
+  "crowd_rate": 0.7,
+  "own_taps": -0.5,
+  "own_ignored": -0.8,
+  "saved": 0.25
+ },
+ "cases": [
+  {
+   "level": "A1",
+   "word": {
+    "frequency_rank": null,
+    "length": 24,
+    "pos": "NOUN",
+    "learner_shown": 0,
+    "learner_tapped": 0,
+    "crowd_shown": 0,
+    "crowd_tapped": 0,
+    "own_shown": 0,
+    "own_tapped": 0,
+    "saved": false
+   },
+   "features": [
+    1.0,
+    4.605170185988092,
+    2.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "chance": 0.6483534777532645
+  },
+  {
+   "level": "A2",
+   "word": {
+    "frequency_rank": 2000,
+    "length": 4,
+    "pos": "VERB",
+    "learner_shown": 0,
+    "learner_tapped": 0,
+    "crowd_shown": 0,
+    "crowd_tapped": 0,
+    "own_shown": 0,
+    "own_tapped": 0,
+    "saved": false
+   },
+   "features": [
+    0.0,
+    0.0,
+    0.4,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "chance": 0.1150667320455498
+  },
+  {
+   "level": "A2",
+   "word": {
+    "frequency_rank": 2001,
+    "length": 4,
+    "pos": "VERB",
+    "learner_shown": 300,
+    "learner_tapped": 60,
+    "crowd_shown": 10,
+    "crowd_tapped": 4,
+    "own_shown": 2,
+    "own_tapped": 1,
+    "saved": true
+   },
+   "features": [
+    1.0,
+    0.0004998750416511655,
+    0.4,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.9452383079090236,
+    1.5630975751753984,
+    0.6931471805599453,
+    0.6931471805599453,
+    1.0
+   ],
+   "chance": 0.4635563431923248
+  },
+  {
+   "level": "B1",
+   "word": {
+    "frequency_rank": 1,
+    "length": 3,
+    "pos": "ADV",
+    "learner_shown": 1000,
+    "learner_tapped": 0,
+    "crowd_shown": 50,
+    "crowd_tapped": 0,
+    "own_shown": 6,
+    "own_tapped": 0,
+    "saved": false
+   },
+   "features": [
+    0.0,
+    -8.294049640102028,
+    0.3,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -3.1240872481357735,
+    -2.47397757925581,
+    0.0,
+    1.9459101490553132,
+    0.0
+   ],
+   "chance": 9.322146503303224e-06
+  },
+  {
+   "level": "B2",
+   "word": {
+    "frequency_rank": 9500,
+    "length": 12,
+    "pos": "ADJ",
+    "learner_shown": 40,
+    "learner_tapped": 40,
+    "crowd_shown": 3,
+    "crowd_tapped": 3,
+    "own_shown": 3,
+    "own_tapped": 3,
+    "saved": false
+   },
+   "features": [
+    1.0,
+    0.17185025692665867,
+    1.2,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    2.3978952727983707,
+    2.1400661634962708,
+    1.3862943611198906,
+    0.0,
+    0.0
+   ],
+   "chance": 0.8585322500108602
+  },
+  {
+   "level": "C1",
+   "word": {
+    "frequency_rank": 30000,
+    "length": 9,
+    "pos": "X",
+    "learner_shown": 500,
+    "learner_tapped": 5,
+    "crowd_shown": 0,
+    "crowd_tapped": 0,
+    "own_shown": 1,
+    "own_tapped": 0,
+    "saved": false
+   },
+   "features": [
+    1.0,
+    0.6286086594223743,
+    0.9,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    -1.6538476661410577,
+    0.0,
+    0.0,
+    0.6931471805599453,
+    0.0
+   ],
+   "chance": 0.038680634222267654
+  },
+  {
+   "level": "C2",
+   "word": {
+    "frequency_rank": 32001,
+    "length": 20,
+    "pos": "NOUN",
+    "learner_shown": 0,
+    "learner_tapped": 0,
+    "crowd_shown": 200,
+    "crowd_tapped": 199,
+    "own_shown": 0,
+    "own_tapped": 0,
+    "saved": true
+   },
+   "features": [
+    1.0,
+    3.1249511728503876e-05,
+    2.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    6.014893295155838,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "chance": 0.9695408522635759
+  }
+ ]
+}
